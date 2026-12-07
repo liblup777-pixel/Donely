@@ -5,12 +5,19 @@ import {
   ArrowLeft,
   MapPin,
   MessageSquare,
+  Navigation,
   Phone,
   Star,
 } from "lucide-react";
 
+import { ServiceMap } from "@/components/ui/service-map";
 import type { Provider } from "@/lib/providers";
-import { districtLabel, formatMoney } from "@/lib/providers";
+import {
+  customerCoords,
+  districtLabel,
+  formatMoney,
+  providerCoords,
+} from "@/lib/providers";
 
 interface ServiceDetailProps {
   provider: Provider;
@@ -62,6 +69,8 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
   }, [toast]);
 
   const { market } = provider;
+  const coords = providerCoords[provider.id] ?? customerCoords;
+  const routeUrl = `https://yandex.ru/maps/?rtext=${customerCoords[0]},${customerCoords[1]}~${coords[0]},${coords[1]}&rtt=pd`;
   const diff = Math.round(((provider.price - market.avg) / market.avg) * 100);
   const marketKind = diff <= -5 ? "below" : diff >= 5 ? "above" : "mid";
 
@@ -245,6 +254,34 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
                     : `${provider.distance.toLocaleString("ru-RU")} км от вас`}
                 </b>
               </div>
+            </div>
+          </section>
+
+          <section className="mb-6">
+            <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              На карте
+            </h2>
+            <ServiceMap
+              coords={coords}
+              themeColor={provider.themeColor}
+              distance={provider.distance}
+              online={provider.online}
+            />
+            <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+              <span>
+                Вы здесь · {districtLabel(provider.district)} · {provider.metro}
+              </span>
+              {!provider.online && (
+                <a
+                  href={routeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border bg-background px-2.5 py-1.5 font-semibold text-foreground"
+                >
+                  <Navigation className="h-3.5 w-3.5" />
+                  Маршрут
+                </a>
+              )}
             </div>
           </section>
 

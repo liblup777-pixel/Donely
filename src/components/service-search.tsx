@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  BadgeCheck,
   GraduationCap,
   Hammer,
   HeartHandshake,
@@ -11,7 +10,6 @@ import {
   Scissors,
   SearchX,
   SprayCan,
-  Star,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -20,6 +18,7 @@ import {
   ActionSearchBar,
   type Action,
 } from "@/components/ui/action-search-bar";
+import { ServiceCard } from "@/components/ui/service-card";
 
 const services: Action[] = [
   {
@@ -111,14 +110,12 @@ interface Provider {
   service: string;
   district: string;
   price: number;
-  priceNote: string;
   rating: number;
   reviews: number;
   distance: number;
   online?: boolean;
-  tags: string[];
-  initials: string;
-  tint: string;
+  imageUrl: string;
+  themeColor: string;
 }
 
 const providers: Provider[] = [
@@ -128,13 +125,12 @@ const providers: Provider[] = [
     service: "Сантехник",
     district: "hamovniki",
     price: 1500,
-    priceNote: "за выезд",
     rating: 4.9,
     reviews: 128,
     distance: 1.2,
-    tags: ["Выезд сегодня", "Гарантия"],
-    initials: "ИП",
-    tint: "#e8f0fe",
+    imageUrl:
+      "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=900&q=80",
+    themeColor: "210 60% 28%",
   },
   {
     id: "elena",
@@ -142,13 +138,12 @@ const providers: Provider[] = [
     service: "Мастер маникюра",
     district: "hamovniki",
     price: 1200,
-    priceNote: "за услугу",
     rating: 4.9,
     reviews: 210,
     distance: 0.8,
-    tags: ["Запись сегодня"],
-    initials: "ЕМ",
-    tint: "#fce7f3",
+    imageUrl:
+      "https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=900&q=80",
+    themeColor: "330 55% 30%",
   },
   {
     id: "maria",
@@ -156,14 +151,13 @@ const providers: Provider[] = [
     service: "Репетитор",
     district: "arbat",
     price: 2000,
-    priceNote: "за час",
     rating: 4.8,
     reviews: 94,
     distance: 2.4,
     online: true,
-    tags: ["Онлайн", "Первое занятие"],
-    initials: "МС",
-    tint: "#e0f2fe",
+    imageUrl:
+      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80",
+    themeColor: "200 55% 28%",
   },
   {
     id: "sergey",
@@ -171,13 +165,12 @@ const providers: Provider[] = [
     service: "Мастер на час",
     district: "arbat",
     price: 900,
-    priceNote: "за час",
     rating: 4.6,
     reviews: 54,
     distance: 2,
-    tags: ["Мелкий ремонт"],
-    initials: "СВ",
-    tint: "#ecfccb",
+    imageUrl:
+      "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=900&q=80",
+    themeColor: "85 45% 25%",
   },
   {
     id: "alexey",
@@ -185,13 +178,12 @@ const providers: Provider[] = [
     service: "Электрик",
     district: "presnya",
     price: 1800,
-    priceNote: "за выезд",
     rating: 4.7,
     reviews: 76,
     distance: 3.1,
-    tags: ["Выезд сегодня", "Гарантия"],
-    initials: "АК",
-    tint: "#fef3c7",
+    imageUrl:
+      "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80",
+    themeColor: "35 70% 28%",
   },
   {
     id: "anna",
@@ -199,13 +191,12 @@ const providers: Provider[] = [
     service: "Клининг",
     district: "zamoskvorechye",
     price: 2500,
-    priceNote: "за уборку",
     rating: 5,
     reviews: 41,
     distance: 1.8,
-    tags: ["Свои средства"],
-    initials: "АЛ",
-    tint: "#dcfce7",
+    imageUrl:
+      "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80",
+    themeColor: "150 50% 25%",
   },
   {
     id: "dmitry",
@@ -213,14 +204,13 @@ const providers: Provider[] = [
     service: "Веб-дизайнер",
     district: "basmanny",
     price: 5000,
-    priceNote: "за проект",
     rating: 4.9,
     reviews: 63,
     distance: 4.2,
     online: true,
-    tags: ["Портфолио"],
-    initials: "ДО",
-    tint: "#ede9fe",
+    imageUrl:
+      "https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=900&q=80",
+    themeColor: "265 50% 30%",
   },
   {
     id: "olga",
@@ -228,14 +218,13 @@ const providers: Provider[] = [
     service: "Психолог",
     district: "presnya",
     price: 3500,
-    priceNote: "за сессию",
     rating: 4.9,
     reviews: 88,
     distance: 3.4,
     online: true,
-    tags: ["Первая консультация"],
-    initials: "ОН",
-    tint: "#ffe4e6",
+    imageUrl:
+      "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=900&q=80",
+    themeColor: "345 50% 28%",
   },
 ];
 
@@ -357,7 +346,7 @@ function ServiceSearch() {
         )}
       </div>
 
-      <div className="mt-6 mb-2.5 flex items-baseline justify-between text-xs text-muted-foreground">
+      <div className="mb-2.5 mt-6 flex items-baseline justify-between text-xs text-muted-foreground">
         <span>
           <b className="font-semibold text-foreground">{filtered.length}</b>{" "}
           {plural(filtered.length, "исполнитель", "исполнителя", "исполнителей")}{" "}
@@ -367,59 +356,25 @@ function ServiceSearch() {
       </div>
 
       {filtered.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {filtered.map((provider) => (
-            <article
+            <ServiceCard
               key={provider.id}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border bg-card p-3.5 transition hover:shadow-sm"
-            >
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-                style={{ backgroundColor: provider.tint }}
-              >
-                {provider.initials}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-sm font-semibold">
-                  {provider.name}
-                  <BadgeCheck className="h-3.5 w-3.5 text-blue-500" />
-                </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <span>{provider.service}</span>
-                  <span className="opacity-40">·</span>
-                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                  <span>
-                    {provider.rating} ({provider.reviews})
-                  </span>
-                  <span className="opacity-40">·</span>
-                  <span>{provider.online ? "Онлайн" : `${provider.distance} км`}</span>
-                </div>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {provider.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded bg-muted px-2 py-1 text-[11px] leading-none text-muted-foreground"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="whitespace-nowrap text-right">
-                <div className="text-sm font-semibold">
-                  от {provider.price.toLocaleString("ru-RU")} ₽
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {provider.priceNote}
-                </div>
-              </div>
-            </article>
+              imageUrl={provider.imageUrl}
+              title={provider.name}
+              subtitle={`${provider.service} · ${
+                provider.online
+                  ? "онлайн"
+                  : `${provider.distance.toLocaleString("ru-RU")} км`
+              }`}
+              price={`от ${provider.price.toLocaleString("ru-RU")} ₽`}
+              rating={provider.rating.toFixed(1)}
+              themeColor={provider.themeColor}
+            />
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center rounded-xl border border-dashed px-4 py-12 text-center">
+        <div className="col-span-2 flex flex-col items-center rounded-xl border border-dashed px-4 py-12 text-center">
           <SearchX className="h-6 w-6 text-muted-foreground" />
           <div className="mt-3 text-sm font-semibold">Ничего не нашлось</div>
           <div className="mt-1 text-sm text-muted-foreground">

@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donely — поиск услуг</title>
+<style>
+  :root {
+    --surface: var(--card, #ffffff);
+    --line: var(--border, #e7e5e4);
+    --ink: var(--foreground, #1c1917);
+    --muted-ink: var(--muted-foreground, #78716c);
+    --soft: var(--muted, #f5f5f4);
+    --brand: var(--primary, #1c1917);
+    --brand-ink: var(--primary-foreground, #fafaf9);
+    --radius-card: var(--radius, 14px);
+    --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 4px 0 28px; }
+
+  /* top bar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .city {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 13px; color: var(--muted-ink);
+    background: transparent; border: 0; padding: 4px 2px;
+  }
+  .city svg { width: 14px; height: 14px; }
+  .me {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--soft); color: var(--muted-ink);
+    font-size: 12px; font-weight: 600; border: 1px solid var(--line);
+  }
+
+  /* hero */
+  .hero { margin-top: 26px; }
+  .hero h1 {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+  .hero p { margin: 7px 0 0; font-size: 14px; color: var(--muted-ink); }
+
+  /* search */
+  .search {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 18px; padding: 7px 7px 7px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+  }
+  .search > svg { width: 19px; height: 19px; color: var(--muted-ink); flex: none; }
+  .search input {
+    flex: 1; min-width: 0;
+    border: 0; outline: 0; background: transparent;
+    font-size: 16px; padding: 10px 0;
+  }
+  .search input::placeholder { color: var(--muted-ink); }
+  .search button {
+    flex: none;
+    border: 0; border-radius: 11px;
+    background: var(--brand); color: var(--brand-ink);
+    padding: 11px 20px; font-size: 14px; font-weight: 600;
+    transition: opacity .15s ease;
+  }
+  .search button:hover { opacity: .88; }
+
+  /* action search */
+  .search-area {
+    position: relative;
+    max-width: 440px;
+    margin-top: 18px;
+  }
+  .search-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-ink);
+  }
+  .search-box { position: relative; }
+  .search-box input {
+    width: 100%;
+    height: 36px;
+    padding: 0 36px 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search-box input::placeholder { color: var(--muted-ink); }
+  .search-box input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+  }
+  .swap {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    color: var(--muted-ink);
+    display: grid;
+    place-items: center;
+  }
+  .swap svg { width: 16px; height: 16px; }
+  .suggest {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 40;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+    animation: dropIn .16s ease;
+  }
+  .suggest[hidden] { display: none; }
+  .suggest ul { margin: 0; padding: 0; list-style: none; }
+  .sitem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    cursor: pointer;
+    animation: itemIn .25s both;
+    animation-delay: calc(var(--i) * 40ms);
+  }
+  .sitem:hover, .sitem.active { background: var(--soft); }
+  .sleft { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .sicon { font-size: 14px; line-height: 1; }
+  .slabel { font-size: 13.5px; font-weight: 500; }
+  .sdesc { font-size: 11.5px; color: var(--muted-ink); }
+  .sright {
+    display: flex; gap: 8px;
+    font-size: 11.5px; color: var(--muted-ink);
+    white-space: nowrap;
+  }
+  .suggest-foot {
+    display: flex; justify-content: space-between;
+    border-top: 1px solid var(--line);
+    padding: 7px 12px;
+    font-size: 11px;
+    color: var(--muted-ink);
+  }
+  .sempty {
+    padding: 20px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted-ink);
+  }
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes itemIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* category chips */
+  .chips {
+    display: flex; gap: 8px; margin-top: 14px;
+    overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted-ink);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    transition: all .15s ease;
+  }
+  .chip:hover { background: var(--soft); }
+  .chip.active {
+    background: var(--ink); color: var(--surface);
+    border-color: transparent;
+  }
+
+  /* filters */
+  .filters {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 12px; flex-wrap: wrap;
+  }
+  .filter-wrap { position: relative; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    color: var(--muted-ink);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .pill:hover { background: var(--soft); }
+  .pill b { font-weight: 600; color: var(--ink); }
+  .pill .caret { width: 13px; height: 13px; opacity: .55; }
+  .pill.open { border-color: var(--brand); }
+
+  .menu {
+    position: absolute; top: calc(100% + 6px); left: 0;
+    min-width: 210px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+    padding: 5px;
+    z-index: 30;
+  }
+  .menu[hidden] { display: none; }
+  .menu label {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .menu label:hover { background: var(--soft); }
+  .menu input { accent-color: var(--brand); margin: 0; }
+
+  .spacer { flex: 1; }
+  .sort-wrap {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted-ink); font-size: 13px;
+  }
+  .sort-wrap select {
+    border: 0; background: transparent; outline: 0;
+    color: var(--ink); font-size: 13px; font-weight: 500;
+    cursor: pointer; padding: 4px 0;
+  }
+
+  /* results */
+  .results-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; margin: 24px 0 10px;
+    font-size: 13px; color: var(--muted-ink);
+  }
+  .results-head b { color: var(--ink); font-weight: 600; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    cursor: pointer;
+  }
+  .card:hover {
+    border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    transform: translateY(-1px);
+  }
+  .ava {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 13.5px; font-weight: 600;
+    background: var(--tint, var(--soft));
+    color: var(--ink);
+    flex: none;
+  }
+  .name {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em;
+  }
+  .name svg { width: 14px; height: 14px; color: var(--info, #2563eb); flex: none; }
+  .meta {
+    margin-top: 2px;
+    font-size: 12.5px; color: var(--muted-ink);
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  }
+  .star { color: var(--warning, #d97706); }
+  .dot { opacity: .4; }
+  .tags { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11.5px; line-height: 1;
+    padding: 4px 8px; border-radius: 6px;
+    background: var(--soft); color: var(--muted-ink);
+  }
+  .right { text-align: right; white-space: nowrap; }
+  .price { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+  .price-note { font-size: 11.5px; color: var(--muted-ink); margin-top: 2px; }
+
+  .empty {
+    text-align: center;
+    padding: 46px 16px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-card);
+    color: var(--muted-ink);
+    font-size: 14px;
+  }
+  .empty strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+  .empty button {
+    margin-top: 14px;
+    border: 1px solid var(--line); background: var(--surface);
+    border-radius: 10px; padding: 8px 14px; font-size: 13px;
+  }
+
+  @media (max-width: 560px) {
+    .hero { margin-top: 22px; }
+    .hero h1 { font-size: 25px; }
+    .search button { padding: 11px 14px; }
+    .spacer { display: none; }
+    .sort-wrap { margin-left: auto; }
+    .card { grid-template-columns: auto 1fr; }
+    .right {
+      grid-column: 2;
+      text-align: left;
+      display: flex; align-items: baseline; gap: 6px;
+      margin-top: -2px;
+    }
+    .price-note { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">Donely</div>
+    <div class="top-actions">
+      <button class="city" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        Москва
+      </button>
+      <div class="me" aria-label="Профиль">А</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Найдите исполнителя</h1>
+    <p>Проверенные специалисты рядом с вами</p>
+  </section>
+
+  <div class="search-area">
+    <label class="search-label" for="q">Поиск услуги</label>
+    <div class="search-box">
+      <input id="q" type="search" placeholder="Сантехник, репетитор, дизайнер…" autocomplete="off" aria-label="Поиск услуги">
+      <span class="swap" id="qIcon" aria-hidden="true"></span>
+    </div>
+    <div class="suggest" id="suggest" hidden>
+      <ul id="suggestList"></ul>
+      <div class="suggest-foot"><span>⌘K — открыть</span><span>ESC — закрыть</span></div>
+    </div>
+  </div>
+
+  <div class="chips" id="chips" role="tablist" aria-label="Категории">
+    <button class="chip active" type="button" data-cat="all" role="tab">Все</button>
+    <button class="chip" type="button" data-cat="remont" role="tab">Ремонт</button>
+    <button class="chip" type="button" data-cat="krasota" role="tab">Красота</button>
+    <button class="chip" type="button" data-cat="obuchenie" role="tab">Обучение</button>
+    <button class="chip" type="button" data-cat="klining" role="tab">Клининг</button>
+    <button class="chip" type="button" data-cat="it" role="tab">IT</button>
+  </div>
+
+  <div class="filters">
+    <div class="filter-wrap">
+      <button class="pill" type="button" id="districtBtn" aria-expanded="false">
+        Район: <b id="districtVal">Все</b>
+        <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="menu" id="districtMenu" hidden>
+        <label><input type="radio" name="district" value="all" checked> Все районы</label>
+        <label><input type="radio" name="district" value="hamovniki"> Хамовники</label>
+        <label><input type="radio" name="district" value="arbat"> Арбат</label>
+        <label><input type="radio" name="district" value="presnya"> Пресня</label>
+        <label><input type="radio" name="district" value="zamoskvorechye"> Замоскворечье</label>
+        <label><input type="radio" name="district" value="basmanny"> Басманный</label>
+      </div>
+    </div>
+
+    <div class="filter-wrap">
+      <button class="pill" type="button" id="priceBtn" aria-expanded="false">
+        Цена: <b id="priceVal">Любая</b>
+        <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="menu" id="priceMenu" hidden>
+        <label><input type="radio" name="price" value="" checked> Любая</label>
+        <label><input type="radio" name="price" value="1000"> До 1 000 ₽</label>
+        <label><input type="radio" name="price" value="2000"> До 2 000 ₽</label>
+        <label><input type="radio" name="price" value="5000"> До 5 000 ₽</label>
+        <label><input type="radio" name="price" value="10000"> До 10 000 ₽</label>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="sort-wrap">
+      <span>Сортировка:</span>
+      <select id="sort" aria-label="Сортировка">
+        <option value="near">сначала рядом</option>
+        <option value="cheap">сначала дешевле</option>
+        <option value="rating">по рейтингу</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="results-head">
+    <span><b id="count">8</b> <span id="countWord">исполнителей</span> рядом</span>
+    <span id="activeHint"></span>
+  </div>
+
+  <div class="list" id="list">
+
+    <article class="card" data-name="Иван Петров" data-spec="Сантехник" data-district="hamovniki" data-price="1500" data-rating="4.9" data-distance="1.2" data-cat="remont">
+      <div class="ava" style="--tint:#e8f0fe">ИП</div>
+      <div class="info">
+        <div class="name">Иван Петров
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.1 13.4-3-3 1.4-1.4 1.6 1.6 4.3-4.3 1.4 1.4-5.7 5.7Z"/></svg>
+        </div>
+        <div class="meta"><span>Сантехник</span><span class="dot">·</span><span class="star">★</span><span>4.9</span><span>(128)</span><span class="dot">·</span><span>1.2 км</span></div>
+        <div class="tags"><span class="tag">Выезд сегодня</span><span class="tag">Гарантия</span></div>
+      </div>
+      <div class="right"><div class="price">от 1 500 ₽</div><div class="price-note">за выезд</div></div>
+    </article>
+
+    <article class="card" data-name="Елена Морозова" data-spec="Мастер маникюра" data-district="hamovniki" data-price="1200" data-rating="4.9" data-distance="0.8" data-cat="krasota">
+      <div class="ava" style="--tint:#fce7f3">ЕМ</div>
+      <div class="info">
+        <div class="name">Елена Морозова
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.1 13.4-3-3 1.4-1.4 1.6 1.6 4.3-4.3 1.4 1.4-5.7 5.7Z"/></svg>
+        </div>
+        <div class="meta"><span>Мастер маникюра</span><span class="dot">·</span><span class="star">★</span><span>4.9</span><span>(210)</span><span class="dot">·</span><span>0.8 км</span></div>
+        <div class="tags"><span class="tag">Запись сегодня</span></div>
+      </div>
+      <div class="right"><div class="price">от 1 200 ₽</div><div class="price-note">за услугу</div></div>
+    </article>
+
+    <article class="card" data-name="Мария Соколова" data-spec="Репетитор по английскому" data-district="arbat" data-price="2000" data-rating="4.8" data-distance="2.4" data-cat="obuchenie">
+      <div class="ava" style="--tint:#e0f2fe">МС</div>
+      <div class="info">
+        <div class="name">Мария Соколова
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.1 13.4-3-3 1.4-1.4 1.6 1.6 4.3-4.3 1.4 1.4-5.7 5.7Z"/></svg>
+        </div>
+        <div class="meta"><span>Репетитор по английскому</span><span class="dot">·</span><span class="star">★</span><span>4.8</span><span>(94)</span><span class="dot">·</span><span>2.4 км</span></div>
+        <div class="tags"><span class="tag">Онлайн</span><span class="tag">Первое занятие</span></div>
+      </div>
+      <div class="right"><div class="price">от 2 000 ₽</div><div class="price-note">за час</div></div>
+    </article>
+
+    <article class="card" data-name="Сергей Волков" data-spec="Мастер на час" data-district="arbat" data-price="900" data-rating="4.6" data-distance="2.0" data-cat="remont">
+      <div class="ava" style="--tint:#ecfccb">СВ</div>
+      <div class="info">
+        <div class="name">Сергей Волков
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.1 13.4-3-3 1.4-1.4 1.6 1.6 4.3-4.3 1.4 1.4-5.7 5.7Z"/></svg>
+        </div>
+        <div class="meta"><span>Мастер на час</span><span class="dot">·</span><span class="star">★</span><span>4.6</span><span>(54)</span><span class="dot">·</span><span>2.0 км</span></div>
+        <div class="tags"><span class="tag">Мелкий ремонт</span></div>
+      </div>
+      <div class="right"><div class="price">от 900 ₽</div><div class="price-note">за час</div></div>
+    </article>
+
+    <article class="card" data-name="Алексей Ким" data-spec="Электрик" data-district="presnya" data-price="1800" data-rating="4.7" data-distance="3.1" data-cat="remont">
+      <div class="ava" style="--tint:#fef3c7">АК</div>
+      <div class="info">
+        <div class="name">Алексей Ким
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.1 13.4-3-3 1.4-1.4 1.6 1.6 4.3-4.3 1.4 1.4-5.7 5.7Z"/></svg>
+        </div>
+        <div class="meta"><span>Электрик</span><span class="dot">·</span><span class="star">★</span><span>4.7</span><span>(76)</span><span class="dot">·</span><span>3.1 км</span></div>
+        <div class="tags"><span class="tag">Выезд сегодня</span><span class="tag">Гарантия</span></div>
+      </div>
+      <div class="right"><div class="price">от 1 800 ₽</div><div class="price-note">за выезд</div></div>
+    </article>
+
+    <article class="card" data-name="Анна Лебедева" data-spec="Клининг" data-district="zamoskvorechye" data-price="2500" data-rating="5.0" data-distance="1.8" data-cat="klining">
+      <div class="ava" style="--tint:#dcfce7">АЛ</div>
+      <div class="info">
+        <div class="name">Анна Лебедева
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.1 13.4-3-3 1.4-1.4 1.6 1.6 4.3-4.3 1.4 1.4-5.7 5.7Z"/></svg>
+        </div>
+        <div class="meta"><span>Клининг</span><span class="dot">·</span><span class="star">★</span><span>5.0</span><span>(41)</span><span class="dot">·</span><span>1.8 км</span></div>
+        <div class="tags"><span class="tag">Свои средства</span></div>
+      </div>
+      <div class="right"><div class="price">от 2 500 ₽</div><div class="price-note">за уборку</div></div>
+    </article>
+
+    <article class="card" data-name="Дмитрий Орлов" data-spec="Веб-дизайнер" data-district="basmanny" data-price="5000" data-rating="4.9" data-distance="4.2" data-cat="it">
+      <div class="ava" style="--tint:#ede9fe">ДО</div>
+      <div class="info">
+        <div class="name">Дмитрий Орлов
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.1 13.4-3-3 1.4-1.4 1.6 1.6 4.3-4.3 1.4 1.4-5.7 5.7Z"/></svg>
+        </div>
+        <div class="meta"><span>Веб-дизайнер</span><span class="dot">·</span><span class="star">★</span><span>4.9</span><span>(63)</span><span class="dot">·</span><span>Онлайн</span></div>
+        <div class="tags"><span class="tag">Портфолио</span></div>
+      </div>
+      <div class="right"><div class="price">от 5 000 ₽</div><div class="price-note">за проект</div></div>
+    </article>
+
+    <article class="card" data-name="Ольга Никитина" data-spec="Психолог" data-district="presnya" data-price="3500" data-rating="4.9" data-distance="3.4" data-cat="obuchenie">
+      <div class="ava" style="--tint:#ffe4e6">ОН</div>
+      <div class="info">
+        <div class="name">Ольга Никитина
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.1 13.4-3-3 1.4-1.4 1.6 1.6 4.3-4.3 1.4 1.4-5.7 5.7Z"/></svg>
+        </div>
+        <div class="meta"><span>Психолог</span><span class="dot">·</span><span class="star">★</span><span>4.9</span><span>(88)</span><span class="dot">·</span><span>Онлайн</span></div>
+        <div class="tags"><span class="tag">Первая консультация</span></div>
+      </div>
+      <div class="right"><div class="price">от 3 500 ₽</div><div class="price-note">за сессию</div></div>
+    </article>
+
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var state = { q: '', district: 'all', maxPrice: null, cat: 'all', sort: 'near' };
+  var list = document.getElementById('list');
+  var cards = Array.prototype.slice.call(list.querySelectorAll('.card'));
+  var countEl = document.getElementById('count');
+  var countWord = document.getElementById('countWord');
+  var emptyEl = null;
+
+  var districtLabels = { all: 'Все', hamovniki: 'Хамовники', arbat: 'Арбат', presnya: 'Пресня', zamoskvorechye: 'Замоскворечье', basmanny: 'Басманный' };
+  var priceLabels = { '': 'Любая', '1000': 'до 1 000 ₽', '2000': 'до 2 000 ₽', '5000': 'до 5 000 ₽', '10000': 'до 10 000 ₽' };
+
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  }
+
+  function closeMenus() {
+    document.getElementById('districtMenu').hidden = true;
+    document.getElementById('priceMenu').hidden = true;
+    document.getElementById('districtBtn').classList.remove('open');
+    document.getElementById('priceBtn').classList.remove('open');
+    document.getElementById('districtBtn').setAttribute('aria-expanded', 'false');
+    document.getElementById('priceBtn').setAttribute('aria-expanded', 'false');
+  }
+
+  function apply() {
+    var visible = cards.filter(function (card) {
+      var name = card.getAttribute('data-name').toLowerCase();
+      var spec = card.getAttribute('data-spec').toLowerCase();
+      var district = card.getAttribute('data-district');
+      var price = Number(card.getAttribute('data-price'));
+      var cat = card.getAttribute('data-cat');
+      var q = state.q.trim().toLowerCase();
+
+      if (state.cat !== 'all' && cat !== state.cat) return false;
+      if (state.district !== 'all' && district !== state.district) return false;
+      if (state.maxPrice && price > state.maxPrice) return false;
+      if (q && name.indexOf(q) === -1 && spec.indexOf(q) === -1) return false;
+      return true;
+    });
+
+    visible.sort(function (a, b) {
+      if (state.sort === 'cheap') return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+      if (state.sort === 'rating') return Number(b.getAttribute('data-rating')) - Number(a.getAttribute('data-rating'));
+      return Number(a.getAttribute('data-distance')) - Number(b.getAttribute('data-distance'));
+    });
+
+    cards.forEach(function (c) { c.style.display = 'none'; });
+    visible.forEach(function (c) { c.style.display = ''; list.appendChild(c); });
+
+    countEl.textContent = visible.length;
+    countWord.textContent = plural(visible.length, 'исполнитель', 'исполнителя', 'исполнителей');
+
+    if (visible.length === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'empty';
+        emptyEl.innerHTML = '<strong>Ничего не нашлось</strong>Попробуйте изменить район или цену<button type="button">Сбросить фильтры</button>';
+        emptyEl.querySelector('button').addEventListener('click', resetFilters);
+        list.appendChild(emptyEl);
+      }
+      emptyEl.style.display = '';
+    } else if (emptyEl) {
+      emptyEl.style.display = 'none';
+    }
+  }
+
+  function resetFilters() {
+    state = { q: '', district: 'all', maxPrice: null, cat: 'all', sort: 'near' };
+    document.getElementById('q').value = '';
+    document.getElementById('sort').value = 'near';
+    document.querySelectorAll('input[name="district"]')[0].checked = true;
+    document.querySelectorAll('input[name="price"]')[0].checked = true;
+    document.getElementById('districtVal').textContent = 'Все';
+    document.getElementById('priceVal').textContent = 'Любая';
+    document.querySelectorAll('.chip').forEach(function (c) {
+      c.classList.toggle('active', c.getAttribute('data-cat') === 'all');
+    });
+    apply();
+  }
+
+  var SEARCH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>';
+  var SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>';
+
+  var SERVICES = [
+    { label: 'Сантехник', desc: 'Ремонт', short: 'от 1 500 ₽', end: 'Выезд', icon: '🔧' },
+    { label: 'Электрик', desc: 'Ремонт', short: 'от 1 800 ₽', end: 'Выезд', icon: '⚡' },
+    { label: 'Мастер на час', desc: 'Ремонт', short: 'от 900 ₽', end: 'Выезд', icon: '🔨' },
+    { label: 'Клининг', desc: 'Уборка', short: 'от 2 500 ₽', end: 'Выезд', icon: '🧽' },
+    { label: 'Репетитор', desc: 'Обучение', short: 'от 2 000 ₽', end: 'Онлайн', icon: '🎓' },
+    { label: 'Веб-дизайнер', desc: 'IT', short: 'от 5 000 ₽', end: 'Онлайн', icon: '🎨' },
+    { label: 'Мастер маникюра', desc: 'Красота', short: 'от 1 200 ₽', end: 'Выезд', icon: '💅' },
+    { label: 'Психолог', desc: 'Помощь', short: 'от 3 500 ₽', end: 'Онлайн', icon: '💬' }
+  ];
+
+  var qEl = document.getElementById('q');
+  var qIcon = document.getElementById('qIcon');
+  var suggest = document.getElementById('suggest');
+  var suggestList = document.getElementById('suggestList');
+  var visibleServices = SERVICES.slice();
+  var activeIndex = 0;
+
+  function updateIcon() {
+    qIcon.innerHTML = qEl.value.length ? SEND_SVG : SEARCH_SVG;
+  }
+
+  function renderSuggestions() {
+    var normalized = qEl.value.trim().toLowerCase();
+    visibleServices = SERVICES.filter(function (s) {
+      return !normalized || (s.label + ' ' + s.desc).toLowerCase().indexOf(normalized) !== -1;
+    });
+    activeIndex = 0;
+
+    if (!visibleServices.length) {
+      suggestList.innerHTML = '<li class="sempty">Ничего не нашлось</li>';
+      return;
+    }
+
+    suggestList.innerHTML = visibleServices.map(function (s, i) {
+      return '<li class="sitem' + (i === 0 ? ' active' : '') + '" data-index="' + i + '" style="--i:' + i + '">'
+        + '<div class="sleft"><span class="sicon">' + s.icon + '</span>'
+        + '<span class="slabel">' + s.label + '</span>'
+        + '<span class="sdesc">' + s.desc + '</span></div>'
+        + '<div class="sright"><span>' + s.short + '</span><span>' + s.end + '</span></div>'
+        + '</li>';
+    }).join('');
+  }
+
+  function setActive(index) {
+    if (!visibleServices.length) return;
+    activeIndex = index;
+    suggestList.querySelectorAll('.sitem').forEach(function (el, i) {
+      el.classList.toggle('active', i === index);
+    });
+  }
+
+  function choose(index) {
+    var service = visibleServices[index];
+    if (!service) return;
+    qEl.value = service.label;
+    state.q = service.label;
+    suggest.hidden = true;
+    updateIcon();
+    apply();
+  }
+
+  qEl.addEventListener('focus', function () {
+    renderSuggestions();
+    suggest.hidden = false;
+  });
+  qEl.addEventListener('blur', function () {
+    setTimeout(function () { suggest.hidden = true; }, 150);
+  });
+  qEl.addEventListener('input', function (e) {
+    state.q = e.target.value;
+    updateIcon();
+    renderSuggestions();
+    suggest.hidden = false;
+    apply();
+  });
+  qEl.addEventListener('keydown', function (e) {
+    if (suggest.hidden) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((activeIndex + 1) % visibleServices.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((activeIndex - 1 + visibleServices.length) % visibleServices.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      choose(activeIndex);
+    } else if (e.key === 'Escape') {
+      suggest.hidden = true;
+      qEl.blur();
+    }
+  });
+  suggestList.addEventListener('mousedown', function (e) {
+    var item = e.target.closest('.sitem');
+    if (!item) return;
+    e.preventDefault();
+    choose(Number(item.getAttribute('data-index')));
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      qEl.focus();
+    }
+  });
+
+  updateIcon();
+
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    state.cat = chip.getAttribute('data-cat');
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
+    apply();
+  });
+
+  var districtBtn = document.getElementById('districtBtn');
+  var districtMenu = document.getElementById('districtMenu');
+  districtBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var willOpen = districtMenu.hidden;
+    closeMenus();
+    districtMenu.hidden = !willOpen;
+    districtBtn.classList.toggle('open', willOpen);
+    districtBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+  districtMenu.addEventListener('change', function (e) {
+    state.district = e.target.value;
+    document.getElementById('districtVal').textContent = districtLabels[e.target.value];
+    closeMenus();
+    apply();
+  });
+
+  var priceBtn = document.getElementById('priceBtn');
+  var priceMenu = document.getElementById('priceMenu');
+  priceBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var willOpen = priceMenu.hidden;
+    closeMenus();
+    priceMenu.hidden = !willOpen;
+    priceBtn.classList.toggle('open', willOpen);
+    priceBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+  priceMenu.addEventListener('change', function (e) {
+    state.maxPrice = e.target.value ? Number(e.target.value) : null;
+    document.getElementById('priceVal').textContent = priceLabels[e.target.value];
+    closeMenus();
+    apply();
+  });
+
+  document.getElementById('sort').addEventListener('change', function (e) {
+    state.sort = e.target.value;
+    apply();
+  });
+
+  document.addEventListener('click', closeMenus);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
+
+  apply();
+})();
+</script>
+</body>
+</html>

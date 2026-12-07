@@ -114,7 +114,7 @@ interface ClusterGroup {
 
 const clusters: ClusterGroup[] = [
   {
-    group: "Кластер 1 · Бытовой сервис и ремонт",
+    group: "Бытовой сервис и ремонт",
     name: "Клининг",
     icon: <SprayCan className="h-4 w-4 text-emerald-500" />,
     items: [
@@ -125,7 +125,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 1 · Бытовой сервис и ремонт",
+    group: "Бытовой сервис и ремонт",
     name: "Инженерные системы",
     icon: <Wrench className="h-4 w-4 text-blue-500" />,
     items: [
@@ -135,7 +135,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 1 · Бытовой сервис и ремонт",
+    group: "Бытовой сервис и ремонт",
     name: "Климатическое оборудование",
     icon: <Wind className="h-4 w-4 text-cyan-500" />,
     items: [
@@ -146,7 +146,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 1 · Бытовой сервис и ремонт",
+    group: "Бытовой сервис и ремонт",
     name: "Бытовые услуги",
     icon: <Home className="h-4 w-4 text-orange-500" />,
     items: [
@@ -156,7 +156,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 2 · Специалисты и индустрия красоты",
+    group: "Специалисты и индустрия красоты",
     name: "Beauty & Health",
     icon: <Scissors className="h-4 w-4 text-pink-500" />,
     items: [
@@ -169,7 +169,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 2 · Специалисты и индустрия красоты",
+    group: "Специалисты и индустрия красоты",
     name: "Образование",
     icon: <GraduationCap className="h-4 w-4 text-violet-500" />,
     items: [
@@ -181,7 +181,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 2 · Специалисты и индустрия красоты",
+    group: "Специалисты и индустрия красоты",
     name: "Консалтинг и бытовая помощь",
     icon: <FileText className="h-4 w-4 text-slate-500" />,
     items: [
@@ -193,7 +193,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 2 · Специалисты и индустрия красоты",
+    group: "Специалисты и индустрия красоты",
     name: "Уход за животными",
     icon: <PawPrint className="h-4 w-4 text-amber-600" />,
     items: [
@@ -203,7 +203,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 3 · Аренда: недвижимость и транспорт",
+    group: "Аренда: недвижимость и транспорт",
     name: "Транспорт",
     icon: <Car className="h-4 w-4 text-blue-600" />,
     items: [
@@ -215,7 +215,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 3 · Аренда: недвижимость и транспорт",
+    group: "Аренда: недвижимость и транспорт",
     name: "Трансферы",
     icon: <Plane className="h-4 w-4 text-sky-500" />,
     items: [
@@ -225,7 +225,7 @@ const clusters: ClusterGroup[] = [
     ],
   },
   {
-    group: "Кластер 3 · Аренда: недвижимость и транспорт",
+    group: "Аренда: недвижимость и транспорт",
     name: "Жильё",
     icon: <Building2 className="h-4 w-4 text-emerald-600" />,
     items: [

@@ -19,6 +19,13 @@ import {
   type Action,
 } from "@/components/ui/action-search-bar";
 import { ServiceCard } from "@/components/ui/service-card";
+import { ServiceDetail } from "@/components/ui/service-detail";
+import {
+  districts,
+  formatMoney,
+  prices,
+  providers,
+} from "@/lib/providers";
 
 const services: Action[] = [
   {
@@ -87,147 +94,6 @@ const services: Action[] = [
   },
 ];
 
-const districts = [
-  { value: "all", label: "Все районы" },
-  { value: "hamovniki", label: "Хамовники" },
-  { value: "arbat", label: "Арбат" },
-  { value: "presnya", label: "Пресня" },
-  { value: "zamoskvorechye", label: "Замоскворечье" },
-  { value: "basmanny", label: "Басманный" },
-];
-
-const prices = [
-  { value: "", label: "Любая цена" },
-  { value: "1000", label: "До 1 000 ₽" },
-  { value: "2000", label: "До 2 000 ₽" },
-  { value: "5000", label: "До 5 000 ₽" },
-  { value: "10000", label: "До 10 000 ₽" },
-];
-
-interface Provider {
-  id: string;
-  name: string;
-  service: string;
-  district: string;
-  price: number;
-  rating: number;
-  reviews: number;
-  distance: number;
-  online?: boolean;
-  imageUrl: string;
-  themeColor: string;
-}
-
-const providers: Provider[] = [
-  {
-    id: "ivan",
-    name: "Иван Петров",
-    service: "Сантехник",
-    district: "hamovniki",
-    price: 1500,
-    rating: 4.9,
-    reviews: 128,
-    distance: 1.2,
-    imageUrl:
-      "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=900&q=80",
-    themeColor: "210 60% 28%",
-  },
-  {
-    id: "elena",
-    name: "Елена Морозова",
-    service: "Мастер маникюра",
-    district: "hamovniki",
-    price: 1200,
-    rating: 4.9,
-    reviews: 210,
-    distance: 0.8,
-    imageUrl:
-      "https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=900&q=80",
-    themeColor: "330 55% 30%",
-  },
-  {
-    id: "maria",
-    name: "Мария Соколова",
-    service: "Репетитор",
-    district: "arbat",
-    price: 2000,
-    rating: 4.8,
-    reviews: 94,
-    distance: 2.4,
-    online: true,
-    imageUrl:
-      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80",
-    themeColor: "200 55% 28%",
-  },
-  {
-    id: "sergey",
-    name: "Сергей Волков",
-    service: "Мастер на час",
-    district: "arbat",
-    price: 900,
-    rating: 4.6,
-    reviews: 54,
-    distance: 2,
-    imageUrl:
-      "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=900&q=80",
-    themeColor: "85 45% 25%",
-  },
-  {
-    id: "alexey",
-    name: "Алексей Ким",
-    service: "Электрик",
-    district: "presnya",
-    price: 1800,
-    rating: 4.7,
-    reviews: 76,
-    distance: 3.1,
-    imageUrl:
-      "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80",
-    themeColor: "35 70% 28%",
-  },
-  {
-    id: "anna",
-    name: "Анна Лебедева",
-    service: "Клининг",
-    district: "zamoskvorechye",
-    price: 2500,
-    rating: 5,
-    reviews: 41,
-    distance: 1.8,
-    imageUrl:
-      "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80",
-    themeColor: "150 50% 25%",
-  },
-  {
-    id: "dmitry",
-    name: "Дмитрий Орлов",
-    service: "Веб-дизайнер",
-    district: "basmanny",
-    price: 5000,
-    rating: 4.9,
-    reviews: 63,
-    distance: 4.2,
-    online: true,
-    imageUrl:
-      "https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=900&q=80",
-    themeColor: "265 50% 30%",
-  },
-  {
-    id: "olga",
-    name: "Ольга Никитина",
-    service: "Психолог",
-    district: "presnya",
-    price: 3500,
-    rating: 4.9,
-    reviews: 88,
-    distance: 3.4,
-    online: true,
-    imageUrl:
-      "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=900&q=80",
-    themeColor: "345 50% 28%",
-  },
-];
-
 function plural(count: number, one: string, few: string, many: string) {
   const mod10 = count % 10;
   const mod100 = count % 100;
@@ -241,6 +107,9 @@ function ServiceSearch() {
   const [query, setQuery] = useState("");
   const [district, setDistrict] = useState("all");
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const selected = providers.find((provider) => provider.id === selectedId);
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -361,15 +230,17 @@ function ServiceSearch() {
             <ServiceCard
               key={provider.id}
               imageUrl={provider.imageUrl}
-              title={provider.name}
-              subtitle={`${provider.service} · ${
+              service={provider.service}
+              person={provider.name}
+              meta={`${
                 provider.online
                   ? "онлайн"
                   : `${provider.distance.toLocaleString("ru-RU")} км`
-              }`}
-              price={`от ${provider.price.toLocaleString("ru-RU")} ₽`}
+              } · ${provider.metro}`}
+              price={`от ${formatMoney(provider.price)}`}
               rating={provider.rating.toFixed(1)}
               themeColor={provider.themeColor}
+              onOpen={() => setSelectedId(provider.id)}
             />
           ))}
         </div>
@@ -388,6 +259,13 @@ function ServiceSearch() {
             Сбросить фильтры
           </button>
         </div>
+      )}
+
+      {selected && (
+        <ServiceDetail
+          provider={selected}
+          onClose={() => setSelectedId(null)}
+        />
       )}
     </div>
   );

@@ -22,9 +22,11 @@ npm run dev
 
 Структура:
 
-- `src/components/ui/` — shadcn-компоненты (`input`, `action-search-bar`, `service-card`, `service-detail`).
+- `src/components/ui/` — shadcn-компоненты (`input`, `action-search-bar`, `service-card`, `service-detail`, `service-map`).
 - `src/components/service-search.tsx` — экран поиска: инпут с анимированным дропдауном, район, цена, квадратные карточки.
-- `src/lib/providers.ts` — данные исполнителей, районы, цены, форматирование.
+- `src/lib/providers.ts` — данные исполнителей, районы, цены, координаты, форматирование.
+
+Карта — Leaflet + OpenStreetMap, без API-ключей.
 - `src/lib/utils.ts` — хелпер `cn`.
 - `components.json` — конфиг shadcn/ui.
 

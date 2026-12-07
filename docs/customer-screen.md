@@ -32,9 +32,22 @@
 - Mobile-first: фильтры и карточки удобны на телефоне.
 - Визуально: много воздуха, тонкие границы, мягкие тени, один акцентный цвет.
 
+## Поиск: command palette
+
+Поиск сделан в стиле компактного command palette:
+
+- поле высотой 36 px с подписью «Поиск услуги»;
+- при фокусе раскрывается анимированный список подсказок;
+- в каждой строке: иконка, название услуги, категория, цена «от» и формат (выезд/онлайн);
+- фильтрация по мере ввода, навигация стрелками, Enter — выбрать, ESC — закрыть;
+- ⌘K / Ctrl+K — сфокусировать поиск.
+
+Реализация: `src/components/ui/action-search-bar.tsx`, экран — `src/components/service-search.tsx`.
+
 ## Макет
 
-Интерактивный HTML-макет: [customer-search.html](mockups/customer-search.html).
+Интерактивный HTML-макет: [customer-search-v2.html](mockups/customer-search-v2.html).
+Предыдущая версия: [customer-search.html](mockups/customer-search.html).
 
 ## Открытые вопросы
 

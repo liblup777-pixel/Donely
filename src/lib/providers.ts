@@ -56,6 +56,21 @@ export function formatMoney(value: number) {
   return `${value.toLocaleString("ru-RU")} ₽`;
 }
 
+/** Текущее местоположение заказчика (Москва, Хамовники). */
+export const customerCoords: [number, number] = [55.7415, 37.594];
+
+/** Координаты исполнителей для карты. */
+export const providerCoords: Record<string, [number, number]> = {
+  ivan: [55.742, 37.6],
+  elena: [55.727, 37.59],
+  maria: [55.746, 37.582],
+  sergey: [55.752, 37.593],
+  alexey: [55.76, 37.565],
+  anna: [55.742, 37.629],
+  dmitry: [55.773, 37.679],
+  olga: [55.765, 37.561],
+};
+
 export const providers: Provider[] = [
   {
     id: "ivan",

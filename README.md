@@ -4,10 +4,28 @@
 
 ## Статус
 
-Ранняя стадия — проектируем ключевые экраны.
+Ранняя стадия — проектируем ключевые экраны и собираем первый интерфейс.
 
-- **Экран заказчика:** поиск услуг, фильтры по району и цене — [описание](docs/customer-screen.md) и [макет](docs/mockups/customer-search.html).
+- **Экран заказчика:** поиск услуг в стиле command palette, фильтры по району и цене — [описание](docs/customer-screen.md).
 - **Экран исполнителя:** рабочий стол с заказами, деньгами и рейтингом — [описание](docs/performer-screen.md).
+
+## Приложение
+
+Стек: React 18 + TypeScript + Vite + Tailwind CSS + shadcn/ui + framer-motion + lucide-react.
+
+```bash
+npm install
+npm run dev
+```
+
+> Нужен Node.js 18+.
+
+Структура:
+
+- `src/components/ui/` — shadcn-компоненты (`input`, `action-search-bar`).
+- `src/components/service-search.tsx` — экран поиска услуг: инпут с анимированным дропдауном, район, цена, карточки.
+- `src/lib/utils.ts` — хелпер `cn`.
+- `components.json` — конфиг shadcn/ui.
 
 ## Документы
 

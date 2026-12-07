@@ -5,12 +5,13 @@ import { cn } from "@/lib/utils";
 
 interface ServiceCardProps extends React.HTMLAttributes<HTMLDivElement> {
   imageUrl: string;
-  title: string;
-  subtitle: string;
+  service: string;
+  person: string;
+  meta: string;
   price: string;
   rating: string;
-  href?: string;
   themeColor: string;
+  onOpen?: () => void;
 }
 
 const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
@@ -18,12 +19,13 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
     {
       className,
       imageUrl,
-      title,
-      subtitle,
+      service,
+      person,
+      meta,
       price,
       rating,
-      href = "#",
       themeColor,
+      onOpen,
       ...props
     },
     ref
@@ -35,10 +37,11 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
         className={cn("group aspect-square w-full", className)}
         {...props}
       >
-        <a
-          href={href}
-          aria-label={`Открыть ${title}`}
-          className="relative block h-full w-full overflow-hidden rounded-2xl shadow-lg transition-all duration-500 ease-in-out group-hover:scale-[1.03]"
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Открыть ${service} — ${person}`}
+          className="relative block h-full w-full overflow-hidden rounded-2xl text-left shadow-lg transition-all duration-500 ease-in-out group-hover:scale-[1.03]"
           style={{
             boxShadow: "0 0 40px -18px hsl(var(--theme-color) / 0.55)",
           }}
@@ -63,18 +66,17 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
             </div>
 
             <h3 className="text-base font-bold leading-tight tracking-tight">
-              {title}
+              {service}
             </h3>
-            <p className="mt-0.5 text-[11px] font-medium text-white/80">
-              {subtitle}
-            </p>
+            <p className="mt-0.5 text-xs font-medium text-white/90">{person}</p>
+            <p className="text-[11px] text-white/70">{meta}</p>
 
             <div className="service-card-cta mt-3 flex items-center justify-between rounded-lg border px-3 py-2 backdrop-blur-md transition-all duration-300">
               <span className="text-xs font-semibold">{price}</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </div>
           </div>
-        </a>
+        </button>
       </div>
     );
   }

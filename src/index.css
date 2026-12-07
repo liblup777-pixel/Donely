@@ -58,4 +58,14 @@
       "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
+
+  .service-card-cta {
+    background-color: hsl(var(--theme-color) / 0.2);
+    border-color: hsl(var(--theme-color) / 0.3);
+  }
+
+  .group:hover .service-card-cta {
+    background-color: hsl(var(--theme-color) / 0.4);
+    border-color: hsl(var(--theme-color) / 0.5);
+  }
 }

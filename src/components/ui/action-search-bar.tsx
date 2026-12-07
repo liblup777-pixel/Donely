@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useMemo,
   useRef,
@@ -32,6 +33,7 @@ export interface Action {
   description?: string;
   short?: string;
   end?: string;
+  group?: string;
 }
 
 interface ActionSearchBarProps {
@@ -75,7 +77,8 @@ function ActionSearchBar({
     if (!normalized) return actions;
 
     return actions.filter((action) => {
-      const searchable = `${action.label} ${action.description ?? ""}`.toLowerCase();
+      const searchable =
+        `${action.label} ${action.description ?? ""} ${action.group ?? ""}`.toLowerCase();
       return searchable.includes(normalized);
     });
   }, [actions, debouncedQuery]);
@@ -194,37 +197,43 @@ function ActionSearchBar({
             onMouseDown={(event) => event.preventDefault()}
           >
             {results.length > 0 ? (
-              <motion.ul>
+              <motion.ul className="max-h-80 overflow-y-auto overscroll-contain">
                 {results.map((action, index) => (
-                  <motion.li
-                    key={action.id}
-                    variants={item}
-                    layout
-                    onMouseEnter={() => setHighlighted(index)}
-                    onClick={() => select(action)}
-                    className={cn(
-                      "flex cursor-pointer items-center justify-between rounded-md px-3 py-2",
-                      index === highlighted
-                        ? "bg-gray-200 dark:bg-zinc-900"
-                        : "hover:bg-gray-200 dark:hover:bg-zinc-900"
+                  <Fragment key={action.id}>
+                    {action.group && results[index - 1]?.group !== action.group && (
+                      <li className="sticky top-0 z-10 bg-white px-3 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-wider text-gray-500 dark:bg-black dark:text-gray-400">
+                        {action.group}
+                      </li>
                     )}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-gray-500">{action.icon}</span>
-                      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {action.label}
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        {action.description}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-400">{action.short}</span>
-                      <span className="text-right text-xs text-gray-400">
-                        {action.end}
-                      </span>
-                    </div>
-                  </motion.li>
+                    <motion.li
+                      variants={item}
+                      layout
+                      onMouseEnter={() => setHighlighted(index)}
+                      onClick={() => select(action)}
+                      className={cn(
+                        "flex cursor-pointer items-center justify-between rounded-md px-3 py-2",
+                        index === highlighted
+                          ? "bg-gray-200 dark:bg-zinc-900"
+                          : "hover:bg-gray-200 dark:hover:bg-zinc-900"
+                      )}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="text-gray-500">{action.icon}</span>
+                        <span className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
+                          {action.label}
+                        </span>
+                        <span className="shrink-0 text-xs text-gray-400">
+                          {action.description}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="text-xs text-gray-400">{action.short}</span>
+                        <span className="text-right text-xs text-gray-400">
+                          {action.end}
+                        </span>
+                      </div>
+                    </motion.li>
+                  </Fragment>
                 ))}
               </motion.ul>
             ) : (

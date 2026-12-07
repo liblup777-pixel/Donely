@@ -16,6 +16,7 @@ import {
   Plane,
   Scissors,
   SearchX,
+  Sparkles,
   SprayCan,
   Wrench,
   Wind,
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/action-search-bar";
 import { ServiceCard } from "@/components/ui/service-card";
 import { ServiceDetail } from "@/components/ui/service-detail";
+import { TariffScreen } from "@/components/tariff-screen";
 import { districts, formatMoney, prices, providers } from "@/lib/providers";
 
 const popular: Action[] = [
@@ -263,6 +265,7 @@ function ServiceSearch() {
   const [district, setDistrict] = useState("all");
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tariffOpen, setTariffOpen] = useState(false);
 
   const selected = providers.find((provider) => provider.id === selectedId);
 
@@ -306,9 +309,19 @@ function ServiceSearch() {
     <div className="mx-auto w-full max-w-xl px-4 py-8">
       <header className="flex items-center justify-between">
         <div className="text-xl font-bold tracking-tight">Donely</div>
-        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5" />
-          Москва
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTariffOpen(true)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36]"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Тариф
+          </button>
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5" />
+            Москва
+          </div>
         </div>
       </header>
 
@@ -419,6 +432,8 @@ function ServiceSearch() {
       {selected && (
         <ServiceDetail provider={selected} onClose={() => setSelectedId(null)} />
       )}
+
+      <TariffScreen open={tariffOpen} onClose={() => setTariffOpen(false)} />
     </div>
   );
 }

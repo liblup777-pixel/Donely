@@ -22,8 +22,9 @@ npm run dev
 
 Структура:
 
-- `src/components/ui/` — shadcn-компоненты (`input`, `action-search-bar`, `service-card`).
-- `src/components/service-search.tsx` — экран поиска услуг: инпут с анимированным дропдауном, район, цена, квадратные карточки.
+- `src/components/ui/` — shadcn-компоненты (`input`, `action-search-bar`, `service-card`, `service-detail`).
+- `src/components/service-search.tsx` — экран поиска: инпут с анимированным дропдауном, район, цена, квадратные карточки.
+- `src/lib/providers.ts` — данные исполнителей, районы, цены, форматирование.
 - `src/lib/utils.ts` — хелпер `cn`.
 - `components.json` — конфиг shadcn/ui.
 

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  CalendarDays,
   MessageSquare,
   Search,
   User,
@@ -10,11 +9,10 @@ import { AccountScreen, type AccountRole } from "@/components/account-screen";
 import { ServiceSearch } from "@/components/service-search";
 import { cn } from "@/lib/utils";
 
-type Tab = "search" | "bookings" | "chats" | "cabinet";
+type Tab = "search" | "chats" | "cabinet";
 
 const tabs: Array<{ id: Tab; label: string; icon: typeof Search }> = [
   { id: "search", label: "Поиск", icon: Search },
-  { id: "bookings", label: "Брони", icon: CalendarDays },
   { id: "chats", label: "Чаты", icon: MessageSquare },
   { id: "cabinet", label: "Кабинет", icon: User },
 ];
@@ -26,7 +24,7 @@ export default function App() {
   const showingAccount = tab !== "search";
 
   const go = (next: Tab) => {
-    if (next === "bookings" || next === "chats") setRole("client");
+    if (next === "chats") setRole("client");
     setTab(next);
     if (next === "search") window.scrollTo({ top: 0, behavior: "smooth" });
     else window.scrollTo({ top: 0 });

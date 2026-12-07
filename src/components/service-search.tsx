@@ -1,16 +1,24 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import {
+  Building2,
+  Car,
+  FileText,
   GraduationCap,
   Hammer,
   HeartHandshake,
+  Home,
   MapPin,
   Palette,
+  PawPrint,
+  Plane,
   Scissors,
   SearchX,
   SprayCan,
   Wrench,
+  Wind,
   Zap,
 } from "lucide-react";
 
@@ -20,18 +28,14 @@ import {
 } from "@/components/ui/action-search-bar";
 import { ServiceCard } from "@/components/ui/service-card";
 import { ServiceDetail } from "@/components/ui/service-detail";
-import {
-  districts,
-  formatMoney,
-  prices,
-  providers,
-} from "@/lib/providers";
+import { districts, formatMoney, prices, providers } from "@/lib/providers";
 
-const services: Action[] = [
+const popular: Action[] = [
   {
     id: "santehnik",
     label: "Сантехник",
     description: "Ремонт",
+    group: "Популярное",
     icon: <Wrench className="h-4 w-4 text-blue-500" />,
     short: "от 1 500 ₽",
     end: "Выезд",
@@ -40,6 +44,7 @@ const services: Action[] = [
     id: "elektrik",
     label: "Электрик",
     description: "Ремонт",
+    group: "Популярное",
     icon: <Zap className="h-4 w-4 text-amber-500" />,
     short: "от 1 800 ₽",
     end: "Выезд",
@@ -48,6 +53,7 @@ const services: Action[] = [
     id: "master-na-chas",
     label: "Мастер на час",
     description: "Ремонт",
+    group: "Популярное",
     icon: <Hammer className="h-4 w-4 text-orange-500" />,
     short: "от 900 ₽",
     end: "Выезд",
@@ -56,6 +62,7 @@ const services: Action[] = [
     id: "klining",
     label: "Клининг",
     description: "Уборка",
+    group: "Популярное",
     icon: <SprayCan className="h-4 w-4 text-emerald-500" />,
     short: "от 2 500 ₽",
     end: "Выезд",
@@ -64,6 +71,7 @@ const services: Action[] = [
     id: "repetitor",
     label: "Репетитор",
     description: "Обучение",
+    group: "Популярное",
     icon: <GraduationCap className="h-4 w-4 text-violet-500" />,
     short: "от 2 000 ₽",
     end: "Онлайн",
@@ -72,6 +80,7 @@ const services: Action[] = [
     id: "web-dizayner",
     label: "Веб-дизайнер",
     description: "IT",
+    group: "Популярное",
     icon: <Palette className="h-4 w-4 text-sky-500" />,
     short: "от 5 000 ₽",
     end: "Онлайн",
@@ -80,6 +89,7 @@ const services: Action[] = [
     id: "manikyur",
     label: "Мастер маникюра",
     description: "Красота",
+    group: "Популярное",
     icon: <Scissors className="h-4 w-4 text-pink-500" />,
     short: "от 1 200 ₽",
     end: "Выезд",
@@ -88,11 +98,156 @@ const services: Action[] = [
     id: "psiholog",
     label: "Психолог",
     description: "Помощь",
+    group: "Популярное",
     icon: <HeartHandshake className="h-4 w-4 text-rose-500" />,
     short: "от 3 500 ₽",
     end: "Онлайн",
   },
 ];
+
+interface ClusterGroup {
+  group: string;
+  name: string;
+  icon: ReactNode;
+  items: Array<[label: string, end: string]>;
+}
+
+const clusters: ClusterGroup[] = [
+  {
+    group: "Кластер 1 · Бытовой сервис и ремонт",
+    name: "Клининг",
+    icon: <SprayCan className="h-4 w-4 text-emerald-500" />,
+    items: [
+      ["Поддерживающая уборка", "Выезд"],
+      ["Генеральная уборка вилл", "Выезд"],
+      ["Уборка после ремонта", "Выезд"],
+      ["Мытьё окон", "Выезд"],
+    ],
+  },
+  {
+    group: "Кластер 1 · Бытовой сервис и ремонт",
+    name: "Инженерные системы",
+    icon: <Wrench className="h-4 w-4 text-blue-500" />,
+    items: [
+      ["Сантехнические работы", "Выезд"],
+      ["Электрика", "Выезд"],
+      ["Сборка и ремонт мебели", "Выезд"],
+    ],
+  },
+  {
+    group: "Кластер 1 · Бытовой сервис и ремонт",
+    name: "Климатическое оборудование",
+    icon: <Wind className="h-4 w-4 text-cyan-500" />,
+    items: [
+      ["Чистка кондиционеров", "Выезд"],
+      ["Заправка фреоном", "Выезд"],
+      ["Монтаж кондиционеров", "Выезд"],
+      ["Ремонт кондиционеров", "Выезд"],
+    ],
+  },
+  {
+    group: "Кластер 1 · Бытовой сервис и ремонт",
+    name: "Бытовые услуги",
+    icon: <Home className="h-4 w-4 text-orange-500" />,
+    items: [
+      ["Химчистка мягкой мебели", "Выезд"],
+      ["Химчистка матрасов", "Выезд"],
+      ["Мелкий бытовой ремонт («муж на час»)", "Выезд"],
+    ],
+  },
+  {
+    group: "Кластер 2 · Специалисты и индустрия красоты",
+    name: "Beauty & Health",
+    icon: <Scissors className="h-4 w-4 text-pink-500" />,
+    items: [
+      ["Маникюр", "Выезд"],
+      ["Педикюр", "Выезд"],
+      ["Парикмахерские услуги", "Выезд"],
+      ["Косметология", "Салон"],
+      ["Массаж с выездом", "Выезд"],
+      ["Массаж в салоне", "Салон"],
+    ],
+  },
+  {
+    group: "Кластер 2 · Специалисты и индустрия красоты",
+    name: "Образование",
+    icon: <GraduationCap className="h-4 w-4 text-violet-500" />,
+    items: [
+      ["Репетитор по английскому", "Онлайн"],
+      ["Репетитор по турецкому", "Онлайн"],
+      ["Репетитор по русскому", "Онлайн"],
+      ["Подготовка к школе", "Онлайн"],
+      ["Подготовка к вузам", "Онлайн"],
+    ],
+  },
+  {
+    group: "Кластер 2 · Специалисты и индустрия красоты",
+    name: "Консалтинг и бытовая помощь",
+    icon: <FileText className="h-4 w-4 text-slate-500" />,
+    items: [
+      ["Юридическое сопровождение", "Онлайн"],
+      ["Помощь в оформлении ВНЖ", "Онлайн"],
+      ["Присяжные переводы документов", "Онлайн"],
+      ["Услуги фотографа", "Выезд"],
+      ["Услуги видеографа", "Выезд"],
+    ],
+  },
+  {
+    group: "Кластер 2 · Специалисты и индустрия красоты",
+    name: "Уход за животными",
+    icon: <PawPrint className="h-4 w-4 text-amber-600" />,
+    items: [
+      ["Ветеринарный врач на дом", "Выезд"],
+      ["Груминг", "Выезд"],
+      ["Передержка домашних животных", "Выезд"],
+    ],
+  },
+  {
+    group: "Кластер 3 · Аренда: недвижимость и транспорт",
+    name: "Транспорт",
+    icon: <Car className="h-4 w-4 text-blue-600" />,
+    items: [
+      ["Аренда автомобиля (краткосрочно)", "Аренда"],
+      ["Аренда автомобиля (долгосрочно)", "Аренда"],
+      ["Аренда скутера", "Аренда"],
+      ["Аренда багги", "Аренда"],
+      ["Аренда велосипеда", "Аренда"],
+    ],
+  },
+  {
+    group: "Кластер 3 · Аренда: недвижимость и транспорт",
+    name: "Трансферы",
+    icon: <Plane className="h-4 w-4 text-sky-500" />,
+    items: [
+      ["Трансфер из аэропорта Эрджан", "Трансфер"],
+      ["Трансфер из аэропорта Ларнака", "Трансфер"],
+      ["Межгородской трансфер", "Трансфер"],
+    ],
+  },
+  {
+    group: "Кластер 3 · Аренда: недвижимость и транспорт",
+    name: "Жильё",
+    icon: <Building2 className="h-4 w-4 text-emerald-600" />,
+    items: [
+      ["Аренда квартиры", "Аренда"],
+      ["Аренда виллы", "Аренда"],
+    ],
+  },
+];
+
+const clusterServices: Action[] = clusters.flatMap((cluster, clusterIndex) =>
+  cluster.items.map(([label, end], itemIndex) => ({
+    id: `catalog-${clusterIndex}-${itemIndex}`,
+    label,
+    description: cluster.name,
+    group: cluster.group,
+    icon: cluster.icon,
+    short: "по запросу",
+    end,
+  }))
+);
+
+const services: Action[] = [...popular, ...clusterServices];
 
 function plural(count: number, one: string, few: string, many: string) {
   const mod10 = count % 10;
@@ -170,7 +325,7 @@ function ServiceSearch() {
           query={query}
           onQueryChange={setQuery}
           label="Поиск услуги"
-          placeholder="Сантехник, репетитор, дизайнер…"
+          placeholder="Сантехник, клининг, трансфер, аренда…"
           emptyText="Такой услуги пока нет"
         />
       </div>
@@ -262,10 +417,7 @@ function ServiceSearch() {
       )}
 
       {selected && (
-        <ServiceDetail
-          provider={selected}
-          onClose={() => setSelectedId(null)}
-        />
+        <ServiceDetail provider={selected} onClose={() => setSelectedId(null)} />
       )}
     </div>
   );

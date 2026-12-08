@@ -13,7 +13,7 @@
     --ink: var(--foreground, #1c1917);
     --muted-ink: var(--muted-foreground, #78716c);
     --soft: var(--muted, #f5f5f4);
-    --brand: var(--primary, #1c1917);
+    --brand: #1f4d36;
     --acc: #1f4d36;
     --acc-soft: #e6efe9;
     --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
@@ -311,6 +311,21 @@
     font-size: 9.5px; font-weight: 700;
     letter-spacing: .04em; text-transform: uppercase;
   }
+
+.listing-seller {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px; border: 1px solid var(--line);
+  border-radius: 14px; background: #fff;
+}
+.listing-seller-avatar {
+  width: 44px; height: 44px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border-radius: 12px; background: #e6efe9; color: #1f4d36;
+  font-size: 12px; font-weight: 700;
+}
+.listing-seller-name { display: block; font-size: 14px; font-weight: 700; }
+.listing-seller-meta { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted-ink); }
+.listing-seller-phone { margin-left: auto; font-size: 12.5px; font-weight: 700; color: #1f4d36; white-space: nowrap; }
 
   .empty {
     grid-column: 1 / -1;
@@ -1556,7 +1571,72 @@
   </div>
 </div>
 
+<!-- listing detail -->
+<div class="page" id="listingDetail" hidden>
+  <header class="page-top">
+    <button class="icon-btn" type="button" id="listingBack" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="page-title" id="listingTopTitle"></div>
+    <div style="width:36px"></div>
+  </header>
+
+  <div class="page-scroll" id="listingScroll">
+    <div class="detail-hero">
+      <div class="detail-hero-bg" id="lHeroBg"></div>
+      <div class="detail-hero-overlay"></div>
+      <div class="detail-hero-body">
+        <div class="hero-service" id="lBadge"></div>
+        <div class="hero-name" id="lTitle"></div>
+        <div class="hero-meta" id="lMeta"></div>
+      </div>
+      <div class="detail-rating" id="lHeroPrice"></div>
+    </div>
+
+    <div class="detail-body">
+      <section class="block">
+        <h2>Описание</h2>
+        <p id="lDesc"></p>
+      </section>
+
+      <section class="block">
+        <h2>Характеристики</h2>
+        <ul class="includes" id="lParams"></ul>
+      </section>
+
+      <section class="block">
+        <h2>Цена</h2>
+        <div class="price-head">
+          <div>
+            <div class="price-big" id="lPrice"></div>
+            <div class="price-note" id="lPriceNote"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Продавец</h2>
+        <div class="listing-seller" id="lSeller"></div>
+      </section>
+
+      <div style="height:10px"></div>
+    </div>
+  </div>
+
+  <div class="sticky-actions">
+    <button class="btn primary" type="button" id="lWrite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Написать
+    </button>
+    <a class="btn" id="lCall" href="tel:">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Позвонить
+    </a>
+  </div>
+</div>
+
 <!-- composer -->
+
 <div class="sheet-backdrop" id="sheet" hidden>
   <div class="sheet">
     <div class="sheet-head">
@@ -3521,10 +3601,10 @@
 
   var MARKET_THEMES = ['210 45% 28%', '150 45% 26%', '230 42% 30%', '30 48% 30%'];
 
-  function listingHtml(item, index) {
+  function listingHtml(item, index, group) {
     var theme = MARKET_THEMES[index % MARKET_THEMES.length];
 
-    return '<button type="button" class="card" style="--theme:' + theme + ';--i:' + index + '" data-listing="' + item.name + '">'
+    return '<button type="button" class="card" style="--theme:' + theme + ';--i:' + index + '" data-listing="' + group + ':' + index + '">'
       + '<div class="card-cover">'
       + '<div class="card-bg" style="background-image:url(\'' + item.image + '\')"></div>'
       + '<div class="card-overlay"></div>'
@@ -3559,19 +3639,27 @@
         + '<select class="pill" style="width:100%;justify-content:flex-start"><option>Лимассол</option><option>Пафос</option><option>Ларнака</option><option>Никосия</option></select>'
         + '<input class="pill" style="width:100%;min-width:0" placeholder="Цена, €">'
         + '</div>'
-        + '<button class="cab-cta" type="button" data-listing="Разместить объект" style="margin-top:12px;width:100%;justify-content:center">Разместить объект</button>'
+        + '<button class="cab-cta" type="button" data-sell="1" style="margin-top:12px;width:100%;justify-content:center">Разместить объект</button>'
         + '</div>';
       return;
     }
 
-    estateGrid.innerHTML = ESTATE[kind].map(listingHtml).join('');
+    estateGrid.innerHTML = ESTATE[kind].map(function (item, i) { return listingHtml(item, i, 'estate-' + kind); }).join('');
+    estateGrid.querySelectorAll('[data-listing]').forEach(function (card) {
+      card.addEventListener('click', function () { openListingCard(card); });
+    });
+
   }
 
   function renderAuto(kind) {
     document.querySelectorAll('#autoSeg button').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-auto') === kind);
     });
-    autoGrid.innerHTML = AUTO[kind].map(listingHtml).join('');
+    autoGrid.innerHTML = AUTO[kind].map(function (item, i) { return listingHtml(item, i, 'auto-' + kind); }).join('');
+    autoGrid.querySelectorAll('[data-listing]').forEach(function (card) {
+      card.addEventListener('click', function () { openListingCard(card); });
+    });
+
   }
 
   function openMarket(which, kind) {
@@ -3623,9 +3711,83 @@
 
   [marketEstate, marketAuto].forEach(function (screen) {
     screen.addEventListener('click', function (e) {
-      var item = e.target.closest('[data-listing]');
-      if (item) showToast('«' + item.getAttribute('data-listing') + '» — карточка объекта');
+      if (e.target.closest("[data-sell]")) { showToast("Форма размещения объекта — следующий шаг"); }
     });
+  });
+
+  /* listing detail */
+  var listingDetail = document.getElementById('listingDetail');
+  var listingScroll = document.getElementById('listingScroll');
+  var LISTING_GROUPS = {
+    'estate-rent': ESTATE.rent, 'estate-buy': ESTATE.buy,
+    'auto-rent': AUTO.rent, 'auto-sale': AUTO.sale
+  };
+  var currentListingGroup = null;
+
+  function openListingCard(card) {
+    if (!card) return;
+    var parts = card.getAttribute('data-listing').split(':');
+    openListing(parts[0], Number(parts[1]));
+  }
+
+  function openListing(group, index) {
+
+    var list = LISTING_GROUPS[group];
+    if (!list) return;
+    var item = list[index];
+    if (!item) return;
+
+    currentListingGroup = group;
+    var isEstate = group.indexOf('estate') === 0;
+    var city = item.meta.split(' · ')[0];
+
+    document.getElementById('listingTopTitle').textContent = item.name;
+    document.getElementById('lHeroBg').style.backgroundImage = "url('" + item.image + "')";
+    document.getElementById('lBadge').textContent = item.badge;
+    document.getElementById('lTitle').textContent = item.name;
+    document.getElementById('lMeta').textContent = item.meta;
+    document.getElementById('lHeroPrice').textContent = item.price;
+
+    document.getElementById('lDesc').textContent = item.desc || (item.name + ' в ' + city + '. '
+      + (isEstate
+        ? (item.badge === 'Аренда' ? 'Долгосрочная аренда, объект готов к заселению. ' : 'Продажа напрямую от собственника, документы готовы к сделке. ')
+        : (item.badge === 'Аренда' ? 'Аренда без скрытых платежей, страховка включена. ' : 'Продажа с проверенной историей и полным пакетом документов. '))
+      + item.tags.join(', ') + '. Показ по договорённости.');
+
+    var params = [['Локация', item.meta], ['Тип', item.badge]].concat(item.tags.map(function (tag) {
+      return ['Характеристика', tag];
+    }));
+    document.getElementById('lParams').innerHTML = params.map(function (row) {
+      return '<li><span>' + row[0] + '</span><span class="inc-price">' + row[1] + '</span></li>';
+    }).join('');
+
+    document.getElementById('lPrice').textContent = item.price;
+    document.getElementById('lPriceNote').textContent = isEstate
+      ? (item.badge === 'Аренда' ? 'в месяц, коммунальные отдельно' : 'цена продажи, без комиссии')
+      : (item.badge === 'Аренда' ? 'за день, страховка включена' : 'цена продажи, торг возможен');
+
+    document.getElementById('lSeller').innerHTML = '<span class="listing-seller-avatar">' + (isEstate ? 'ДН' : 'CM') + '</span>'
+      + '<span><span class="listing-seller-name">' + (isEstate ? 'Домус Недвижимость' : 'Cyprus Motors') + '</span>'
+      + '<span class="listing-seller-meta">' + (isEstate ? 'Агентство · Лимассол' : 'Аренда и продажа · Лимассол') + '</span></span>'
+      + '<span class="listing-seller-phone">' + (isEstate ? '+357 99 123 456' : '+357 99 654 321') + '</span>';
+
+    document.getElementById('lCall').setAttribute('href', 'tel:' + (isEstate ? '+35799123456' : '+35799654321'));
+
+    marketEstate.hidden = true;
+    marketAuto.hidden = true;
+    listingDetail.hidden = false;
+    listingScroll.scrollTop = 0;
+  }
+
+  function closeListing() {
+    listingDetail.hidden = true;
+    if (currentListingGroup && currentListingGroup.indexOf('estate') === 0) marketEstate.hidden = false;
+    else if (currentListingGroup) marketAuto.hidden = false;
+  }
+
+  document.getElementById('listingBack').addEventListener('click', closeListing);
+  document.getElementById('lWrite').addEventListener('click', function () {
+    showToast('Чат с продавцом — следующий шаг');
   });
 
   tabButtons.forEach(function (btn) {
@@ -3672,6 +3834,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !filtersEl.hidden && sheet.hidden) { closeFilters(); return; }
     if (e.key === 'Escape' && !chatsScreen.hidden && sheet.hidden) { closeChats(); setTab('search'); return; }
+    if (e.key === 'Escape' && !listingDetail.hidden && sheet.hidden) { closeListing(); return; }
     if (e.key === 'Escape' && (!marketEstate.hidden || !marketAuto.hidden) && sheet.hidden) { closeMarket(); setTab('search'); return; }
     if (e.key === 'Escape' && !tariff.hidden && sheet.hidden) { closeTariff(); return; }
     if (e.key === 'Escape' && !cabinet.hidden && sheet.hidden) closeCabinet();

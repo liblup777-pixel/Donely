@@ -11,6 +11,7 @@ interface ServiceCardProps extends React.HTMLAttributes<HTMLDivElement> {
   price: string;
   rating: string;
   themeColor: string;
+  verified?: boolean;
   tags?: string[];
   onOpen?: () => void;
 }
@@ -31,6 +32,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
       price,
       rating,
       themeColor,
+      verified = false,
       tags = [],
       onOpen,
       ...props
@@ -66,6 +68,15 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
                   "linear-gradient(to top, hsl(var(--theme-color) / 0.95), hsl(var(--theme-color) / 0.55) 44%, transparent 74%)",
               }}
             />
+
+            {verified && (
+              <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-[#1f4d36]">
+                <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="m20 6-11 11-5-5" />
+                </svg>
+                Проверен
+              </span>
+            )}
 
             <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/25 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-md">
               <Star className="h-3 w-3 fill-amber-300 text-amber-300" />

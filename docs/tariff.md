@@ -22,6 +22,6 @@ Business выделен тёмной карточкой и меткой «Поп
 
 ## Реализация
 
-- Макет: [mockups/customer-search-v10.html](mockups/customer-search-v10.html) — кнопка «Тариф» в шапке.
+- Макет: [mockups/customer-search-v11.html](mockups/customer-search-v11.html) — кнопка «Тариф» в шапке.
 - React: `src/components/tariff-screen.tsx`, подключён в `src/components/service-search.tsx`.
 - Действия в макете: выбор плана, переключение срока бустинга и бейджа, заявка на баннер — с подтверждением через тост.

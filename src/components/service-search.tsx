@@ -460,6 +460,7 @@ function ServiceSearch() {
               price={`от ${formatMoney(provider.price)}`}
               rating={provider.rating.toFixed(1)}
               themeColor={provider.themeColor}
+              verified={provider.verified}
               tags={[
                 provider.format === "group" ? "Группа" : "Индивидуально",
                 provider.online ? "Онлайн" : "Выезд",

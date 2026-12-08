@@ -27,5 +27,5 @@
 
 ## Реализация
 
-- Макет: [mockups/customer-search-v10.html](mockups/customer-search-v10.html) — кнопка «Кабинет» внизу или аватар в шапке.
+- Макет: [mockups/customer-search-v11.html](mockups/customer-search-v11.html) — кнопка «Кабинет» внизу или аватар в шапке.
 - React: `src/components/account-screen.tsx`, навигация — `src/App.tsx`.

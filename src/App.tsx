@@ -1,27 +1,33 @@
 import { useState } from "react";
 import {
+  Building2,
+  Car,
   MessageSquare,
   Search,
   User,
 } from "lucide-react";
 
 import { AccountScreen, type AccountRole } from "@/components/account-screen";
+import { MarketplaceScreen } from "@/components/marketplace-screen";
 import { ServiceSearch } from "@/components/service-search";
 import { cn } from "@/lib/utils";
 
-type Tab = "search" | "chats" | "cabinet";
+type Tab = "search" | "chats" | "cabinet" | "estate" | "auto";
 
 const tabs: Array<{ id: Tab; label: string; icon: typeof Search }> = [
   { id: "search", label: "Поиск", icon: Search },
   { id: "chats", label: "Чаты", icon: MessageSquare },
   { id: "cabinet", label: "Кабинет", icon: User },
+  { id: "estate", label: "Жильё", icon: Building2 },
+  { id: "auto", label: "Авто", icon: Car },
 ];
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("search");
   const [role, setRole] = useState<AccountRole>("performer");
 
-  const showingAccount = tab !== "search";
+  const isAccount = tab === "chats" || tab === "cabinet";
+  const isMarket = tab === "estate" || tab === "auto";
 
   const go = (next: Tab) => {
     if (next === "chats") setRole("client");
@@ -34,19 +40,28 @@ export default function App() {
     <main
       className={cn(
         "min-h-screen",
-        showingAccount ? "bg-[#f2f2ef]" : "bg-background"
+        tab === "search" ? "bg-background" : "bg-[#f2f2ef]"
       )}
     >
-      {showingAccount ? (
+      {tab === "search" && (
+        <div className="pb-24">
+          <ServiceSearch />
+        </div>
+      )}
+
+      {isAccount && (
         <AccountScreen
           role={role}
           onRoleChange={setRole}
           onSearch={() => go("search")}
         />
-      ) : (
-        <div className="pb-24">
-          <ServiceSearch />
-        </div>
+      )}
+
+      {isMarket && (
+        <MarketplaceScreen
+          kind={tab === "estate" ? "estate" : "auto"}
+          onClose={() => go("search")}
+        />
       )}
 
       <nav
@@ -63,13 +78,13 @@ export default function App() {
               type="button"
               onClick={() => go(item.id)}
               className={cn(
-                "flex h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl px-2 text-[12.5px] font-semibold transition",
+                "flex h-11 flex-1 items-center justify-center gap-1 rounded-2xl px-1 text-[11.5px] font-semibold transition",
                 active
                   ? "bg-[#1f4d36] text-white"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              <Icon className="h-[17px] w-[17px]" />
+              <Icon className="h-4 w-4" />
               {item.label}
             </button>
           );

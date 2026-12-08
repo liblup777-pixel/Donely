@@ -17,7 +17,7 @@
 
 ## Реализация
 
-- Макет: [mockups/customer-search-v9.html](mockups/customer-search-v9.html) — вкладки «Жильё» и «Авто» в нижней панели.
+- Макет: [mockups/customer-search-v10.html](mockups/customer-search-v10.html) — вкладки «Жильё» и «Авто» в нижней панели.
 - React: `src/components/marketplace-screen.tsx`, навигация — `src/App.tsx`.
 
 Карточки объявлений оформлены как на главной: квадратное фото, градиент темы, цена и название поверх фото, теги под карточкой, вырез со стрелкой в правом нижнем углу.

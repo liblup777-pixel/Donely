@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { AccountScreen, type AccountRole } from "@/components/account-screen";
+import { ChatsScreen } from "@/components/chats-screen";
 import { MarketplaceScreen } from "@/components/marketplace-screen";
 import { ServiceSearch } from "@/components/service-search";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("search");
   const [role, setRole] = useState<AccountRole>("performer");
 
-  const isAccount = tab === "chats" || tab === "cabinet";
+  const isAccount = tab === "cabinet";
   const isMarket = tab === "estate" || tab === "auto";
 
   const go = (next: Tab) => {
@@ -48,6 +49,8 @@ export default function App() {
           <ServiceSearch />
         </div>
       )}
+
+      {tab === "chats" && <ChatsScreen onClose={() => go("search")} />}
 
       {isAccount && (
         <AccountScreen

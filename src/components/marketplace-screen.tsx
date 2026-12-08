@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -174,38 +175,108 @@ const autoListings: Record<"rent" | "sale", Listing[]> = {
   ],
 };
 
-function ListingCard({ listing }: { listing: Listing }) {
+const DISC = 60;
+const BLOCK = 74;
+const FILLET = 24;
+const SURFACE = "var(--background, #fff)";
+const listingThemes = [
+  "210 45% 28%",
+  "150 45% 26%",
+  "230 42% 30%",
+  "30 48% 30%",
+];
+
+function ListingCard({ listing, index }: { listing: Listing; index: number }) {
+  const theme = listingThemes[index % listingThemes.length];
+
   return (
-    <button
-      type="button"
-      className="overflow-hidden rounded-2xl border border-[#eae8e3] bg-white text-left"
+    <div
+      className="group w-full"
+      style={{ "--theme-color": theme } as CSSProperties}
     >
-      <div
-        className="relative aspect-[4/3] bg-cover bg-center"
-        style={{ backgroundImage: `url(${listing.image})` }}
-      >
-        <span className="absolute left-2.5 top-2.5 rounded-md bg-white/90 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36]">
-          {listing.badge}
+      <div className="relative">
+        <button
+          type="button"
+          aria-label={`Открыть ${listing.name}`}
+          className="relative block aspect-square w-full overflow-hidden rounded-[22px] text-left transition-[box-shadow,transform] duration-500 group-hover:-translate-y-0.5"
+          style={{
+            boxShadow: "0 0 40px -20px hsl(var(--theme-color) / 0.55)",
+          }}
+        >
+          <div
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-[1.06]"
+            style={{ backgroundImage: `url(${listing.image})` }}
+          />
+
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to top, hsl(var(--theme-color) / 0.95), hsl(var(--theme-color) / 0.55) 44%, transparent 74%)",
+            }}
+          />
+
+          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36]">
+            {listing.badge}
+          </span>
+
+          <div className="absolute inset-x-0 bottom-0 flex flex-col p-3.5 pr-[66px] text-white">
+            <div className="text-[19px] font-bold leading-none tracking-tight">
+              {listing.price}
+            </div>
+            <div className="mt-1 text-[13px] font-semibold">{listing.name}</div>
+            <div className="mt-0.5 text-[11px] text-white/70">
+              {listing.meta}
+            </div>
+          </div>
+        </button>
+
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 right-0"
+          style={{
+            width: BLOCK,
+            height: BLOCK,
+            borderTopLeftRadius: BLOCK - DISC / 2,
+            background: SURFACE,
+          }}
+        />
+        {[
+          { bottom: BLOCK, right: 0 },
+          { bottom: 0, right: BLOCK },
+        ].map((pos, i) => (
+          <div
+            key={i}
+            aria-hidden
+            className="pointer-events-none absolute"
+            style={{
+              ...pos,
+              width: FILLET,
+              height: FILLET,
+              background: `radial-gradient(circle at top left, transparent ${FILLET - 0.5}px, ${SURFACE} ${FILLET}px)`,
+            }}
+          />
+        ))}
+        <span
+          aria-hidden
+          className="absolute bottom-0 right-0 flex items-center justify-center rounded-full bg-[#1f4d36] text-white shadow-[0_8px_18px_-8px_rgba(31,77,54,0.7)] transition-[transform,background] duration-300 group-hover:scale-105 group-hover:bg-[#173a29]"
+          style={{ width: DISC, height: DISC }}
+        >
+          <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
       </div>
-      <div className="px-3 pb-3 pt-2.5">
-        <div className="text-[15px] font-bold tracking-tight">
-          {listing.price}
-        </div>
-        <div className="mt-0.5 text-xs font-semibold">{listing.name}</div>
-        <div className="text-[11px] text-[#8a877f]">{listing.meta}</div>
-        <div className="mt-2 flex flex-wrap gap-1">
-          {listing.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-md bg-[#f1efe9] px-1.5 py-0.5 text-[9px] font-semibold text-[#6b6861]"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
+
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {listing.tags.map((tag) => (
+          <span
+            key={tag}
+            className="rounded-md bg-[#f1efe9] px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-[#6b6861]"
+          >
+            {tag}
+          </span>
+        ))}
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -320,9 +391,9 @@ export function MarketplaceScreen({ kind, onClose }: MarketplaceScreenProps) {
             </button>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            {listings.map((listing) => (
-              <ListingCard key={listing.name} listing={listing} />
+          <div className="mt-4 grid grid-cols-2 gap-x-2.5 gap-y-4">
+            {listings.map((listing, index) => (
+              <ListingCard key={listing.name} listing={listing} index={index} />
             ))}
           </div>
         )}

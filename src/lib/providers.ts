@@ -26,6 +26,7 @@ export interface Provider {
   metro: string;
   phone: string;
   online?: boolean;
+  verified?: boolean;
   imageUrl: string;
   themeColor: string;
   description: string;
@@ -80,6 +81,7 @@ export const providers: Provider[] = [
     name: "Иван Петров",
     service: "Сантехник",
     district: "hamovniki",
+    verified: true,
     gender: "male",
     format: "individual",
     tags: ["santehnika"],
@@ -122,6 +124,7 @@ export const providers: Provider[] = [
     name: "Елена Морозова",
     service: "Мастер маникюра",
     district: "hamovniki",
+    verified: true,
     gender: "female",
     format: "individual",
     tags: ["krasota"],
@@ -164,6 +167,7 @@ export const providers: Provider[] = [
     name: "Мария Соколова",
     service: "Репетитор",
     district: "arbat",
+    verified: true,
     gender: "female",
     format: "group",
     tags: ["obuchenie"],
@@ -291,6 +295,7 @@ export const providers: Provider[] = [
     name: "Анна Лебедева",
     service: "Клининг",
     district: "zamoskvorechye",
+    verified: true,
     gender: "female",
     format: "group",
     tags: ["uborka"],
@@ -333,6 +338,7 @@ export const providers: Provider[] = [
     name: "Дмитрий Орлов",
     service: "Веб-дизайнер",
     district: "basmanny",
+    verified: true,
     gender: "male",
     format: "individual",
     tags: ["dizayn"],

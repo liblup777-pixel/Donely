@@ -1,16 +1,29 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeft, Mail, Search, Send, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Camera,
+  FileText,
+  Image as ImageIcon,
+  Mail,
+  Plus,
+  Search,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 type ChatStatus = "open" | "pending" | "closed";
+type Lang = "ru" | "en" | "tr";
 
 interface Message {
   out: boolean;
   text: string;
   time: string;
+  read?: boolean;
 }
 
 interface Chat {
@@ -34,6 +47,65 @@ const statusMeta: Record<ChatStatus, { label: string; className: string }> = {
   closed: { label: "Закрыт", className: "bg-[#efeeea] text-[#77746d]" },
 };
 
+const translations: Record<string, Record<Exclude<Lang, "ru">, string>> = {
+  "Здравствуйте! Нужно поменять смеситель на кухне, старый подтекает.": {
+    en: "Hello! I need to replace the kitchen faucet; the old one is leaking.",
+    tr: "Merhaba! Mutfaktaki musluğu değiştirmem gerekiyor, eskisi akıtıyor.",
+  },
+  "Добрый день! Могу завтра в 10:00. Смеситель у вас есть?": {
+    en: "Good afternoon! I can come tomorrow at 10:00. Do you have the faucet?",
+    tr: "İyi günler! Yarın saat 10:00'da gelebilirim. Musluğunuz var mı?",
+  },
+  "Да, купил. Вот фото модели.": {
+    en: "Yes, I bought it. Here is a photo of the model.",
+    tr: "Evet, aldım. İşte modelin fotoğrafı.",
+  },
+  "Буду в 10:00, подтверждаю. Инструмент свой.": {
+    en: "I will be there at 10:00, confirmed. I bring my own tools.",
+    tr: "10:00'da orada olacağım, onaylıyorum. Aletlerim yanımda.",
+  },
+  "Здравствуйте! Хочу записаться на маникюр с покрытием.": {
+    en: "Hello! I would like to book a manicure with gel polish.",
+    tr: "Merhaba! Kalıcı oje ile manikür randevusu almak istiyorum.",
+  },
+  "Добрый вечер! Есть окно в четверг после 18:00.": {
+    en: "Good evening! I have an opening on Thursday after 18:00.",
+    tr: "İyi akşamlar! Perşembe 18:00'den sonra boşluğum var.",
+  },
+  "Отлично, давайте в 18:30.": {
+    en: "Great, let us do 18:30.",
+    tr: "Harika, 18:30 olsun.",
+  },
+  "Могу приехать на 15 минут раньше.": {
+    en: "I can come 15 minutes earlier.",
+    tr: "15 dakika erken gelebilirim.",
+  },
+  "Нужна генеральная уборка после ремонта, 2-комнатная.": {
+    en: "I need a deep clean after renovation in a two-room flat.",
+    tr: "Tadilat sonrası iki odalı dairede derin temizlik gerekiyor.",
+  },
+  "Поняла. Приеду со своей техникой, ориентировочно 4 часа.": {
+    en: "Got it. I will bring my own equipment, about 4 hours.",
+    tr: "Anladım. Kendi ekipmanımla geleceğim, yaklaşık 4 saat.",
+  },
+  "Фотоотчёт после уборки пришлю сюда.": {
+    en: "I will send the photo report here after cleaning.",
+    tr: "Temizlikten sonra fotoğraf raporunu buraya göndereceğim.",
+  },
+  "Здравствуйте! Нужна подготовка к ЕГЭ по математике.": {
+    en: "Hello! I need preparation for the maths state exam.",
+    tr: "Merhaba! Matematik devlet sınavına hazırlık gerekiyor.",
+  },
+  "Здравствуйте! Первое занятие можем провести в субботу.": {
+    en: "Hello! We can have the first lesson on Saturday.",
+    tr: "Merhaba! İlk dersi cumartesi yapabiliriz.",
+  },
+  "Домашнее задание отправила на почту.": {
+    en: "I have sent the homework by email.",
+    tr: "Ödevi e-posta ile gönderdim.",
+  },
+};
+
 const initialChats: Chat[] = [
   {
     id: "ivan",
@@ -49,7 +121,7 @@ const initialChats: Chat[] = [
     unread: 2,
     messages: [
       { out: false, text: "Здравствуйте! Нужно поменять смеситель на кухне, старый подтекает.", time: "12:12" },
-      { out: true, text: "Добрый день! Могу завтра в 10:00. Смеситель у вас есть?", time: "12:18" },
+      { out: true, read: true, text: "Добрый день! Могу завтра в 10:00. Смеситель у вас есть?", time: "12:18" },
       { out: false, text: "Да, купил. Вот фото модели.", time: "12:31" },
       { out: false, text: "Буду в 10:00, подтверждаю. Инструмент свой.", time: "12:40" },
     ],
@@ -67,9 +139,9 @@ const initialChats: Chat[] = [
     time: "вчера",
     unread: 1,
     messages: [
-      { out: true, text: "Здравствуйте! Хочу записаться на маникюр с покрытием.", time: "18:02" },
+      { out: true, read: true, text: "Здравствуйте! Хочу записаться на маникюр с покрытием.", time: "18:02" },
       { out: false, text: "Добрый вечер! Есть окно в четверг после 18:00.", time: "18:10" },
-      { out: true, text: "Отлично, давайте в 18:30.", time: "18:12" },
+      { out: true, read: false, text: "Отлично, давайте в 18:30.", time: "18:12" },
       { out: false, text: "Могу приехать на 15 минут раньше.", time: "18:15" },
     ],
   },
@@ -86,7 +158,7 @@ const initialChats: Chat[] = [
     time: "вчера",
     unread: 0,
     messages: [
-      { out: true, text: "Нужна генеральная уборка после ремонта, 2-комнатная.", time: "10:05" },
+      { out: true, read: true, text: "Нужна генеральная уборка после ремонта, 2-комнатная.", time: "10:05" },
       { out: false, text: "Поняла. Приеду со своей техникой, ориентировочно 4 часа.", time: "10:20" },
       { out: false, text: "Фотоотчёт после уборки пришлю сюда.", time: "10:21" },
     ],
@@ -104,7 +176,7 @@ const initialChats: Chat[] = [
     time: "пн",
     unread: 0,
     messages: [
-      { out: true, text: "Здравствуйте! Нужна подготовка к ЕГЭ по математике.", time: "16:40" },
+      { out: true, read: true, text: "Здравствуйте! Нужна подготовка к ЕГЭ по математике.", time: "16:40" },
       { out: false, text: "Здравствуйте! Первое занятие можем провести в субботу.", time: "16:55" },
       { out: false, text: "Домашнее задание отправила на почту.", time: "17:10" },
     ],
@@ -124,6 +196,20 @@ function StatusChip({ status }: { status: ChatStatus }) {
   );
 }
 
+function Ticks({ read }: { read: boolean }) {
+  return (
+    <span
+      className={cn(
+        "text-[11px] tracking-[-3px]",
+        read ? "text-[#b7e6cc]" : "text-white/60"
+      )}
+      aria-label={read ? "Прочитано" : "Доставлено"}
+    >
+      {read ? "✓✓" : "✓"}
+    </span>
+  );
+}
+
 interface ChatsScreenProps {
   onClose: () => void;
 }
@@ -131,9 +217,12 @@ interface ChatsScreenProps {
 export function ChatsScreen({ onClose }: ChatsScreenProps) {
   const [chats, setChats] = useState(initialChats);
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | ChatStatus>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending">("all");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [lang, setLang] = useState<Lang>("ru");
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [attachNote, setAttachNote] = useState("");
 
   const activeChat = chats.find((chat) => chat.id === activeId) ?? null;
 
@@ -166,13 +255,6 @@ export function ChatsScreen({ onClose }: ChatsScreenProps) {
     setDraft("");
   };
 
-  const setStatus = (status: ChatStatus) => {
-    if (!activeId) return;
-    setChats((prev) =>
-      prev.map((chat) => (chat.id === activeId ? { ...chat, status } : chat))
-    );
-  };
-
   const send = () => {
     const text = draft.trim();
     if (!text || !activeId) return;
@@ -187,19 +269,42 @@ export function ChatsScreen({ onClose }: ChatsScreenProps) {
               ...chat,
               last: text,
               time,
-              messages: [...chat.messages, { out: true, text, time }],
+              messages: [
+                ...chat.messages,
+                { out: true, read: false, text, time },
+              ],
             }
           : chat
       )
     );
     setDraft("");
+
+    const chatId = activeId;
+    window.setTimeout(() => {
+      setChats((prev) =>
+        prev.map((chat) => {
+          if (chat.id !== chatId) return chat;
+          const messages = chat.messages.map((message, index) =>
+            index === chat.messages.length - 1 ? { ...message, read: true } : message
+          );
+          return { ...chat, messages };
+        })
+      );
+    }, 1400);
   };
 
-  const filterTabs: Array<{ id: "all" | ChatStatus; label: string }> = [
+  const pickAttachment = (label: string) => {
+    setAttachOpen(false);
+    setAttachNote(`Вложение: ${label.toLowerCase()}`);
+    window.setTimeout(() => setAttachNote(""), 2500);
+  };
+
+  const translate = (text: string) =>
+    lang === "ru" ? text : translations[text]?.[lang] ?? text;
+
+  const filterTabs: Array<{ id: "all" | "pending"; label: string }> = [
     { id: "all", label: "Все" },
-    { id: "open", label: "Открыт" },
     { id: "pending", label: "В работе" },
-    { id: "closed", label: "Закрыт" },
   ];
 
   return (
@@ -367,25 +472,7 @@ export function ChatsScreen({ onClose }: ChatsScreenProps) {
                 </header>
 
                 <div className="flex flex-wrap items-center gap-2.5 border-b border-[#efede8] px-4 pb-3.5">
-                  <div className="inline-flex rounded-[10px] bg-[#f4f2ec] p-[3px]">
-                    {(Object.keys(statusMeta) as ChatStatus[]).map((status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        onClick={() => setStatus(status)}
-                        className={cn(
-                          "h-[26px] rounded-[7px] px-2.5 text-[11.5px] font-semibold",
-                          activeChat.status === status
-                            ? "bg-white text-[#171717] shadow-sm"
-                            : "text-[#77746d]"
-                        )}
-                      >
-                        {statusMeta[status].label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="ml-auto flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1">
                     {activeChat.tags.map((tag) => (
                       <span
                         key={tag}
@@ -400,28 +487,64 @@ export function ChatsScreen({ onClose }: ChatsScreenProps) {
                       </span>
                     ))}
                   </div>
+
+                  <div className="ml-auto flex items-center gap-1.5">
+                    <span className="inline-flex h-5 items-center gap-1 rounded-full bg-[#e6efe9] px-2 text-[9.5px] font-bold text-[#1f4d36]">
+                      <Sparkles className="h-3 w-3" />
+                      ИИ-перевод
+                    </span>
+                    <div className="inline-flex gap-0.5 rounded-lg bg-[#f4f2ec] p-0.5">
+                      {(["ru", "en", "tr"] as Lang[]).map((code) => (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => setLang(code)}
+                          className={cn(
+                            "h-[22px] min-w-[30px] rounded-md px-1.5 text-[10px] font-bold",
+                            lang === code
+                              ? "bg-white text-[#171717] shadow-sm"
+                              : "text-[#77746d]"
+                          )}
+                        >
+                          {code.toUpperCase()}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-[#fcfbf9] p-4">
-                  {activeChat.messages.map((message, index) => (
-                    <div
-                      key={`${message.time}-${index}`}
-                      className={cn(
-                        "flex max-w-[84%] flex-col gap-1.5 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug",
-                        message.out
-                          ? "self-end bg-[#1f4d36] text-white"
-                          : "self-start bg-[#f2f1ec] text-[#26241f]"
-                      )}
-                    >
-                      <span>{message.text}</span>
-                      <time className="text-[10px] opacity-60">
-                        {message.out
-                          ? "Вы"
-                          : activeChat.name.split(" ")[0]}{" "}
-                        · {message.time}
-                      </time>
-                    </div>
-                  ))}
+                  {activeChat.messages.map((message, index) => {
+                    const isTranslated =
+                      lang !== "ru" && Boolean(translations[message.text]);
+                    return (
+                      <div
+                        key={`${message.time}-${index}`}
+                        className={cn(
+                          "flex max-w-[84%] flex-col gap-1.5 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug",
+                          message.out
+                            ? "self-end bg-[#1f4d36] text-white"
+                            : "self-start bg-[#f2f1ec] text-[#26241f]"
+                        )}
+                      >
+                        <span>{translate(message.text)}</span>
+                        <span className="flex items-center gap-1 text-[10px] opacity-60">
+                          {message.out
+                            ? "Вы"
+                            : activeChat.name.split(" ")[0]}{" "}
+                          · {message.time}
+                          {isTranslated && (
+                            <span className="text-[9px] font-bold tracking-wide">
+                              ИИ
+                            </span>
+                          )}
+                          {message.out && (
+                            <Ticks read={message.read !== false} />
+                          )}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 <form
@@ -429,12 +552,50 @@ export function ChatsScreen({ onClose }: ChatsScreenProps) {
                     event.preventDefault();
                     send();
                   }}
-                  className="flex gap-2 border-t border-[#efede8] bg-white px-3.5 py-3"
+                  className="relative flex gap-2 border-t border-[#efede8] bg-white px-3.5 py-3"
                 >
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setAttachOpen((open) => !open)}
+                      aria-label="Добавить вложение"
+                      className="grid h-10 w-10 place-items-center rounded-[11px] border border-[#dcd9d3] bg-[#faf9f6] text-[#3f3d38]"
+                    >
+                      <Plus className="h-[18px] w-[18px]" />
+                    </button>
+
+                    {attachOpen && (
+                      <div className="absolute bottom-[46px] left-0 z-10 flex w-[186px] flex-col gap-0.5 rounded-xl border border-[#e6e4df] bg-white p-1.5 shadow-[0_16px_34px_rgba(0,0,0,0.14)]">
+                        {[
+                          { label: "Файл", icon: FileText },
+                          { label: "Фото", icon: ImageIcon },
+                          { label: "Снимок", icon: Camera },
+                        ].map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <button
+                              key={item.label}
+                              type="button"
+                              onClick={() => pickAttachment(item.label)}
+                              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-semibold text-[#3f3d38] hover:bg-[#f4f2ec]"
+                            >
+                              <Icon className="h-4 w-4 text-[#1f4d36]" />
+                              {item.label === "Снимок"
+                                ? "Сделать снимок"
+                                : item.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
                   <input
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
-                    placeholder="Написать сообщение…"
+                    placeholder={
+                      attachNote ? attachNote : "Написать сообщение…"
+                    }
                     className="h-10 min-w-0 flex-1 rounded-[11px] border border-[#dcd9d3] bg-[#faf9f6] px-3 text-[13px] outline-none focus:border-[#a8c4b3] focus:bg-white"
                   />
                   <button

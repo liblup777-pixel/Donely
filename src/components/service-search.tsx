@@ -29,6 +29,12 @@ import {
 } from "@/components/ui/action-search-bar";
 import { ServiceCard } from "@/components/ui/service-card";
 import { ServiceDetail } from "@/components/ui/service-detail";
+import {
+  ServiceFilters,
+  countActiveFilters,
+  defaultFilters,
+  type ServiceFilterState,
+} from "@/components/ui/service-filters";
 import { TariffScreen } from "@/components/tariff-screen";
 import { districts, formatMoney, prices, providers } from "@/lib/providers";
 
@@ -262,10 +268,13 @@ function plural(count: number, one: string, few: string, many: string) {
 
 function ServiceSearch() {
   const [query, setQuery] = useState("");
-  const [district, setDistrict] = useState("all");
-  const [maxPrice, setMaxPrice] = useState<number | null>(null);
+  const [filters, setFilters] = useState<ServiceFilterState>(defaultFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tariffOpen, setTariffOpen] = useState(false);
+
+  const updateFilters = (patch: Partial<ServiceFilterState>) =>
+    setFilters((prev) => ({ ...prev, ...patch }));
 
   const selected = providers.find((provider) => provider.id === selectedId);
 
@@ -289,20 +298,35 @@ function ServiceSearch() {
           return false;
         }
 
-        if (district !== "all" && provider.district !== district) return false;
-        if (maxPrice && provider.price > maxPrice) return false;
+        if (filters.district !== "all" && provider.district !== filters.district) {
+          return false;
+        }
+        if (filters.minPrice && provider.price < filters.minPrice) return false;
+        if (filters.maxPrice && provider.price > filters.maxPrice) return false;
+        if (filters.tag !== "all" && !provider.tags.includes(filters.tag)) {
+          return false;
+        }
+        if (filters.gender !== "all" && provider.gender !== filters.gender) {
+          return false;
+        }
+        if (filters.format !== "all" && provider.format !== filters.format) {
+          return false;
+        }
+        if (filters.minRating && provider.rating < filters.minRating) {
+          return false;
+        }
 
         return true;
       })
       .sort((a, b) => a.distance - b.distance);
-  }, [query, district, maxPrice]);
+  }, [query, filters]);
 
-  const activeFilters = district !== "all" || maxPrice !== null;
+  const activeCount = countActiveFilters(filters);
+  const activeFilters = activeCount > 0;
 
   const resetFilters = () => {
     setQuery("");
-    setDistrict("all");
-    setMaxPrice(null);
+    setFilters(defaultFilters);
   };
 
   return (
@@ -345,8 +369,8 @@ function ServiceSearch() {
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <select
-          value={district}
-          onChange={(event) => setDistrict(event.target.value)}
+          value={filters.district}
+          onChange={(event) => updateFilters({ district: event.target.value })}
           aria-label="Район"
           className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -358,9 +382,12 @@ function ServiceSearch() {
         </select>
 
         <select
-          value={maxPrice ?? ""}
+          value={filters.maxPrice ?? ""}
           onChange={(event) =>
-            setMaxPrice(event.target.value ? Number(event.target.value) : null)
+            updateFilters({
+              maxPrice: event.target.value ? Number(event.target.value) : null,
+              minPrice: null,
+            })
           }
           aria-label="Цена"
           className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -371,6 +398,31 @@ function ServiceSearch() {
             </option>
           ))}
         </select>
+
+        <button
+          type="button"
+          onClick={() => setFiltersOpen(true)}
+          aria-expanded={filtersOpen}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-input bg-background px-2.5 text-sm font-medium"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden
+          >
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          Фильтры
+          {activeCount > 0 && (
+            <span className="grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#1f4d36] px-1 text-[10px] font-bold text-white">
+              {activeCount}
+            </span>
+          )}
+        </button>
 
         {activeFilters && (
           <button
@@ -408,6 +460,10 @@ function ServiceSearch() {
               price={`от ${formatMoney(provider.price)}`}
               rating={provider.rating.toFixed(1)}
               themeColor={provider.themeColor}
+              tags={[
+                provider.format === "group" ? "Группа" : "Индивидуально",
+                provider.online ? "Онлайн" : "Выезд",
+              ]}
               onOpen={() => setSelectedId(provider.id)}
             />
           ))}
@@ -434,6 +490,15 @@ function ServiceSearch() {
       )}
 
       <TariffScreen open={tariffOpen} onClose={() => setTariffOpen(false)} />
+
+      <ServiceFilters
+        open={filtersOpen}
+        filters={filters}
+        resultCount={filtered.length}
+        onChange={updateFilters}
+        onReset={() => setFilters(defaultFilters)}
+        onClose={() => setFiltersOpen(false)}
+      />
     </div>
   );
 }

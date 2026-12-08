@@ -15,6 +15,9 @@ export interface Provider {
   name: string;
   service: string;
   district: string;
+  gender: "male" | "female";
+  format: "individual" | "group";
+  tags: string[];
   price: number;
   unit: string;
   rating: number;
@@ -77,6 +80,9 @@ export const providers: Provider[] = [
     name: "Иван Петров",
     service: "Сантехник",
     district: "hamovniki",
+    gender: "male",
+    format: "individual",
+    tags: ["santehnika"],
     price: 1500,
     unit: "за выезд",
     rating: 4.9,
@@ -116,6 +122,9 @@ export const providers: Provider[] = [
     name: "Елена Морозова",
     service: "Мастер маникюра",
     district: "hamovniki",
+    gender: "female",
+    format: "individual",
+    tags: ["krasota"],
     price: 1200,
     unit: "за услугу",
     rating: 4.9,
@@ -155,6 +164,9 @@ export const providers: Provider[] = [
     name: "Мария Соколова",
     service: "Репетитор",
     district: "arbat",
+    gender: "female",
+    format: "group",
+    tags: ["obuchenie"],
     price: 2000,
     unit: "за час",
     rating: 4.8,
@@ -195,6 +207,9 @@ export const providers: Provider[] = [
     name: "Сергей Волков",
     service: "Мастер на час",
     district: "arbat",
+    gender: "male",
+    format: "individual",
+    tags: ["mebel", "elektrika"],
     price: 900,
     unit: "за час",
     rating: 4.6,
@@ -234,6 +249,9 @@ export const providers: Provider[] = [
     name: "Алексей Ким",
     service: "Электрик",
     district: "presnya",
+    gender: "male",
+    format: "individual",
+    tags: ["elektrika"],
     price: 1800,
     unit: "за выезд",
     rating: 4.7,
@@ -273,6 +291,9 @@ export const providers: Provider[] = [
     name: "Анна Лебедева",
     service: "Клининг",
     district: "zamoskvorechye",
+    gender: "female",
+    format: "group",
+    tags: ["uborka"],
     price: 2500,
     unit: "за уборку",
     rating: 5,
@@ -312,6 +333,9 @@ export const providers: Provider[] = [
     name: "Дмитрий Орлов",
     service: "Веб-дизайнер",
     district: "basmanny",
+    gender: "male",
+    format: "individual",
+    tags: ["dizayn"],
     price: 5000,
     unit: "за проект",
     rating: 4.9,
@@ -352,6 +376,9 @@ export const providers: Provider[] = [
     name: "Ольга Никитина",
     service: "Психолог",
     district: "presnya",
+    gender: "female",
+    format: "individual",
+    tags: ["psihologiya"],
     price: 3500,
     unit: "за сессию",
     rating: 4.9,

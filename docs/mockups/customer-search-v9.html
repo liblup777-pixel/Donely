@@ -996,28 +996,19 @@
     font-size: 12.5px; font-weight: 600; color: #77746d;
   }
   .market-seg button.active { background: #fff; color: #171717; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-  .listing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-  .listing {
-    display: block; width: 100%; padding: 0; border: 1px solid #eae8e3;
-    border-radius: 16px; overflow: hidden; background: #fff; text-align: left;
-  }
-  .listing-img { aspect-ratio: 4 / 3; background-size: cover; background-position: center; position: relative; }
-  .listing-badge {
-    position: absolute; top: 9px; left: 9px;
-    padding: 2px 7px; border-radius: 6px;
+  .listing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 16px; align-items: start; }
+  .card-badge {
+    position: absolute; top: 12px; left: 12px;
+    padding: 3px 8px; border-radius: 999px;
     background: rgba(255,255,255,0.92); color: #1f4d36;
     font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
   }
-  .listing-body { padding: 10px 11px 12px; }
-  .listing-price { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
-  .listing-name { margin-top: 2px; font-size: 12.5px; font-weight: 600; }
-  .listing-meta { margin-top: 1px; font-size: 11px; color: #8a877f; }
-  .listing-foot { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
-  .listing-tag {
-    padding: 2px 6px; border-radius: 5px;
-    background: #f1efe9; color: #6b6861;
-    font-size: 9px; font-weight: 600;
+  .listing-price-lg {
+    font-size: 19px; font-weight: 700;
+    letter-spacing: -0.03em; line-height: 1.1;
   }
+  .listing-title { margin-top: 3px; font-size: 13px; font-weight: 600; }
+  .listing-place { margin-top: 1px; font-size: 11px; color: rgba(255,255,255,0.72); }
   .market-empty {
     grid-column: 1 / -1; padding: 32px 16px; text-align: center;
     border: 1px dashed #d8d5ce; border-radius: 16px; background: #fff;
@@ -1025,9 +1016,10 @@
   }
   @media (max-width: 560px) {
     .market-head h1 { font-size: 27px; }
-    .listing-grid { gap: 10px; }
-    .listing-price { font-size: 13.5px; }
-    .listing-name { font-size: 11.5px; }
+    .listing-grid { gap: 14px 10px; }
+    .listing-price-lg { font-size: 16px; }
+    .listing-title { font-size: 12px; }
+    .card-badge { top: 9px; left: 9px; }
   }
 
   /* advanced filters */
@@ -2861,18 +2853,30 @@
     ]
   };
 
-  function listingHtml(item) {
-    return '<button type="button" class="listing" data-listing="' + item.name + '">'
-      + '<div class="listing-img" style="background-image:url(\'' + item.image + '\')">'
-      + '<span class="listing-badge">' + item.badge + '</span></div>'
-      + '<div class="listing-body">'
-      + '<div class="listing-price">' + item.price + '</div>'
-      + '<div class="listing-name">' + item.name + '</div>'
-      + '<div class="listing-meta">' + item.meta + '</div>'
-      + '<div class="listing-foot">' + item.tags.map(function (tag) {
-        return '<span class="listing-tag">' + tag + '</span>';
+  var MARKET_THEMES = ['210 45% 28%', '150 45% 26%', '230 42% 30%', '30 48% 30%'];
+
+  function listingHtml(item, index) {
+    var theme = MARKET_THEMES[index % MARKET_THEMES.length];
+
+    return '<button type="button" class="card" style="--theme:' + theme + ';--i:' + index + '" data-listing="' + item.name + '">'
+      + '<div class="card-cover">'
+      + '<div class="card-bg" style="background-image:url(\'' + item.image + '\')"></div>'
+      + '<div class="card-overlay"></div>'
+      + '<span class="card-badge">' + item.badge + '</span>'
+      + '<div class="card-body">'
+      + '<div class="listing-price-lg">' + item.price + '</div>'
+      + '<div class="listing-title">' + item.name + '</div>'
+      + '<div class="listing-place">' + item.meta + '</div>'
+      + '</div>'
+      + '<div class="card-notch"></div>'
+      + '<div class="card-fillet card-fillet-v"></div>'
+      + '<div class="card-fillet card-fillet-h"></div>'
+      + '<span class="card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>'
+      + '</div>'
+      + '<div class="card-foot">' + item.tags.map(function (tag) {
+        return '<span class="card-tag">' + tag + '</span>';
       }).join('') + '</div>'
-      + '</div></button>';
+      + '</button>';
   }
 
   function renderEstate(kind) {

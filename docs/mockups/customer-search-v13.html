@@ -3645,6 +3645,10 @@
     }
 
     estateGrid.innerHTML = ESTATE[kind].map(function (item, i) { return listingHtml(item, i, 'estate-' + kind); }).join('');
+    estateGrid.querySelectorAll('[data-listing]').forEach(function (card) {
+      card.addEventListener('click', function () { openListingCard(card); });
+    });
+
   }
 
   function renderAuto(kind) {
@@ -3652,6 +3656,10 @@
       btn.classList.toggle('active', btn.getAttribute('data-auto') === kind);
     });
     autoGrid.innerHTML = AUTO[kind].map(function (item, i) { return listingHtml(item, i, 'auto-' + kind); }).join('');
+    autoGrid.querySelectorAll('[data-listing]').forEach(function (card) {
+      card.addEventListener('click', function () { openListingCard(card); });
+    });
+
   }
 
   function openMarket(which, kind) {
@@ -3703,11 +3711,7 @@
 
   [marketEstate, marketAuto].forEach(function (screen) {
     screen.addEventListener('click', function (e) {
-      if (e.target.closest("[data-sell]")) { showToast("Форма размещения объекта — следующий шаг"); return; }
-      var card = e.target.closest("[data-listing]");
-      if (!card) return;
-      var parts = card.getAttribute("data-listing").split(":");
-      openListing(parts[0], Number(parts[1]));
+      if (e.target.closest("[data-sell]")) { showToast("Форма размещения объекта — следующий шаг"); }
     });
   });
 
@@ -3720,7 +3724,14 @@
   };
   var currentListingGroup = null;
 
+  function openListingCard(card) {
+    if (!card) return;
+    var parts = card.getAttribute('data-listing').split(':');
+    openListing(parts[0], Number(parts[1]));
+  }
+
   function openListing(group, index) {
+
     var list = LISTING_GROUPS[group];
     if (!list) return;
     var item = list[index];

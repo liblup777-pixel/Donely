@@ -80,7 +80,7 @@
 
 ## Макет
 
-Актуальный макет: [customer-search-v12.html](mockups/customer-search-v12.html) — каталог услуг, карточки с вырезом, расширенные фильтры, детальная страница, карта, кабинет, тариф, недвижимость, авто и чаты.
+Актуальный макет: [customer-search-v13.html](mockups/customer-search-v13.html) — каталог услуг, карточки с вырезом, расширенные фильтры, детальная страница, карта, кабинет, тариф, недвижимость, авто и чаты.
 Предыдущие версии: [v5](mockups/customer-search-v5.html), [v4](mockups/customer-search-v4.html), [v3](mockups/customer-search-v3.html), [v2](mockups/customer-search-v2.html), [v1](mockups/customer-search.html).
 
 ## Открытые вопросы

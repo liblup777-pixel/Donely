@@ -348,7 +348,7 @@
     position: fixed; inset: 0; z-index: 60;
     background: var(--surface);
     display: flex; flex-direction: column;
-    animation: pageIn .22s ease;
+    animation: springIn .38s cubic-bezier(.22,1.2,.36,1);
   }
   .page[hidden] { display: none; }
   .page-top {
@@ -483,17 +483,32 @@
     border: 1px solid var(--line);
     border-radius: 22px;
     box-shadow: 0 12px 34px rgba(0,0,0,0.16);
+    transition: transform .32s cubic-bezier(.22,1,.36,1), opacity .24s ease;
+  }
+  .tabbar.nav-hidden {
+    transform: translate(-50%, calc(100% + 28px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tab-pill {
+    position: absolute; top: 6px; bottom: 6px; left: 0; width: 0;
+    border-radius: 16px; background: var(--acc);
+    z-index: 0;
+    transition: transform .36s cubic-bezier(.22,1.25,.36,1), width .36s cubic-bezier(.22,1.25,.36,1), opacity .18s ease;
   }
   .tab {
-    flex: 1;
+    position: relative; z-index: 1;
+    flex: 1; min-width: 0;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     height: 44px; padding: 0 8px;
     border: 0; background: transparent; border-radius: 16px;
     font-size: 11.5px; font-weight: 600; color: var(--muted-ink);
-    transition: background .18s ease, color .18s ease;
+    white-space: nowrap;
+    transition: color .2s ease, transform .2s ease;
   }
-  .tab svg { width: 17px; height: 17px; }
-  .tab.active { background: var(--acc); color: #fff; }
+  .tab svg { width: 17px; height: 17px; transition: transform .3s cubic-bezier(.22,1.4,.36,1); }
+  .tab.active { background: transparent; color: #fff; }
+  .tab.active svg { transform: scale(1.12); }
   .tab:not(.active):hover { background: var(--soft); color: var(--ink); }
 
   .cab {
@@ -501,10 +516,10 @@
     overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: #f2f2ef;
     color: #171717;
-    animation: pageIn .22s ease;
+    animation: springIn .38s cubic-bezier(.22,1.2,.36,1);
   }
   .cab[hidden] { display: none; }
-  .cab-inner { max-width: 760px; margin: 0 auto; padding: 14px 16px 110px; }
+  .cab-inner { max-width: 760px; margin: 0 auto; padding: 14px 16px 88px; }
 
   .cab-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .cab-brand { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
@@ -732,8 +747,9 @@
     .cab-cta { height: 40px; padding: 0 14px; font-size: 12.5px; }
     .stat { min-height: 124px; padding: 13px; }
     .stat-value { font-size: 32px; }
-    .tab { font-size: 10px; gap: 3px; }
-    .tab svg { width: 15px; height: 15px; }
+    .tab { flex-direction: column; gap: 2px; font-size: 9.5px; padding: 0 2px; }
+    .tab svg { width: 16px; height: 16px; }
+    .tabbar { border-radius: 20px; }
   }
 
   /* map */
@@ -860,6 +876,11 @@
   @keyframes itemIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes springIn {
+    0% { opacity: 0; transform: translateY(16px) scale(.985); filter: blur(6px); }
+    55% { opacity: 1; filter: blur(0); }
+    100% { transform: translateY(0) scale(1); filter: blur(0); }
+  }
   @keyframes sheetIn { from { transform: translateY(100%); } to { transform: none; } }
 
   @media (max-width: 560px) {
@@ -896,7 +917,7 @@
     overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: #f2f2ef;
     color: #171717;
-    animation: pageIn .22s ease;
+    animation: springIn .38s cubic-bezier(.22,1.2,.36,1);
   }
   .tariff[hidden] { display: none; }
   .tariff-inner { max-width: 760px; margin: 0 auto; padding: 14px 16px 110px; }
@@ -1043,7 +1064,7 @@
     position: fixed; inset: 0; z-index: 68;
     overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: #f2f2ef; color: #171717;
-    animation: pageIn .22s ease;
+    animation: springIn .38s cubic-bezier(.22,1.2,.36,1);
   }
   .chats[hidden] { display: none; }
   .chats-inner { max-width: 1000px; margin: 0 auto; padding: 18px 18px 104px; }
@@ -1293,10 +1314,10 @@
     position: fixed; inset: 0; z-index: 65;
     overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: #f2f2ef; color: #171717;
-    animation: pageIn .22s ease;
+    animation: springIn .38s cubic-bezier(.22,1.2,.36,1);
   }
   .market[hidden] { display: none; }
-  .market-inner { max-width: 760px; margin: 0 auto; padding: 14px 16px 110px; }
+  .market-inner { max-width: 760px; margin: 0 auto; padding: 14px 16px 88px; }
   .market-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .market-top .cab-brand { font-size: 20px; }
   .market-head { margin-top: 22px; }
@@ -1414,6 +1435,116 @@
   @media (min-width: 620px) {
     .filters-backdrop { align-items: center; }
   }
+
+  /* new listing form */
+  .nl-inner { max-width: 760px; margin: 0 auto; padding: 0 16px 36px; }
+  .nl-form { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .nl-col { display: flex; flex-direction: column; gap: 14px; }
+  .nl-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .nl-card h2 { margin: 0 0 11px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-ink); }
+  .nl-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .nl-upload {
+    aspect-ratio: 1; border: 1.5px dashed #cfccc5; border-radius: 14px;
+    background: #fbfbf9; color: #8a877f;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-size: 11px; text-align: center; padding: 6px;
+  }
+  .nl-upload svg { width: 22px; height: 22px; }
+  .nl-upload:hover { border-color: #a8c4b3; color: #1f4d36; background: #f5faf7; }
+  .nl-photo { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #f1efe9; }
+  .nl-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .nl-photo-x {
+    position: absolute; top: 5px; right: 5px;
+    width: 22px; height: 22px; border-radius: 50%; border: 0;
+    background: rgba(0,0,0,.55); color: #fff;
+    display: grid; place-items: center; font-size: 13px; line-height: 1;
+  }
+  .nl-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .nl-chip {
+    border: 1px solid var(--line); background: #fff; color: #57534d;
+    border-radius: 999px; padding: 7px 12px; font-size: 12.5px; font-weight: 600;
+    transition: background .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .nl-chip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .nl-field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted-ink); }
+  .nl-field + .nl-field, .nl-field + .nl-two { margin-top: 12px; }
+  .nl-field input, .nl-field select, .nl-field textarea {
+    width: 100%; padding: 11px 12px;
+    border: 1px solid #dcd9d3; border-radius: 12px;
+    background: #fff; font-size: 14px; color: var(--ink);
+    outline: none; resize: vertical;
+  }
+  .nl-field input:focus, .nl-field select:focus, .nl-field textarea:focus {
+    border-color: #a8c4b3; box-shadow: 0 0 0 3px rgba(31,77,54,0.09);
+  }
+  .nl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nl-counter { margin-top: 4px; text-align: right; font-size: 11px; color: #9a968d; }
+  .nl-check { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 13.5px; }
+  .nl-check + .nl-check { border-top: 1px solid var(--line); }
+  .nl-check input { width: 19px; height: 19px; accent-color: var(--acc); }
+  .nl-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .nl-submit {
+    flex: 1; height: 48px; border: 0; border-radius: 14px;
+    background: var(--acc); color: #fff; font-size: 15px; font-weight: 700;
+    box-shadow: 0 10px 22px -12px rgba(31,77,54,.8);
+  }
+  .nl-submit:hover { background: #173a29; }
+  .nl-cancel { height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: 14px; font-weight: 600; }
+
+  /* notifications */
+  .notif-inner { max-width: 760px; margin: 0 auto; padding: 4px 16px 36px; }
+  .notif-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .notif-tools h1 { margin: 0; font-size: 24px; letter-spacing: -.035em; }
+  .notif-tools p { margin: 4px 0 0; font-size: 13px; color: var(--muted-ink); }
+  .notif-list { margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+  .notif-row { position: relative; display: flex; gap: 12px; padding: 14px; align-items: flex-start; }
+  .notif-row + .notif-row { border-top: 1px solid var(--line); }
+  .notif-row.read { background: #fcfcfb; }
+  .notif-ico { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 12px; display: grid; place-items: center; background: var(--acc-soft); color: var(--acc); }
+  .notif-ico svg { width: 19px; height: 19px; }
+  .notif-body { min-width: 0; }
+  .notif-title { font-size: 13.5px; font-weight: 700; }
+  .notif-text { margin-top: 2px; font-size: 12.5px; line-height: 1.42; color: #6b6760; }
+  .notif-meta { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: #9a968d; }
+  .notif-meta i { font-style: normal; opacity: .55; }
+  .notif-unread { position: absolute; top: 17px; right: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+  .notif-row.read .notif-unread { display: none; }
+  .notif-empty { padding: 40px 16px; text-align: center; color: var(--muted-ink); font-size: 13.5px; }
+
+  .top-bell {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; position: relative;
+    background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+  }
+  .top-bell svg { width: 16px; height: 16px; }
+  .top-bell .dot { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #c0392b; border: 1.5px solid #fff; }
+
+  /* desktop / tablet */
+  @media (min-width: 760px) {
+    .wrap { max-width: 980px; padding: 8px 0 34px; }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; }
+    .listing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cab-inner, .market-inner { max-width: 980px; padding-left: 24px; padding-right: 24px; }
+    .dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .detail-body { max-width: 800px; }
+    .nl-inner, .notif-inner { max-width: 920px; }
+    .nl-form { display: grid; grid-template-columns: 1.05fr .95fr; align-items: start; gap: 16px 18px; }
+    .nl-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tab { font-size: 12px; }
+  }
+  @media (min-width: 1180px) {
+    .wrap { max-width: 1120px; }
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hero h1 { font-size: 38px; }
+    .hero p { font-size: 15px; }
+    .nl-inner, .notif-inner { max-width: 1000px; }
+  }
+  @media (max-width: 480px) {
+    .nl-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .nl-two { grid-template-columns: 1fr; }
+    .notif-tools h1 { font-size: 21px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1422,6 +1553,10 @@
   <header class="topbar">
     <div class="brand">Donely</div>
     <div class="top-actions">
+      <button class="top-bell" type="button" id="notifTopBtn" aria-label="Уведомления">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="dot"></span>
+      </button>
       <button class="tariff-btn" type="button" id="tariffBtn">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 15 5h4a2 2 0 0 1 2 2v4l3 3-3 3v4a2 2 0 0 1-2 2h-4l-3 3-3-3H5a2 2 0 0 1-2-2v-4l-3-3 3-3V7a2 2 0 0 1 2-2h4z"/></svg>
         Тариф
@@ -2091,7 +2226,7 @@
     <header class="cab-top">
       <div class="cab-brand">Donely</div>
       <div class="cab-top-actions">
-        <button class="cab-round" type="button" aria-label="Уведомления">
+        <button class="cab-round" type="button" id="notifBtn" aria-label="Уведомления">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           <span class="dot"></span>
         </button>
@@ -2353,8 +2488,191 @@
   </div>
 </div>
 
+<!-- new listing -->
+<div class="page" id="newListing" hidden>
+  <header class="page-top">
+    <button class="icon-btn" type="button" id="nlBack" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="page-title">Новое объявление</div>
+    <div style="width:36px"></div>
+  </header>
+
+  <div class="page-scroll">
+    <div class="nl-inner">
+      <div class="nl-form">
+        <div class="nl-col">
+          <section class="nl-card">
+            <h2>Фото</h2>
+            <div class="nl-photos" id="nlPhotos">
+              <button class="nl-upload" type="button" id="nlUpload">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                Добавить
+              </button>
+            </div>
+            <input type="file" id="nlPhotoInput" accept="image/*" multiple hidden>
+            <div class="nl-counter" style="text-align:left;margin-top:8px">До 8 фото · первое станет обложкой</div>
+          </section>
+
+          <section class="nl-card">
+            <h2>Тип объявления</h2>
+            <div class="nl-chips" id="nlTypes">
+              <button class="nl-chip on" type="button" data-nl-type="service">Услуга</button>
+              <button class="nl-chip" type="button" data-nl-type="goods">Товар</button>
+              <button class="nl-chip" type="button" data-nl-type="estate">Недвижимость</button>
+              <button class="nl-chip" type="button" data-nl-type="auto">Авто</button>
+            </div>
+
+            <label class="nl-field">
+              <span>Заголовок</span>
+              <input id="nlTitle" type="text" maxlength="80" placeholder="Например: сантехник с выездом по Лимассолу">
+            </label>
+
+            <label class="nl-field">
+              <span>Категория</span>
+              <select id="nlCategory">
+                <option>Сантехника</option>
+                <option>Электрика</option>
+                <option>Ремонт и отделка</option>
+                <option>Уборка</option>
+                <option>Красота</option>
+                <option>Обучение</option>
+                <option>IT и дизайн</option>
+                <option>Мебель и товары</option>
+                <option>Недвижимость</option>
+                <option>Авто</option>
+              </select>
+            </label>
+
+            <label class="nl-field">
+              <span>Описание</span>
+              <textarea id="nlDesc" class="nl-textarea" maxlength="1200" rows="5" placeholder="Опишите услугу или товар: что входит, опыт, условия, сроки"></textarea>
+            </label>
+            <div class="nl-counter"><span id="nlCount">0</span> / 1200</div>
+          </section>
+
+          <section class="nl-card">
+            <h2>Где и как</h2>
+            <label class="nl-field">
+              <span>Город</span>
+              <select id="nlCity">
+                <option>Стамбул · Турция</option>
+                <option>Анталия · Турция</option>
+                <option>Кирения · Сев. Кипр</option>
+                <option>Фамагуста · Сев. Кипр</option>
+                <option>Никосия · Сев. Кипр</option>
+                <option selected>Лимассол · Юж. Кипр</option>
+                <option>Пафос · Юж. Кипр</option>
+                <option>Ларнака · Юж. Кипр</option>
+              </select>
+            </label>
+            <label class="nl-field">
+              <span>Район или адрес</span>
+              <input id="nlArea" type="text" placeholder="Гермасойя, ул. Амафунтос">
+            </label>
+            <label class="nl-field">
+              <span>Телефон для связи</span>
+              <input id="nlPhone" type="tel" placeholder="+357 99 123 456">
+            </label>
+          </section>
+        </div>
+
+        <div class="nl-col">
+          <section class="nl-card">
+            <h2>Стоимость</h2>
+            <div class="nl-two">
+              <label class="nl-field">
+                <span>Цена, €</span>
+                <input id="nlPrice" type="number" min="0" placeholder="1 200">
+              </label>
+              <label class="nl-field">
+                <span>За что</span>
+                <select id="nlUnit">
+                  <option>за услугу</option>
+                  <option>за час</option>
+                  <option>за выезд</option>
+                  <option>за день</option>
+                  <option>за месяц</option>
+                  <option>за штуку</option>
+                  <option>за проект</option>
+                </select>
+              </label>
+            </div>
+            <label class="nl-check" style="margin-top:12px">
+              <input type="checkbox" id="nlBargain">
+              <span>Возможен торг</span>
+            </label>
+            <label class="nl-check">
+              <input type="checkbox" id="nlOnline">
+              <span>Можно оказывать онлайн</span>
+            </label>
+            <label class="nl-check">
+              <input type="checkbox" id="nlDelivery">
+              <span>Есть доставка</span>
+            </label>
+          </section>
+
+          <section class="nl-card">
+            <h2>Параметры и особенности</h2>
+            <div class="nl-chips" id="nlFeatures">
+              <button class="nl-chip" type="button" data-nl-feature="Гарантия">Гарантия</button>
+              <button class="nl-chip" type="button" data-nl-feature="Свои материалы">Свои материалы</button>
+              <button class="nl-chip" type="button" data-nl-feature="Опыт 5+ лет">Опыт 5+ лет</button>
+              <button class="nl-chip" type="button" data-nl-feature="Срочно">Срочно</button>
+              <button class="nl-chip" type="button" data-nl-feature="Wi-Fi">Wi-Fi</button>
+              <button class="nl-chip" type="button" data-nl-feature="Парковка">Парковка</button>
+              <button class="nl-chip" type="button" data-nl-feature="Можно с животными">Можно с животными</button>
+              <button class="nl-chip" type="button" data-nl-feature="Документы готовы">Документы готовы</button>
+            </div>
+            <label class="nl-field">
+              <span>Свои параметры</span>
+              <input id="nlCustom" type="text" placeholder="Например: работаю без выходных">
+            </label>
+          </section>
+
+          <section class="nl-card">
+            <h2>Публикация</h2>
+            <div class="nl-check">
+              <input type="checkbox" id="nlAgree">
+              <span>Правила размещения и обработка данных</span>
+            </div>
+            <div class="nl-actions">
+              <button class="nl-submit" type="button" id="nlSubmit">Опубликовать</button>
+              <button class="nl-cancel" type="button" id="nlCancel">Отмена</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- notifications -->
+<div class="page" id="notifications" hidden>
+  <header class="page-top">
+    <button class="icon-btn" type="button" id="notifBack" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="page-title">Уведомления</div>
+    <div style="width:36px"></div>
+  </header>
+  <div class="page-scroll">
+    <div class="notif-inner">
+      <div class="notif-tools">
+        <div>
+          <h1>Все события</h1>
+          <p>Что произошло, когда и от кого</p>
+        </div>
+        <button class="pill-btn" type="button" id="notifReadAll">Прочитать все</button>
+      </div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+  </div>
+</div>
+
 <!-- bottom nav -->
 <nav class="tabbar" aria-label="Навигация">
+  <div class="tab-pill" id="tabPill" aria-hidden="true"></div>
   <button class="tab active" type="button" data-tab="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
     Поиск
@@ -2369,7 +2687,7 @@
   </button>
   <button class="tab" type="button" data-tab="estate">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-    Жильё
+    Недвижимость
   </button>
   <button class="tab" type="button" data-tab="auto">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-5.5A2 2 0 0 1 9.4 10h5.2a2 2 0 0 1 1.9 1.5L18 17"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M4 17H3v-4l2-1"/></svg>
@@ -3132,6 +3450,7 @@
   }
 
   function openDetail(id) {
+    setNavHidden(false);
     var p = PROVIDERS[id];
     if (!p) return;
     currentProvider = p;
@@ -3203,6 +3522,7 @@
 
   function closeDetail() {
     detail.hidden = true;
+    requestAnimationFrame(updateTabPill);
     document.body.classList.remove('locked');
     currentProvider = null;
     if (mapInstance) {
@@ -3291,10 +3611,20 @@
       + '</article>';
   }
 
+  function updateTabPill() {
+    var tabbarEl = document.querySelector('.tabbar');
+    var tabPill = document.getElementById('tabPill');
+    var active = document.querySelector('.tab.active');
+    if (!tabbarEl || !tabPill || !active) return;
+    tabPill.style.width = active.offsetWidth + 'px';
+    tabPill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  }
+
   function setTab(name) {
     tabButtons.forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === name);
     });
+    requestAnimationFrame(updateTabPill);
   }
 
   var PROFILES = {
@@ -3436,6 +3766,7 @@
   }
 
   function openCabinet(role, tab) {
+    setNavHidden(false);
     if (role) renderRole(role);
     cabinet.hidden = false;
     document.body.classList.add('locked');
@@ -3707,6 +4038,7 @@
   }
 
   function openChats() {
+    setNavHidden(false);
     closeCabinet();
     closeMarket();
     closeTariff();
@@ -3920,6 +4252,7 @@
   }
 
   function openMarket(which, kind) {
+    setNavHidden(false);
     closeCabinet();
     closeTariff();
     closeFilters();
@@ -4228,9 +4561,221 @@
     openCabinet(null, 'cabinet');
   });
 
+  /* nav auto-hide on scroll */
+  var tabbarEl = document.querySelector('.tabbar');
+  var navLastY = null;
+  var navTick = false;
+
+  function setNavHidden(hidden) {
+    tabbarEl.classList.toggle('nav-hidden', hidden);
+  }
+
+  function onAnyScroll(e) {
+    var target = e.target;
+    var y = (target === document || target === window || !target)
+      ? (window.scrollY || document.documentElement.scrollTop)
+      : target.scrollTop;
+
+    if (y <= 20) { setNavHidden(false); navLastY = y; return; }
+
+    if (navLastY === null) { navLastY = y; return; }
+    var dy = y - navLastY;
+    navLastY = y;
+    if (Math.abs(dy) < 8) return;
+
+    if (navTick) return;
+    navTick = true;
+    requestAnimationFrame(function () {
+      setNavHidden(dy > 0);
+      navTick = false;
+    });
+  }
+
+  window.addEventListener('scroll', onAnyScroll, true);
+  window.addEventListener('resize', function () {
+    requestAnimationFrame(updateTabPill);
+  });
+
+  /* screens unlock helper */
+  function unlockIfClear() {
+    if (cabinet.hidden && tariff.hidden && filtersEl.hidden && detail.hidden
+      && marketEstate.hidden && marketAuto.hidden && chatsScreen.hidden
+      && listingDetail.hidden && newListing.hidden && notifications.hidden) {
+      document.body.classList.remove('locked');
+    }
+  }
+
+  /* ---------------- new listing ---------------- */
+  var newListing = document.getElementById('newListing');
+  var nlPhotoInput = document.getElementById('nlPhotoInput');
+  var nlUpload = document.getElementById('nlUpload');
+  var nlPhotosEl = document.getElementById('nlPhotos');
+  var nlPhotos = [];
+  var nlType = 'service';
+  var nlFeatures = [];
+  var nlCount = document.getElementById('nlCount');
+  var nlDesc = document.getElementById('nlDesc');
+
+  function nlPhotoRender() {
+    nlPhotosEl.querySelectorAll('.nl-photo').forEach(function (n) { n.remove(); });
+    nlPhotos.forEach(function (src, i) {
+      var wrap = document.createElement('div');
+      wrap.className = 'nl-photo';
+      wrap.innerHTML = '<img src="' + src + '" alt="Фото ' + (i + 1) + '">'
+        + '<button class="nl-photo-x" type="button" data-nl-remove="' + i + '" aria-label="Удалить фото">×</button>';
+      nlPhotosEl.insertBefore(wrap, nlUpload);
+    });
+    nlUpload.style.display = nlPhotos.length >= 8 ? 'none' : '';
+  }
+
+  nlUpload.addEventListener('click', function () { nlPhotoInput.click(); });
+
+  nlPhotoInput.addEventListener('change', function () {
+    var files = Array.prototype.slice.call(nlPhotoInput.files || []);
+    files.slice(0, 8 - nlPhotos.length).forEach(function (file) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        nlPhotos.push(reader.result);
+        nlPhotoRender();
+      };
+      reader.readAsDataURL(file);
+    });
+    nlPhotoInput.value = '';
+  });
+
+  nlPhotosEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-nl-remove]');
+    if (!btn) return;
+    nlPhotos.splice(Number(btn.getAttribute('data-nl-remove')), 1);
+    nlPhotoRender();
+  });
+
+  document.getElementById('nlTypes').addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-nl-type]');
+    if (!chip) return;
+    nlType = chip.getAttribute('data-nl-type');
+    this.querySelectorAll('.nl-chip').forEach(function (c) {
+      c.classList.toggle('on', c === chip);
+    });
+  });
+
+  document.getElementById('nlFeatures').addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-nl-feature]');
+    if (!chip) return;
+    var value = chip.getAttribute('data-nl-feature');
+    var at = nlFeatures.indexOf(value);
+    if (at === -1) nlFeatures.push(value);
+    else nlFeatures.splice(at, 1);
+    chip.classList.toggle('on', at === -1);
+  });
+
+  nlDesc.addEventListener('input', function () {
+    nlCount.textContent = nlDesc.value.length;
+  });
+
+  function openNewListing() {
+    setNavHidden(false);
+    closeNotifications();
+    newListing.hidden = false;
+    newListing.querySelector('.page-scroll').scrollTop = 0;
+    document.body.classList.add('locked');
+    updateTabPill();
+  }
+
+  function closeNewListing() {
+    newListing.hidden = true;
+    unlockIfClear();
+    requestAnimationFrame(updateTabPill);
+  }
+
+  document.getElementById('nlBack').addEventListener('click', closeNewListing);
+  document.getElementById('nlCancel').addEventListener('click', closeNewListing);
+
+  document.getElementById('nlSubmit').addEventListener('click', function () {
+    var title = document.getElementById('nlTitle').value.trim();
+    var price = document.getElementById('nlPrice').value.trim();
+    if (!title) {
+      showToast('Добавьте заголовок объявления');
+      document.getElementById('nlTitle').focus();
+      return;
+    }
+    if (!price) {
+      showToast('Укажите стоимость');
+      document.getElementById('nlPrice').focus();
+      return;
+    }
+    if (!document.getElementById('nlAgree').checked) {
+      showToast('Подтвердите правила размещения');
+      return;
+    }
+    showToast('Объявление отправлено на публикацию');
+    closeNewListing();
+  });
+
+  /* ---------------- notifications ---------------- */
+  var notifications = document.getElementById('notifications');
+  var notifList = document.getElementById('notifList');
+  var NOTIF_ICONS = {
+    message: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    booking: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>',
+    price: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c0-2-2.2-3.5-5-3.5s-5 1.5-5 3.5S9.5 10 12 10s5 1.5 5 3.5S14.8 17 12 17s-5-1.5-5-3.5"/></svg>',
+    review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6L3.2 9.4l6.1-.9z"/></svg>',
+    system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>'
+  };
+  var NOTIFICATIONS = [
+    { type: 'message', title: 'Новое сообщение', text: 'Иван Петров ответил по заявке «Протечка на кухне».', from: 'Иван Петров · сантехник', time: '5 минут назад', unread: true },
+    { type: 'booking', title: 'Бронирование подтверждено', text: 'Елена Морозова подтвердила запись на завтра, 10:00.', from: 'Елена Морозова · мастер маникюра', time: 'Сегодня, 14:22', unread: true },
+    { type: 'price', title: 'Цена изменилась', text: 'Стоимость генеральной уборки снизилась до €65.', from: 'Анна Лебедева · клининг', time: 'Сегодня, 11:05', unread: true },
+    { type: 'review', title: 'Новый отзыв', text: 'Мария Соколова поставила 5★ за занятие по английскому.', from: 'Мария Соколова · ученица', time: 'Вчера, 19:40', unread: false },
+    { type: 'system', title: 'Подписка Business активна', text: 'Продление 12 января. Продвижение в поиске включено.', from: 'Donely', time: '8 декабря', unread: false }
+  ];
+
+  function renderNotifications() {
+    notifList.innerHTML = NOTIFICATIONS.map(function (n, i) {
+      return '<article class="notif-row ' + (n.unread ? '' : 'read') + '">'
+        + '<span class="notif-ico">' + (NOTIF_ICONS[n.type] || NOTIF_ICONS.system) + '</span>'
+        + '<div class="notif-body">'
+        + '<div class="notif-title">' + n.title + '</div>'
+        + '<div class="notif-text">' + n.text + '</div>'
+        + '<div class="notif-meta"><span>От: ' + n.from + '</span><i>·</i><span>' + n.time + '</span></div>'
+        + '</div>'
+        + (n.unread ? '<span class="notif-unread"></span>' : '')
+        + '</article>';
+    }).join('');
+    var hasUnread = NOTIFICATIONS.some(function (n) { return n.unread; });
+    document.querySelectorAll('#notifBtn .dot, #notifTopBtn .dot').forEach(function (dot) {
+      dot.style.display = hasUnread ? '' : 'none';
+    });
+  }
+
+  function openNotifications() {
+    setNavHidden(false);
+    closeNewListing();
+    notifications.hidden = false;
+    notifications.querySelector('.page-scroll').scrollTop = 0;
+    document.body.classList.add('locked');
+    renderNotifications();
+    updateTabPill();
+  }
+
+  function closeNotifications() {
+    notifications.hidden = true;
+    unlockIfClear();
+    requestAnimationFrame(updateTabPill);
+  }
+
+  document.getElementById('notifBack').addEventListener('click', closeNotifications);
+  document.getElementById('notifBtn').addEventListener('click', openNotifications);
+  document.getElementById('notifTopBtn').addEventListener('click', openNotifications);
+  document.getElementById('notifReadAll').addEventListener('click', function () {
+    NOTIFICATIONS.forEach(function (n) { n.unread = false; });
+    renderNotifications();
+    showToast('Все уведомления прочитаны');
+  });
+
   cabCta.addEventListener('click', function () {
     if (currentRole === 'performer') {
-      showToast('Форма новой записи — следующий шаг');
+      openNewListing();
       return;
     }
     closeCabinet();
@@ -4253,7 +4798,10 @@
     if (e.key === 'Escape' && !listingDetail.hidden && sheet.hidden) { closeListing(); return; }
     if (e.key === 'Escape' && (!marketEstate.hidden || !marketAuto.hidden) && sheet.hidden) { closeMarket(); setTab('search'); return; }
     if (e.key === 'Escape' && !tariff.hidden && sheet.hidden) { closeTariff(); return; }
+    if (e.key === 'Escape' && !newListing.hidden && sheet.hidden) { closeNewListing(); return; }
+    if (e.key === 'Escape' && !notifications.hidden && sheet.hidden) { closeNotifications(); return; }
     if (e.key === 'Escape' && !cabinet.hidden && sheet.hidden) closeCabinet();
+
   });
 
   renderProfile('performer');
@@ -4261,6 +4809,8 @@
 
   updateIcon();
   render();
+  renderNotifications();
+  requestAnimationFrame(updateTabPill);
 })();
 </script>
 </body>

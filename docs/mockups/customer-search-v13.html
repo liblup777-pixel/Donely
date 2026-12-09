@@ -533,6 +533,21 @@
   .cab-head h1 { margin: 0; font-size: 32px; line-height: 1.05; letter-spacing: -0.045em; font-weight: 700; }
   .cab-head p { margin: 7px 0 0; font-size: 13.5px; color: #77746d; }
   .profile-panel { padding: 16px; }
+  .profile-summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 16px;
+  }
+  .profile-summary-main { display: flex; align-items: center; gap: 13px; min-width: 0; }
+  .profile-summary-text { min-width: 0; }
+  .profile-summary-name { display: block; font-size: 14.5px; line-height: 1.2; }
+  .profile-summary-meta { margin-top: 2px; font-size: 12px; color: var(--muted-ink); }
+  .profile-summary-about {
+    margin: 5px 0 0; font-size: 12.5px; line-height: 1.4; color: #6b6760;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .profile-edit { flex: 0 0 auto; }
+  .profile-summary-about.empty { color: #9a968d; font-style: italic; }
+  .profile-form-actions { display: flex; align-items: center; gap: 8px; margin-top: 13px; }
   .profile-photo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
   .profile-avatar {
     width: 64px; height: 64px; flex: 0 0 auto;
@@ -2102,7 +2117,19 @@
         <h2>Мой профиль</h2>
         <span class="sec-link" id="profileRoleLabel">Исполнитель</span>
       </div>
-      <div class="panel profile-panel">
+      <div class="panel profile-summary" id="profileSummary">
+        <div class="profile-summary-main">
+          <div class="profile-avatar" id="profileSummaryAvatar">И</div>
+          <div class="profile-summary-text">
+            <b class="profile-summary-name" id="profileSummaryName"></b>
+            <div class="profile-summary-meta" id="profileSummaryMeta"></div>
+            <p class="profile-summary-about" id="profileSummaryAbout"></p>
+          </div>
+        </div>
+        <button class="pill-btn profile-edit" type="button" id="profileEditBtn">Изменить</button>
+      </div>
+
+      <div class="panel profile-panel" id="profileForm" hidden>
         <div class="profile-photo-row">
           <div class="profile-avatar" id="profileAvatar">И</div>
           <div class="profile-photo-actions">
@@ -2136,7 +2163,10 @@
           <textarea id="profileAbout" rows="3" placeholder="Расскажите о себе, опыте и услугах"></textarea>
         </label>
 
-        <button class="cab-cta profile-save" type="button" id="profileSave">Сохранить профиль</button>
+        <div class="profile-form-actions">
+          <button class="cab-cta profile-save" type="button" id="profileSave">Сохранить профиль</button>
+          <button class="pill-btn" type="button" id="profileCancel">Отмена</button>
+        </div>
       </div>
     </section>
 
@@ -3288,6 +3318,16 @@
   var profileAbout = document.getElementById('profileAbout');
   var profilePhotoInput = document.getElementById('profilePhotoInput');
   var cabAvatar = document.getElementById('cabAvatar');
+  var profileSummary = document.getElementById('profileSummary');
+  var profileForm = document.getElementById('profileForm');
+  var profileSummaryAvatar = document.getElementById('profileSummaryAvatar');
+  var profileSummaryName = document.getElementById('profileSummaryName');
+  var profileSummaryMeta = document.getElementById('profileSummaryMeta');
+  var profileSummaryAbout = document.getElementById('profileSummaryAbout');
+
+  function profileFallback(role) {
+    return role === 'performer' ? 'И' : 'З';
+  }
 
   function applyAvatar(el, profile, fallback) {
     if (!el) return;
@@ -3300,6 +3340,19 @@
     }
   }
 
+  function showProfileEditor(editing) {
+    profileForm.hidden = !editing;
+    profileSummary.hidden = editing;
+  }
+
+  function fillProfileSummary(profile, role) {
+    profileSummaryName.textContent = profile.name || 'Без имени';
+    profileSummaryMeta.textContent = profile.city || 'Город не указан';
+    profileSummaryAbout.textContent = profile.about || 'Расскажите о себе — это увидят другие пользователи.';
+    profileSummaryAbout.classList.toggle('empty', !profile.about);
+    applyAvatar(profileSummaryAvatar, profile, profileFallback(role));
+  }
+
   function renderProfile(role) {
     var profile = PROFILES[role];
     if (!profile) return;
@@ -3307,8 +3360,10 @@
     profileName.value = profile.name || '';
     profileCity.value = profile.city || 'Лимассол';
     profileAbout.value = profile.about || '';
-    applyAvatar(profileAvatar, profile, role === 'performer' ? 'И' : 'З');
-    applyAvatar(cabAvatar, profile, role === 'performer' ? 'И' : 'З');
+    applyAvatar(profileAvatar, profile, profileFallback(role));
+    applyAvatar(cabAvatar, profile, profileFallback(role));
+    fillProfileSummary(profile, role);
+    showProfileEditor(false);
   }
 
   function saveProfile() {
@@ -3317,10 +3372,21 @@
     profile.name = profileName.value.trim();
     profile.city = profileCity.value;
     profile.about = profileAbout.value.trim();
-    applyAvatar(profileAvatar, profile, currentRole === 'performer' ? 'И' : 'З');
-    applyAvatar(cabAvatar, profile, currentRole === 'performer' ? 'И' : 'З');
+    applyAvatar(profileAvatar, profile, profileFallback(currentRole));
+    applyAvatar(cabAvatar, profile, profileFallback(currentRole));
+    fillProfileSummary(profile, currentRole);
+    showProfileEditor(false);
     showToast('Профиль ' + (currentRole === 'performer' ? 'исполнителя' : 'заказчика') + ' сохранён');
   }
+
+  document.getElementById('profileEditBtn').addEventListener('click', function () {
+    showProfileEditor(true);
+    profileName.focus();
+  });
+
+  document.getElementById('profileCancel').addEventListener('click', function () {
+    renderProfile(currentRole);
+  });
 
   document.getElementById('profilePhotoBtn').addEventListener('click', function () {
     profilePhotoInput.click();
@@ -3332,8 +3398,9 @@
     var reader = new FileReader();
     reader.onload = function () {
       PROFILES[currentRole].photo = reader.result;
-      applyAvatar(profileAvatar, PROFILES[currentRole], currentRole === 'performer' ? 'И' : 'З');
-      applyAvatar(cabAvatar, PROFILES[currentRole], currentRole === 'performer' ? 'И' : 'З');
+      applyAvatar(profileAvatar, PROFILES[currentRole], profileFallback(currentRole));
+      applyAvatar(cabAvatar, PROFILES[currentRole], profileFallback(currentRole));
+      applyAvatar(profileSummaryAvatar, PROFILES[currentRole], profileFallback(currentRole));
       showToast('Фото профиля обновлено');
     };
     reader.readAsDataURL(file);

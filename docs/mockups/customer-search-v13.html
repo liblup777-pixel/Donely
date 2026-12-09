@@ -701,6 +701,11 @@
   /* map */
   .map-block { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .map-wrap { position: relative; height: 190px; background: #eef1f4; }
+  #lMap { height: 100%; width: 100%; }
+  .listing-fact { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; font-size: 13.5px; }
+  .listing-fact + .listing-fact { border-top: 1px solid var(--line); }
+  .listing-fact .muted { color: var(--muted-ink); }
+
   .map-wrap .leaflet-container { height: 100%; width: 100%; background: #eef1f4; font-family: var(--font); }
   .map-chip {
     position: absolute; left: 10px; top: 10px; z-index: 500;
@@ -1600,23 +1605,61 @@
       </section>
 
       <section class="block">
-        <h2>Характеристики</h2>
+        <h2>Характеристики и разновидности</h2>
         <ul class="includes" id="lParams"></ul>
       </section>
 
-      <section class="block">
-        <h2>Цена</h2>
+      <section class="block price-block">
+        <h2>Стоимость</h2>
         <div class="price-head">
           <div>
             <div class="price-big" id="lPrice"></div>
             <div class="price-note" id="lPriceNote"></div>
           </div>
+          <span class="market-badge" id="lMarketBadge"></span>
+        </div>
+        <div class="market">
+          <div class="market-track">
+            <div class="market-avg" id="lAvgTick"></div>
+            <div class="market-marker" id="lMarker"></div>
+          </div>
+          <div class="market-labels">
+            <span id="lMin"></span>
+            <span>средняя <b id="lAvg"></b></span>
+            <span id="lMax"></span>
+          </div>
+        </div>
+        <p class="market-text" id="lMarketText"></p>
+      </section>
+
+      <section class="block">
+        <h2>Район</h2>
+        <div class="region" id="lRegion"></div>
+      </section>
+
+      <section class="block">
+        <h2>На карте</h2>
+        <div class="map-block">
+          <div class="map-wrap">
+            <div id="lMap"></div>
+            <div class="map-chip"><span class="dot-you"></span><span id="lMapChip"></span></div>
+            <a class="map-route" id="lRoute" href="#" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+              Маршрут
+            </a>
+          </div>
+          <div class="map-note" id="lMapNote"></div>
         </div>
       </section>
 
       <section class="block">
         <h2>Продавец</h2>
         <div class="listing-seller" id="lSeller"></div>
+      </section>
+
+      <section class="block">
+        <h2>Отзывы</h2>
+        <div class="reviews" id="lReviews"></div>
       </section>
 
       <div style="height:10px"></div>
@@ -3730,8 +3773,104 @@
     openListing(parts[0], Number(parts[1]));
   }
 
-  function openListing(group, index) {
+  var LISTING_COORDS = {
+    'Лимассол': [34.7071, 33.0226],
+    'Пафос': [34.7754, 32.4245],
+    'Никосия': [35.1856, 33.3823],
+    'Ларнака': [34.9182, 33.6231],
+    'Айя-Напа': [34.9889, 34.0000],
+    'Протарас': [35.0125, 34.0500]
+  };
+  var LISTING_CUSTOMER = [34.7060, 33.0330];
+  var listingMapInstance = null;
 
+  function euro(value) {
+    return '€' + value.toLocaleString('ru-RU');
+  }
+
+  function listingDistance(a, b) {
+    var R = 6371, toRad = Math.PI / 180;
+    var dLat = (b[0] - a[0]) * toRad;
+    var dLon = (b[1] - a[1]) * toRad;
+    var lat1 = a[0] * toRad, lat2 = b[0] * toRad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+      + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function listingReviews(item, isEstate) {
+    var pool = isEstate
+      ? [
+        ['Анна К.', '12 ноября', 5, 'Смотрели объект лично — всё соответствует фото. Сделка прошла быстро, документы в порядке.'],
+        ['Игорь М.', '3 ноября', 5, 'Отличное расположение и честная цена. Агент ответил на все вопросы, показал район.'],
+        ['Мария С.', '28 октября', 4, 'Объект хороший, немного шумно днём. В остальном всё устроило.']
+      ]
+      : [
+        ['Дмитрий О.', '9 ноября', 5, 'Брал автомобиль на неделю — состояние отличное, всё как в описании.'],
+        ['Елена В.', '21 октября', 5, 'Машина чистая, документы и страховка готовы. Вернусь ещё.'],
+        ['Сергей П.', '14 октября', 4, 'Всё понравилось, единственное — забрал на 20 минут позже из-за пробок.']
+      ];
+    return pool.map(function (review) {
+      var initials = review[0].split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2);
+      return '<article class="review">'
+        + '<div class="review-head"><div class="review-author"><span class="review-avatar">' + initials + '</span>' + review[0] + '</div>'
+        + '<span class="review-date">' + review[1] + '</span></div>'
+        + '<div class="review-stars">' + stars(review[2]) + '</div>'
+        + '<p class="review-text">' + review[3] + '</p>'
+        + '</article>';
+    }).join('');
+  }
+
+  function initListingMap(to, chipText, noteHtml, routeHref) {
+    var el = document.getElementById('lMap');
+    el.innerHTML = '';
+    if (listingMapInstance) {
+      listingMapInstance.remove();
+      listingMapInstance = null;
+    }
+
+    document.getElementById('lMapChip').textContent = chipText;
+    document.getElementById('lMapNote').innerHTML = noteHtml;
+    var route = document.getElementById('lRoute');
+    if (routeHref) {
+      route.style.display = '';
+      route.href = routeHref;
+    } else {
+      route.style.display = 'none';
+    }
+
+    if (typeof L === 'undefined') {
+      el.innerHTML = '<div class="map-fallback">Карта недоступна без интернета.<br>' + chipText + '.</div>';
+      return;
+    }
+
+    listingMapInstance = L.map(el, {
+      zoomControl: false,
+      scrollWheelZoom: false,
+      attributionControl: true
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(listingMapInstance);
+
+    var youIcon = L.divIcon({ className: '', html: '<div class="map-marker-you"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+    var itemIcon = L.divIcon({ className: '', html: '<div class="map-marker-provider" style="background:#1f4d36">⌂</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+
+    L.marker(LISTING_CUSTOMER, { icon: youIcon, interactive: false }).addTo(listingMapInstance);
+    L.marker(to, { icon: itemIcon, interactive: false }).addTo(listingMapInstance);
+    L.polyline([LISTING_CUSTOMER, to], { color: '#1c1917', weight: 2, opacity: 0.55, dashArray: '6 6' }).addTo(listingMapInstance);
+
+    var bounds = L.latLngBounds([LISTING_CUSTOMER, to]);
+    listingMapInstance.fitBounds(bounds, { padding: [42, 42], maxZoom: 15 });
+
+    setTimeout(function () {
+      if (listingMapInstance) listingMapInstance.invalidateSize();
+    }, 60);
+  }
+
+  function openListing(group, index) {
     var list = LISTING_GROUPS[group];
     if (!list) return;
     var item = list[index];
@@ -3739,7 +3878,10 @@
 
     currentListingGroup = group;
     var isEstate = group.indexOf('estate') === 0;
-    var city = item.meta.split(' · ')[0];
+    var metaParts = item.meta.split(' · ');
+    var city = metaParts[0];
+    var area = metaParts[1] || 'центр';
+    var priceNum = parseInt(item.price.replace(/[^\d]/g, ''), 10) || 0;
 
     document.getElementById('listingTopTitle').textContent = item.name;
     document.getElementById('lHeroBg').style.backgroundImage = "url('" + item.image + "')";
@@ -3754,33 +3896,89 @@
         : (item.badge === 'Аренда' ? 'Аренда без скрытых платежей, страховка включена. ' : 'Продажа с проверенной историей и полным пакетом документов. '))
       + item.tags.join(', ') + '. Показ по договорённости.');
 
-    var params = [['Локация', item.meta], ['Тип', item.badge]].concat(item.tags.map(function (tag) {
-      return ['Характеристика', tag];
-    }));
+    var tagLabels = isEstate
+      ? ['Площадь', 'Спальни', 'Особенность', 'Дополнительно']
+      : ['Пробег', 'Коробка', 'Топливо', 'Дополнительно'];
+    var params = [['Тип', item.badge], ['Локация', item.meta]];
+    item.tags.forEach(function (tag, i) {
+      params.push([tagLabels[i] || 'Параметр', tag]);
+    });
     document.getElementById('lParams').innerHTML = params.map(function (row) {
       return '<li><span>' + row[0] + '</span><span class="inc-price">' + row[1] + '</span></li>';
     }).join('');
 
-    document.getElementById('lPrice').textContent = item.price;
+    var m = {
+      min: Math.round(priceNum * 0.82),
+      avg: Math.round(priceNum * (1 + ((index % 3) - 1) * 0.04)),
+      max: Math.round(priceNum * 1.18)
+    };
+    var diff = Math.round((priceNum - m.avg) / m.avg * 100);
+    var kind = diff <= -5 ? 'below' : (diff >= 5 ? 'above' : 'mid');
+    var badge = document.getElementById('lMarketBadge');
+    badge.className = 'market-badge ' + kind;
+    badge.textContent = diff <= -5 ? 'ниже рынка на ' + Math.abs(diff) + '%'
+      : (diff >= 5 ? 'выше рынка на ' + diff + '%' : 'в рынке');
+
+    document.getElementById('lPrice').textContent = euro(priceNum);
     document.getElementById('lPriceNote').textContent = isEstate
       ? (item.badge === 'Аренда' ? 'в месяц, коммунальные отдельно' : 'цена продажи, без комиссии')
       : (item.badge === 'Аренда' ? 'за день, страховка включена' : 'цена продажи, торг возможен');
 
-    document.getElementById('lSeller').innerHTML = '<span class="listing-seller-avatar">' + (isEstate ? 'ДН' : 'CM') + '</span>'
-      + '<span><span class="listing-seller-name">' + (isEstate ? 'Домус Недвижимость' : 'Cyprus Motors') + '</span>'
-      + '<span class="listing-seller-meta">' + (isEstate ? 'Агентство · Лимассол' : 'Аренда и продажа · Лимассол') + '</span></span>'
-      + '<span class="listing-seller-phone">' + (isEstate ? '+357 99 123 456' : '+357 99 654 321') + '</span>';
+    document.getElementById('lMin').textContent = euro(m.min);
+    document.getElementById('lAvg').textContent = euro(m.avg);
+    document.getElementById('lMax').textContent = euro(m.max);
+    var pos = Math.min(100, Math.max(0, (priceNum - m.min) / (m.max - m.min) * 100));
+    var avgPos = Math.min(100, Math.max(0, (m.avg - m.min) / (m.max - m.min) * 100));
+    document.getElementById('lMarker').style.left = pos + '%';
+    document.getElementById('lAvgTick').style.left = 'calc(' + avgPos + '% - 1px)';
+    document.getElementById('lMarketText').textContent = diff <= -5
+      ? 'На ' + Math.abs(diff) + '% дешевле среднего по району — хорошая цена.'
+      : (diff >= 5
+        ? 'На ' + diff + '% дороже среднего по району. Обычно это оправдано состоянием и расположением.'
+        : 'Цена близка к средней по району.');
 
-    document.getElementById('lCall').setAttribute('href', 'tel:' + (isEstate ? '+35799123456' : '+35799654321'));
+    var to = LISTING_COORDS[city] || LISTING_CUSTOMER;
+    var dist = listingDistance(LISTING_CUSTOMER, to);
+    var mins = Math.max(4, Math.round(dist * 2.2));
+    var distLabel = dist.toFixed(1).replace('.', ',') + ' км';
+
+    document.getElementById('lRegion').innerHTML =
+      '<div class="region-row"><span>Город</span><b>' + city + '</b></div>'
+      + '<div class="region-row"><span>Район</span><b>' + area + '</b></div>'
+      + '<div class="region-row"><span>Расстояние</span><b>' + distLabel + ' от вас</b></div>'
+      + '<div class="region-row"><span>В пути</span><b>~' + mins + ' мин на машине</b></div>';
+
+    var seller = isEstate
+      ? { initials: 'ДН', name: 'Домус Недвижимость', meta: 'Агентство · Лимассол', phone: '+357 99 123 456' }
+      : { initials: 'CM', name: 'Cyprus Motors', meta: 'Аренда и продажа · Лимассол', phone: '+357 99 654 321' };
+    document.getElementById('lSeller').innerHTML = '<span class="listing-seller-avatar">' + seller.initials + '</span>'
+      + '<span><span class="listing-seller-name">' + seller.name + '</span>'
+      + '<span class="listing-seller-meta">' + seller.meta + '</span></span>'
+      + '<span class="listing-seller-phone">' + seller.phone + '</span>';
+    document.getElementById('lCall').setAttribute('href', 'tel:' + seller.phone.replace(/\s/g, ''));
+
+    document.getElementById('lReviews').innerHTML = listingReviews(item, isEstate);
 
     marketEstate.hidden = true;
     marketAuto.hidden = true;
     listingDetail.hidden = false;
     listingScroll.scrollTop = 0;
+
+    initListingMap(
+      to,
+      distLabel + ' · ~' + mins + ' мин на машине',
+      'Вы здесь <b>·</b> ' + city + ' <b>·</b> ' + area,
+      'https://yandex.ru/maps/?rtext=' + LISTING_CUSTOMER[0] + ',' + LISTING_CUSTOMER[1]
+        + '~' + to[0] + ',' + to[1] + '&rtt=auto'
+    );
   }
 
   function closeListing() {
     listingDetail.hidden = true;
+    if (listingMapInstance) {
+      listingMapInstance.remove();
+      listingMapInstance = null;
+    }
     if (currentListingGroup && currentListingGroup.indexOf('estate') === 0) marketEstate.hidden = false;
     else if (currentListingGroup) marketAuto.hidden = false;
   }

@@ -1436,6 +1436,30 @@
     .filters-backdrop { align-items: center; }
   }
 
+  .stat { cursor: pointer; }
+  .cd-inner { max-width: 760px; margin: 0 auto; padding: 14px 16px 36px; }
+  #cabDetail .cd-inner { padding-top: 16px; }
+  .cd-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .cd-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 13px 14px; font-size: 13.5px; }
+  .cd-row + .cd-row { border-top: 1px solid var(--line); }
+  .cd-row.clickable { cursor: pointer; }
+  .cd-row.clickable:hover { background: #f7f8f6; }
+  .cd-row b { font-weight: 600; }
+  .cd-row .cd-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted-ink); }
+  .cd-row .cd-right { text-align: right; }
+  .cd-edit-row { display: flex; gap: 8px; align-items: center; padding: 10px 0; }
+  .cd-edit-row + .cd-edit-row { border-top: 1px solid var(--line); }
+  .cd-edit-row input { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid #dcd9d3; border-radius: 10px; font-size: 13.5px; outline: none; }
+  .cd-edit-row input:focus { border-color: #a8c4b3; box-shadow: 0 0 0 3px rgba(31,77,54,0.09); }
+  .cd-edit-row input.price { max-width: 110px; flex: 0 0 auto; }
+  .cd-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .cd-actions .cab-cta { flex: 1; }
+  .cd-bars { display: flex; align-items: flex-end; gap: 10px; height: 130px; margin: 18px 2px 26px; }
+  .cd-bar { flex: 1; background: var(--acc-soft); border-radius: 8px 8px 0 0; position: relative; }
+  .cd-bar.hot { background: var(--acc); }
+  .cd-bar span { position: absolute; bottom: -19px; left: 0; right: 0; text-align: center; font-size: 10px; color: #8a877f; }
+  .cd-empty { padding: 34px 16px; text-align: center; color: var(--muted-ink); font-size: 13.5px; }
+  .cd-note { margin: 10px 2px 0; font-size: 12px; color: #8a877f; }
   /* new listing form */
   .nl-inner { max-width: 760px; margin: 0 auto; padding: 0 16px 36px; }
   .nl-form { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
@@ -2311,7 +2335,7 @@
       <section class="cab-section">
         <div class="sec-head">
           <h2>Окна записи</h2>
-          <button class="sec-link" type="button">Настроить</button>
+          <button class="sec-link" type="button" data-cab="hours">Настроить</button>
         </div>
         <div class="panel rows">
           <div class="row">
@@ -2332,19 +2356,19 @@
       <section class="cab-section">
         <div class="sec-head">
           <h2>Прайс-лист</h2>
-          <button class="sec-link" type="button">Редактировать</button>
+          <button class="sec-link" type="button" data-cab="price">Редактировать</button>
         </div>
         <div class="panel rows">
-          <div class="row"><span>Сантехнические работы</span><b>от €25</b></div>
-          <div class="row"><span>Замена смесителя</span><b>€35</b></div>
-          <div class="row"><span>Установка унитаза</span><b>€70</b></div>
-          <div class="row"><span>Диагностика и консультация</span><b>бесплатно</b></div>
+          <div class="row" data-cab="price"><span>Сантехнические работы</span><b>от €25</b></div>
+          <div class="row" data-cab="price"><span>Замена смесителя</span><b>€35</b></div>
+          <div class="row" data-cab="price"><span>Установка унитаза</span><b>€70</b></div>
+          <div class="row" data-cab="price"><span>Диагностика и консультация</span><b>бесплатно</b></div>
         </div>
       </section>
 
       <section class="cab-section">
         <div class="sec-head"><h2>Подписка</h2></div>
-        <div class="panel plan">
+        <div class="panel plan" data-cab="tariff" style="cursor:pointer">
           <div class="plan-top">
             <span class="plan-badge">Business</span>
             <span class="plan-price">€9,99 / мес</span>
@@ -2352,7 +2376,7 @@
           <p>Безлимитные окна записи, продвижение в поиске и полная статистика профиля.</p>
           <div class="plan-foot">
             <span>Продление 12 января</span>
-            <button class="pill-btn" type="button">Управлять тарифом</button>
+            <button class="pill-btn" type="button" data-cab="tariff">Управлять тарифом</button>
           </div>
         </div>
       </section>
@@ -2362,7 +2386,7 @@
       <section class="cab-section">
         <div class="sec-head">
           <h2>Активные бронирования</h2>
-          <button class="sec-link" type="button">Все</button>
+          <button class="sec-link" type="button" data-cab="bookings">Все</button>
         </div>
 
         <article class="panel booking">
@@ -2372,7 +2396,7 @@
             <div class="booking-sub">Сантехник · завтра, 10:00 · Лимассол, ул. Амафунтос, 12</div>
             <div class="booking-actions">
               <button class="mini-btn primary" type="button" data-chat="Иван Петров">Чат</button>
-              <button class="mini-btn" type="button">Отменить</button>
+              <button class="mini-btn" type="button" data-cancel-booking>Отменить</button>
             </div>
           </div>
         </article>
@@ -2393,7 +2417,7 @@
       <section class="cab-section">
         <div class="sec-head">
           <h2>Прошедшие</h2>
-          <button class="sec-link" type="button">Все</button>
+          <button class="sec-link" type="button" data-cab="past">Все</button>
         </div>
         <div class="panel rows">
           <div class="row">
@@ -2410,10 +2434,10 @@
       <section class="cab-section" id="cabDialogs">
         <div class="sec-head">
           <h2>Диалоги</h2>
-          <button class="sec-link" type="button">Все</button>
+          <button class="sec-link" type="button" data-cab="dialogs">Все</button>
         </div>
         <div class="panel rows">
-          <div class="dialog" style="border-top:0">
+          <div class="dialog" data-cab="dialogs" style="border-top:0">
             <div class="dialog-avatar">ИП</div>
             <div class="dialog-main">
               <div class="dialog-name">Иван Петров</div>
@@ -2421,7 +2445,7 @@
             </div>
             <div class="dialog-meta"><span>12:40</span><span class="unread">2</span></div>
           </div>
-          <div class="dialog">
+          <div class="dialog" data-cab="dialogs">
             <div class="dialog-avatar">ЕМ</div>
             <div class="dialog-main">
               <div class="dialog-name">Елена Морозова</div>
@@ -2435,28 +2459,28 @@
       <section class="cab-section">
         <div class="sec-head">
           <h2>Избранные мастера</h2>
-          <button class="sec-link" type="button">Все</button>
+          <button class="sec-link" type="button" data-cab="favs">Все</button>
         </div>
         <div class="favs">
-          <div class="fav">
+          <div class="fav" data-fav-open>
             <div class="fav-avatar">ИП</div>
             <div class="fav-name">Иван Петров</div>
             <div class="fav-service">Сантехник</div>
             <div class="fav-rate">★ 4.9</div>
           </div>
-          <div class="fav">
+          <div class="fav" data-fav-open>
             <div class="fav-avatar">АЛ</div>
             <div class="fav-name">Анна Лебедева</div>
             <div class="fav-service">Клининг</div>
             <div class="fav-rate">★ 5.0</div>
           </div>
-          <div class="fav">
+          <div class="fav" data-fav-open>
             <div class="fav-avatar">ЕМ</div>
             <div class="fav-name">Елена Морозова</div>
             <div class="fav-service">Маникюр</div>
             <div class="fav-rate">★ 4.9</div>
           </div>
-          <div class="fav">
+          <div class="fav" data-fav-open>
             <div class="fav-avatar">АК</div>
             <div class="fav-name">Алексей Ким</div>
             <div class="fav-service">Электрик</div>
@@ -2466,7 +2490,7 @@
       </section>
 
       <section class="cab-section">
-        <div class="sec-head"><h2>Мои отзывы</h2></div>
+        <div class="sec-head"><h2>Мои отзывы</h2><button class="sec-link" type="button" data-cab="reviews">Все</button></div>
         <article class="panel review-card">
           <div class="review-head">
             <div class="review-author"><span class="review-avatar">ИП</span>Иван Петров</div>
@@ -2485,6 +2509,20 @@
         </article>
       </section>
     </div>
+  </div>
+</div>
+
+<!-- cabinet detail -->
+<div class="page" id="cabDetail" hidden>
+  <header class="page-top">
+    <button class="icon-btn" type="button" id="cdBack" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="page-title" id="cdTitle">Раздел</div>
+    <div style="width:36px"></div>
+  </header>
+  <div class="page-scroll">
+    <div class="cd-inner" id="cdBody"></div>
   </div>
 </div>
 
@@ -3523,7 +3561,7 @@
   function closeDetail() {
     detail.hidden = true;
     requestAnimationFrame(updateTabPill);
-    document.body.classList.remove('locked');
+    unlockIfClear();
     currentProvider = null;
     if (mapInstance) {
       mapInstance.remove();
@@ -3604,7 +3642,7 @@
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>';
 
   function statHtml(item) {
-    return '<article class="stat' + (item.dark ? ' dark' : '') + '">'
+    return '<article class="stat' + (item.dark ? ' dark' : '') + '" data-cab="stats">'
       + '<div class="stat-top"><span>' + item.label + '</span><span class="stat-arrow">' + ARROW + '</span></div>'
       + '<div class="stat-value">' + item.value + '</div>'
       + '<div class="stat-delta">' + item.delta + '</div>'
@@ -4600,7 +4638,7 @@
   function unlockIfClear() {
     if (cabinet.hidden && tariff.hidden && filtersEl.hidden && detail.hidden
       && marketEstate.hidden && marketAuto.hidden && chatsScreen.hidden
-      && listingDetail.hidden && newListing.hidden && notifications.hidden) {
+      && listingDetail.hidden && newListing.hidden && notifications.hidden && cabDetail.hidden) {
       document.body.classList.remove('locked');
     }
   }
@@ -4783,13 +4821,183 @@
     setTimeout(function () { qEl.focus(); }, 120);
   });
 
+  /* ---------------- cabinet details ---------------- */
+  var cabDetail = document.getElementById('cabDetail');
+  var cdTitle = document.getElementById('cdTitle');
+  var cdBody = document.getElementById('cdBody');
+  var CD_META = {
+    hours: { title: 'Окна записи' },
+    price: { title: 'Прайс-лист' },
+    bookings: { title: 'Активные бронирования' },
+    past: { title: 'Прошедшие заказы' },
+    favs: { title: 'Избранные мастера' },
+    reviews: { title: 'Мои отзывы' },
+    stats: { title: 'Статистика профиля' }
+  };
+
+  function cdRow(left, right, sub, attrs) {
+    return '<div class="cd-row' + (attrs ? ' clickable' : '') + '"' + (attrs || '') + '>'
+      + '<div><b>' + left + '</b>' + (sub ? '<span class="cd-sub">' + sub + '</span>' : '') + '</div>'
+      + '<div class="cd-right">' + right + '</div>'
+      + '</div>';
+  }
+
+  function cdContent(key) {
+    if (key === 'hours') {
+      return '<div class="cd-card">'
+        + '<div class="cd-row"><b>Понедельник — пятница</b><span class="muted">09:00–18:00</span></div>'
+        + '<div class="cd-row"><b>Суббота</b><span class="muted">10:00–15:00</span></div>'
+        + '<div class="cd-row"><b>Воскресенье</b><span class="muted">выходной</span></div>'
+        + '</div>'
+        + '<p class="cd-note">Перерыв 13:00–14:00. Изменения применяются сразу.</p>'
+        + '<div class="cd-actions"><button class="cab-cta" type="button" data-cd-toast="Часы приёма сохранены">Сохранить часы</button></div>';
+    }
+    if (key === 'price') {
+      var rows = [
+        ['Сантехнические работы', 'от €25'],
+        ['Замена смесителя', '€35'],
+        ['Установка унитаза', '€70'],
+        ['Диагностика и консультация', 'бесплатно']
+      ];
+      return '<div class="cd-card" style="padding:14px">'
+        + rows.map(function (r) {
+          return '<div class="cd-edit-row"><input value="' + r[0] + '"><input class="price" value="' + r[1] + '"></div>';
+        }).join('')
+        + '</div>'
+        + '<div class="cd-actions">'
+        + '<button class="pill-btn" type="button" data-cd-add>+ Позиция</button>'
+        + '<button class="cab-cta" type="button" data-cd-toast="Прайс-лист обновлён">Сохранить</button>'
+        + '</div>';
+    }
+    if (key === 'bookings') {
+      return '<div class="cd-card">'
+        + cdRow('Иван Петров', '<span class="status ok">Подтверждено</span>', 'Сантехник · завтра, 10:00 · Лимассол, ул. Амафунтос, 12')
+        + cdRow('Елена Морозова', '<span class="status wait">Ожидает</span>', 'Мастер маникюра · 9 декабря, 18:30 · выезд к вам')
+        + '</div>'
+        + '<div class="cd-actions">'
+        + '<button class="pill-btn" type="button" data-cd-open-chats>Открыть чаты</button>'
+        + '<button class="cab-cta" type="button" data-cd-toast="Новое бронирование создаётся из чата">+ Забронировать</button>'
+        + '</div>';
+    }
+    if (key === 'past') {
+      return '<div class="cd-card">'
+        + cdRow('Генеральная уборка', '<span class="status done">Выполнено</span>', 'Анна Лебедева · 28 ноября · €65')
+        + cdRow('Репетитор по английскому', '<span class="status done">Выполнено</span>', 'Мария Соколова · 21 ноября · €20')
+        + '</div>'
+        + '<p class="cd-note">Все завершённые заказы доступны в истории и отзывах.</p>';
+    }
+    if (key === 'favs') {
+      return '<div class="cd-card">'
+        + cdRow('Иван Петров', '★ 4.9', 'Сантехник · Лимассол', ' data-fav-open="Иван Петров"')
+        + cdRow('Анна Лебедева', '★ 5.0', 'Клининг · Лимассол', ' data-fav-open="Анна Лебедева"')
+        + cdRow('Елена Морозова', '★ 4.9', 'Маникюр · Пафос', ' data-fav-open="Елена Морозова"')
+        + cdRow('Алексей Ким', '★ 4.7', 'Электрик · Анталия', ' data-fav-open="Алексей Ким"')
+        + '</div>';
+    }
+    if (key === 'reviews') {
+      return '<div class="cd-card">'
+        + cdRow('Иван Петров', '★★★★★', '2 декабря · «Быстро починил кран, всё объяснил»')
+        + cdRow('Анна Лебедева', '★★★★★', '29 ноября · «Уборка после ремонта — идеально»')
+        + cdRow('Елена Морозова', '★★★★☆', '18 ноября · «Всё аккуратно, приехала вовремя»')
+        + '</div>';
+    }
+    // stats
+    var dash = DASH[currentRole] || [];
+    var bars = [42, 68, 54, 83, 61, 92]
+      .map(function (h, i) {
+        return '<div class="cd-bar' + (i === 5 ? ' hot' : '') + '" style="height:' + h + '%"><span>' + ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][i] + '</span></div>';
+      }).join('');
+    return '<div class="cd-card">'
+      + dash.map(function (item) { return cdRow(item.label, '<b>' + item.value + '</b>', item.delta); }).join('')
+      + '</div>'
+      + '<div class="cd-bars">' + bars + '</div>'
+      + '<p class="cd-note">Просмотры профиля за последнюю неделю. Пик — суббота.</p>';
+  }
+
+  function openCabDetail(key) {
+    if (key === 'tariff') { openTariff(); return; }
+    if (key === 'dialogs') { openChats(); return; }
+    var meta = CD_META[key];
+    if (!meta) return;
+    var content = cdContent(key);
+    if (!content) return;
+    cdTitle.textContent = meta.title;
+    cdBody.innerHTML = content;
+    cabDetail.hidden = false;
+    cabDetail.querySelector('.page-scroll').scrollTop = 0;
+    document.body.classList.add('locked');
+  }
+
+  function closeCabDetail() {
+    cabDetail.hidden = true;
+    unlockIfClear();
+    requestAnimationFrame(updateTabPill);
+  }
+
+  document.getElementById('cdBack').addEventListener('click', closeCabDetail);
+
+  cabDetail.addEventListener('click', function (e) {
+    if (e.target.closest('[data-cd-toast]')) {
+      showToast(e.target.closest('[data-cd-toast]').getAttribute('data-cd-toast'));
+      return;
+    }
+    if (e.target.closest('[data-cd-open-chats]')) {
+      closeCabDetail();
+      closeCabinet();
+      openChats();
+      return;
+    }
+    if (e.target.closest('[data-cd-add]')) {
+      var card = cdBody.querySelector('.cd-card');
+      var row = document.createElement('div');
+      row.className = 'cd-edit-row';
+      row.innerHTML = '<input placeholder="Новая услуга"><input class="price" placeholder="€">';
+      card.appendChild(row);
+      row.querySelector('input').focus();
+      return;
+    }
+    var fav = e.target.closest('[data-fav-open]');
+    if (fav) {
+      var name = fav.getAttribute('data-fav-open');
+      var index = -1;
+      PROVIDERS.forEach(function (p, i) { if (p.name === name) index = i; });
+      if (index !== -1) {
+        closeCabDetail();
+        openDetail(index);
+      }
+    }
+  });
+
+  /* extend cabinet click handling */
   cabinet.addEventListener('click', function (e) {
+    var cancel = e.target.closest('[data-cancel-booking]');
+    if (cancel) {
+      var booking = cancel.closest('.booking');
+      var status = booking && booking.querySelector('.status');
+      if (status) { status.textContent = 'Отменено'; status.className = 'status'; }
+      cancel.disabled = true;
+      cancel.style.opacity = '.45';
+      showToast('Бронирование отменено');
+      return;
+    }
+
     var chatBtn = e.target.closest('[data-chat]');
-    if (!chatBtn) return;
-    var name = chatBtn.getAttribute('data-chat');
-    document.getElementById('sheetTo').textContent = 'Исполнитель: ' + name;
-    document.getElementById('sheetText').value = '';
-    sheet.hidden = false;
+    if (chatBtn) {
+      var name = chatBtn.getAttribute('data-chat');
+      document.getElementById('sheetTo').textContent = 'Исполнитель: ' + name;
+      document.getElementById('sheetText').value = '';
+      sheet.hidden = false;
+      return;
+    }
+
+    var fav = e.target.closest('[data-fav-open]');
+    if (fav) {
+      openDetail(PROVIDERS.findIndex(function (p) { return p.name === fav.querySelector('.fav-name').textContent; }));
+      return;
+    }
+
+    var cab = e.target.closest('[data-cab]');
+    if (cab) openCabDetail(cab.getAttribute('data-cab'));
   });
 
   document.addEventListener('keydown', function (e) {
@@ -4798,6 +5006,7 @@
     if (e.key === 'Escape' && !listingDetail.hidden && sheet.hidden) { closeListing(); return; }
     if (e.key === 'Escape' && (!marketEstate.hidden || !marketAuto.hidden) && sheet.hidden) { closeMarket(); setTab('search'); return; }
     if (e.key === 'Escape' && !tariff.hidden && sheet.hidden) { closeTariff(); return; }
+    if (e.key === 'Escape' && !cabDetail.hidden && sheet.hidden) { closeCabDetail(); return; }
     if (e.key === 'Escape' && !newListing.hidden && sheet.hidden) { closeNewListing(); return; }
     if (e.key === 'Escape' && !notifications.hidden && sheet.hidden) { closeNotifications(); return; }
     if (e.key === 'Escape' && !cabinet.hidden && sheet.hidden) closeCabinet();

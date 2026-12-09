@@ -1,8 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { ArrowLeft, ArrowUpRight, MessageSquare, Phone } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  MapPin,
+  MessageSquare,
+  Navigation,
+  Phone,
+  Star,
+} from "lucide-react";
+
+import {
+  DetailSection,
+  InfoRows,
+  PriceCompare,
+  ReviewList,
+} from "@/components/ui/listing-sections";
+import { ServiceMap } from "@/components/ui/service-map";
+import {
+  cyprusUserCoords,
+  cyprusUserLabel,
+  formatEuro,
+  listingInsights,
+} from "@/lib/listings";
 
 import { cn } from "@/lib/utils";
 
@@ -207,7 +229,7 @@ function ListingCard({
           type="button"
           onClick={() => onOpen(listing)}
           aria-label={`Открыть ${listing.name}`}
-          className="relative block aspect-square w-full overflow-hidden rounded-[22px] text-left transition-[box-shadow,transform] duration-500 group-hover:-translate-y-0.5"
+          className="relative block aspect-[4/3] w-full overflow-hidden rounded-[22px] min-[360px]:aspect-[4/5] sm:aspect-square text-left transition-[box-shadow,transform] duration-500 group-hover:-translate-y-0.5"
           style={{
             boxShadow: "0 0 40px -20px hsl(var(--theme-color) / 0.55)",
           }}
@@ -230,7 +252,7 @@ function ListingCard({
           </span>
 
           <div className="absolute inset-x-0 bottom-0 flex flex-col p-3.5 pr-[66px] text-white">
-            <div className="text-[19px] font-bold leading-none tracking-tight">
+            <div className="text-[17px] font-bold leading-none tracking-tight sm:text-[19px]">
               {listing.price}
             </div>
             <div className="mt-1 text-[13px] font-semibold">{listing.name}</div>
@@ -289,19 +311,38 @@ function ListingCard({
   );
 }
 
+function paramLabel(tag: string, isEstate: boolean) {
+  const t = tag.toLowerCase();
+  if (t.includes("м²")) return "Площадь";
+  if (t.includes("спальн") || t.includes("комнат")) return "Комнаты";
+  if (t.includes("мест")) return "Мест";
+  if (t.includes("км")) return "Пробег";
+  if (["автомат", "механика"].includes(t)) return "Коробка";
+  if (["бензин", "дизель", "гибрид", "электро"].includes(t)) return "Топливо";
+  return isEstate ? "Особенности" : "Тип";
+}
+
 function ListingDetail({
   listing,
+  index,
   isEstate,
   onBack,
 }: {
   listing: Listing;
+  index: number;
   isEstate: boolean;
   onBack: () => void;
 }) {
   const [city] = listing.meta.split(" · ");
+  const info = listingInsights(listing, isEstate, index);
+  const theme = listingThemes[index % listingThemes.length];
   const seller = isEstate
     ? { initials: "ДН", name: "Домус Недвижимость", meta: "Агентство · Лимассол", phone: "+357 99 123 456" }
     : { initials: "CM", name: "Cyprus Motors", meta: "Аренда и продажа · Лимассол", phone: "+357 99 654 321" };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, []);
 
   const description = `${listing.name} в ${city}. ${
     listing.badge === "Аренда"
@@ -314,19 +355,9 @@ function ListingDetail({
   } ${listing.tags.join(", ")}. Показ по договорённости.`;
 
   const params: Array<[string, string]> = [
-    ["Локация", listing.meta],
     ["Тип", listing.badge],
-    ...listing.tags.map((tag): [string, string] => ["Характеристика", tag]),
+    ...listing.tags.map((tag): [string, string] => [paramLabel(tag, isEstate), tag]),
   ];
-
-  const priceNote =
-    listing.badge === "Аренда"
-      ? isEstate
-        ? "в месяц, коммунальные отдельно"
-        : "за день, страховка включена"
-      : isEstate
-        ? "цена продажи, без комиссии"
-        : "цена продажи, торг возможен";
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
@@ -345,91 +376,131 @@ function ListingDetail({
       </header>
 
       <div className="mx-auto w-full max-w-xl">
-        <div className="relative">
+        <div
+          className="relative aspect-[16/10] w-full overflow-hidden text-white"
+          style={{ "--theme-color": theme } as CSSProperties}
+        >
           <div
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url(${listing.image})` }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-          <div className="relative flex min-h-[260px] flex-col justify-end p-4 text-white">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to top, hsl(var(--theme-color) / 0.95), hsl(var(--theme-color) / 0.45) 48%, transparent 80%)",
+            }}
+          />
+          <div className="relative flex h-full flex-col justify-end p-4">
             <span className="self-start rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36]">
               {listing.badge}
             </span>
-            <div className="mt-2 text-[24px] font-bold leading-tight tracking-[-0.03em]">
+            <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight">
               {listing.name}
+            </h1>
+            <div className="mt-0.5 text-xs text-white/75">
+              {listing.meta} · {info.mapLabel.split(" · ")[0]} от вас
             </div>
-            <div className="mt-0.5 text-[12.5px] text-white/75">
-              {listing.meta}
-            </div>
-            <div className="absolute right-4 bottom-4 rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold">
-              {listing.price}
-            </div>
+          </div>
+          <div className="absolute right-3.5 top-3.5 flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-1 text-xs font-semibold backdrop-blur-md">
+            <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+            {info.rating.toFixed(1)} · {info.reviewsCount}
+          </div>
+          <div className="absolute bottom-4 right-4 rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold">
+            {listing.price}
           </div>
         </div>
 
-        <div className="grid gap-6 p-4">
-          <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#77746d]">
-              Описание
-            </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-[#3f3d38]">
-              {description}
-            </p>
-          </section>
+        <div className="px-4 pb-6 pt-5">
+          <DetailSection title="Описание">
+            <p className="text-sm leading-relaxed text-foreground/80">{description}</p>
+          </DetailSection>
 
-          <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#77746d]">
-              Характеристики
-            </h2>
-            <ul className="mt-2 divide-y divide-[#e7e5e4] overflow-hidden rounded-xl border border-[#e7e5e4] bg-white">
-              {params.map(([label, value], index) => (
+          <DetailSection title="Характеристики">
+            <ul className="overflow-hidden rounded-xl border bg-white">
+              {params.map(([label, value], i) => (
                 <li
-                  key={`${label}-${index}`}
-                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[13.5px]"
+                  key={`${label}-${i}`}
+                  className="flex items-center justify-between gap-3 border-b px-3.5 py-2.5 text-sm last:border-b-0"
                 >
                   <span>{label}</span>
-                  <span className="text-right text-[#77746d]">{value}</span>
+                  <span className="text-right text-xs text-muted-foreground">{value}</span>
                 </li>
               ))}
             </ul>
-          </section>
+          </DetailSection>
 
-          <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#77746d]">
-              Цена
-            </h2>
-            <div className="mt-2 text-[28px] font-bold tracking-tight">
-              {listing.price}
+          <PriceCompare
+            price={info.price}
+            priceLabel={listing.price}
+            unit={info.unit}
+            market={info.market}
+            format={formatEuro}
+            marketHint={info.marketHint}
+          />
+
+          <DetailSection title={isEstate ? "Район" : "Где забрать"}>
+            <InfoRows rows={info.areaRows} />
+          </DetailSection>
+
+          <DetailSection title="На карте">
+            <ServiceMap
+              coords={info.coords}
+              themeColor={theme}
+              distance={0}
+              from={cyprusUserCoords}
+              label={info.mapLabel}
+            />
+            <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+              <span>
+                Вы здесь · {cyprusUserLabel} → {listing.meta}
+              </span>
+              <a
+                href={info.routeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border bg-white px-2.5 py-1.5 font-semibold text-foreground"
+              >
+                <Navigation className="h-3.5 w-3.5" />
+                Маршрут
+              </a>
             </div>
-            <div className="mt-1 text-[12px] text-[#77746d]">{priceNote}</div>
-          </section>
+          </DetailSection>
 
-          <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#77746d]">
-              Продавец
-            </h2>
-            <div className="mt-2 flex items-center gap-3 rounded-2xl border border-[#e7e5e4] bg-white p-3.5">
+          <DetailSection title={isEstate ? "Отзывы арендаторов и покупателей" : "Отзывы клиентов"}>
+            <ReviewList reviews={info.reviews} />
+          </DetailSection>
+
+          <DetailSection title="Продавец" className="mb-0">
+            <div className="flex items-center gap-3 rounded-xl border bg-white p-3.5">
               <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-[#e6efe9] text-xs font-bold text-[#1f4d36]">
                 {seller.initials}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-bold">{seller.name}</span>
-                <span className="mt-0.5 block text-[11.5px] text-[#77746d]">
-                  {seller.meta}
+                <span className="mt-0.5 flex items-center gap-1 text-[11.5px] text-[#77746d]">
+                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                  {info.rating.toFixed(1)} · {seller.meta}
                 </span>
               </span>
               <a
                 href={`tel:${seller.phone.replace(/\s/g, "")}`}
-                className="flex-none text-[12.5px] font-bold text-[#1f4d36]"
+                className="hidden flex-none text-[12.5px] font-bold text-[#1f4d36] min-[400px]:block"
               >
                 {seller.phone}
               </a>
             </div>
-          </section>
+          </DetailSection>
+
+          <div className="mt-5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5" />
+            {listing.meta}
+          </div>
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 flex gap-2 border-t border-[#e7e5e4] bg-white px-4 py-2.5">
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e7e5e4] bg-white px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5">
+        <div className="mx-auto flex w-full max-w-xl gap-2">
         <button
           type="button"
           className="flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-[11px] bg-[#1f4d36] text-sm font-semibold text-white"
@@ -444,6 +515,7 @@ function ListingDetail({
           <Phone className="h-4 w-4" />
           Позвонить
         </a>
+        </div>
       </div>
     </div>
   );
@@ -482,6 +554,7 @@ export function MarketplaceScreen({ kind, onClose }: MarketplaceScreenProps) {
     return (
       <ListingDetail
         listing={selected}
+        index={Math.max(0, listings.indexOf(selected))}
         isEstate={isEstate}
         onBack={() => setSelected(null)}
       />
@@ -490,7 +563,7 @@ export function MarketplaceScreen({ kind, onClose }: MarketplaceScreenProps) {
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
-      <div className="mx-auto w-full max-w-xl px-4 pt-3.5">
+      <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl pt-3.5">
         <header className="flex items-center justify-between gap-3">
           <div className="text-xl font-bold tracking-tight">Donely</div>
           <button
@@ -537,7 +610,7 @@ export function MarketplaceScreen({ kind, onClose }: MarketplaceScreenProps) {
         </div>
 
         {isEstate && estateTab === "sell" ? (
-          <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-4">
+          <div className="mt-4 max-w-xl rounded-2xl border border-[#eae8e3] bg-white p-4">
             <h3 className="text-base font-bold tracking-tight">
               Разместить объект
             </h3>
@@ -571,7 +644,7 @@ export function MarketplaceScreen({ kind, onClose }: MarketplaceScreenProps) {
             </button>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-x-2.5 gap-y-4">
+          <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
             {listings.map((listing, index) => (
               <ListingCard
                 key={listing.name}

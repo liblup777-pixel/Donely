@@ -10,6 +10,7 @@ import {
   Star,
 } from "lucide-react";
 
+import { InfoRows, PriceCompare, ReviewList } from "@/components/ui/listing-sections";
 import { ServiceMap } from "@/components/ui/service-map";
 import type { Provider } from "@/lib/providers";
 import {
@@ -22,20 +23,6 @@ import {
 interface ServiceDetailProps {
   provider: Provider;
   onClose: () => void;
-}
-
-function stars(rating: number) {
-  const full = Math.round(rating);
-  return "★★★★★".slice(0, full) + "☆☆☆☆☆".slice(0, 5 - full);
-}
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part.charAt(0))
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
@@ -71,32 +58,6 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
   const { market } = provider;
   const coords = providerCoords[provider.id] ?? customerCoords;
   const routeUrl = `https://yandex.ru/maps/?rtext=${customerCoords[0]},${customerCoords[1]}~${coords[0]},${coords[1]}&rtt=pd`;
-  const diff = Math.round(((provider.price - market.avg) / market.avg) * 100);
-  const marketKind = diff <= -5 ? "below" : diff >= 5 ? "above" : "mid";
-
-  const markerPos = Math.min(
-    100,
-    Math.max(0, ((provider.price - market.min) / (market.max - market.min)) * 100)
-  );
-  const avgPos = Math.min(
-    100,
-    Math.max(0, ((market.avg - market.min) / (market.max - market.min)) * 100)
-  );
-
-  const marketBadge =
-    marketKind === "below"
-      ? `ниже рынка на ${Math.abs(diff)}%`
-      : marketKind === "above"
-        ? `выше рынка на ${diff}%`
-        : "в рынке";
-
-  const marketText =
-    marketKind === "below"
-      ? `На ${Math.abs(diff)}% дешевле среднего по району — хорошая цена за такой объём работы.`
-      : marketKind === "above"
-        ? `На ${diff}% дороже среднего по району. Обычно это оправдано опытом, гарантией или срочностью.`
-        : "Цена близка к средней по району.";
-
   const send = () => {
     if (!message.trim()) return;
     setComposerOpen(false);
@@ -184,77 +145,30 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
             </ul>
           </section>
 
-          <section className="mb-6 rounded-xl border p-4">
-            <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Стоимость
-            </h2>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="text-2xl font-bold tracking-tight">
-                  от {formatMoney(provider.price)}
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {provider.unit}
-                </div>
-              </div>
-              <span
-                className={
-                  marketKind === "below"
-                    ? "whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800"
-                    : marketKind === "above"
-                      ? "whitespace-nowrap rounded-full bg-orange-100 px-2.5 py-1 text-xs font-semibold text-orange-900"
-                      : "whitespace-nowrap rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground"
-                }
-              >
-                {marketBadge}
-              </span>
-            </div>
-
-            <div className="mt-4">
-              <div className="relative h-2 rounded-full bg-gradient-to-r from-emerald-200 via-amber-200 to-orange-200">
-                <div
-                  className="absolute -top-1 h-4 w-0.5 -translate-x-px rounded bg-black/35"
-                  style={{ left: `${avgPos}%` }}
-                />
-                <div
-                  className="absolute -top-1.5 h-5 w-5 -translate-x-1/2 rounded-full border-[3px] border-foreground bg-background shadow"
-                  style={{ left: `${markerPos}%` }}
-                />
-              </div>
-              <div className="mt-2.5 flex justify-between gap-2 text-[11px] text-muted-foreground">
-                <span>{formatMoney(market.min)}</span>
-                <span>
-                  средняя <b className="font-semibold text-foreground">{formatMoney(market.avg)}</b>
-                </span>
-                <span>{formatMoney(market.max)}</span>
-              </div>
-            </div>
-
-            <p className="mt-3 text-xs text-muted-foreground">{marketText}</p>
-          </section>
+          <PriceCompare
+            price={provider.price}
+            priceLabel={`от ${formatMoney(provider.price)}`}
+            unit={provider.unit}
+            market={market}
+            format={formatMoney}
+          />
 
           <section className="mb-6">
             <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Район
             </h2>
-            <div className="flex flex-col gap-2 rounded-xl border p-3.5 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">Район</span>
-                <b className="font-semibold">{districtLabel(provider.district)}</b>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">Метро</span>
-                <b className="font-semibold">{provider.metro}</b>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">Расстояние</span>
-                <b className="font-semibold">
-                  {provider.online
+            <InfoRows
+              rows={[
+                ["Район", districtLabel(provider.district)],
+                ["Метро", provider.metro],
+                [
+                  "Расстояние",
+                  provider.online
                     ? "онлайн"
-                    : `${provider.distance.toLocaleString("ru-RU")} км от вас`}
-                </b>
-              </div>
-            </div>
+                    : `${provider.distance.toLocaleString("ru-RU")} км от вас`,
+                ],
+              ]}
+            />
           </section>
 
           <section className="mb-6">
@@ -289,32 +203,7 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
             <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Отзывы заказчиков
             </h2>
-            <div className="flex flex-col gap-2.5">
-              {provider.reviews.map((review) => (
-                <article
-                  key={`${review.name}-${review.date}`}
-                  className="rounded-xl border p-3.5"
-                >
-                  <div className="flex items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2 text-sm font-semibold">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-[11px] text-muted-foreground">
-                        {initials(review.name)}
-                      </span>
-                      {review.name}
-                    </div>
-                    <span className="text-[11px] text-muted-foreground">
-                      {review.date}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 text-[11px] tracking-wider text-amber-500">
-                    {stars(review.rating)}
-                  </div>
-                  <p className="mt-1.5 text-sm text-foreground/80">
-                    {review.text}
-                  </p>
-                </article>
-              ))}
-            </div>
+            <ReviewList reviews={provider.reviews} />
           </section>
 
           <div className="mt-5 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -324,7 +213,8 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
         </div>
       </div>
 
-      <div className="flex gap-2 border-t bg-background px-3.5 py-2.5">
+      <div className="border-t bg-background px-3.5 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5">
+        <div className="mx-auto flex w-full max-w-xl gap-2">
         <button
           type="button"
           onClick={() => setComposerOpen(true)}
@@ -340,6 +230,7 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
           <Phone className="h-4 w-4" />
           Позвонить
         </a>
+        </div>
       </div>
 
       {composerOpen && (

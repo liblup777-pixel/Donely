@@ -11,6 +11,10 @@ interface ServiceMapProps {
   themeColor: string;
   distance: number;
   online?: boolean;
+  /** Where the user is. Defaults to the customer location from mock data. */
+  from?: [number, number];
+  /** Overrides the distance pill text. */
+  label?: string;
 }
 
 function ServiceMap({
@@ -18,6 +22,8 @@ function ServiceMap({
   themeColor,
   distance,
   online,
+  from = customerCoords,
+  label,
 }: ServiceMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -52,17 +58,17 @@ function ServiceMap({
       iconAnchor: [13, 13],
     });
 
-    L.marker(customerCoords, { icon: youIcon, interactive: false }).addTo(map);
+    L.marker(from, { icon: youIcon, interactive: false }).addTo(map);
     L.marker(coords, { icon: providerIcon, interactive: false }).addTo(map);
 
-    L.polyline([customerCoords, coords], {
+    L.polyline([from, coords], {
       color: "#1c1917",
       weight: 2,
       opacity: 0.55,
       dashArray: "6 6",
     }).addTo(map);
 
-    map.fitBounds(L.latLngBounds([customerCoords, coords]), {
+    map.fitBounds(L.latLngBounds([from, coords]), {
       padding: [42, 42],
       maxZoom: 15,
     });
@@ -74,18 +80,19 @@ function ServiceMap({
       map.remove();
       mapRef.current = null;
     };
-  }, [coords, themeColor]);
+  }, [coords, themeColor, from]);
 
   const walk = Math.max(3, Math.round((distance * 13) / 5) * 5);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border">
+    <div className="relative isolate overflow-hidden rounded-xl border">
       <div ref={containerRef} className="h-[190px] w-full bg-muted" />
       <div className="pointer-events-none absolute left-2.5 top-2.5 z-[500] flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-xs font-semibold shadow">
         <span className="h-2 w-2 rounded-full bg-blue-600" />
-        {online
+        {label ??
+          (online
           ? "Онлайн"
-          : `${distance.toLocaleString("ru-RU")} км · ~${walk} мин пешком`}
+          : `${distance.toLocaleString("ru-RU")} км · ~${walk} мин пешком`)}
       </div>
     </div>
   );

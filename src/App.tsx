@@ -69,7 +69,7 @@ export default function App() {
 
       <nav
         aria-label="Навигация"
-        className="fixed bottom-3 left-1/2 z-40 flex w-[min(540px,calc(100%-24px))] -translate-x-1/2 gap-1 rounded-[22px] border bg-white p-1.5 shadow-[0_12px_34px_rgba(0,0,0,0.16)]"
+        className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(540px,calc(100%-16px))] -translate-x-1/2 gap-0.5 rounded-[22px] border bg-white p-1 shadow-[0_12px_34px_rgba(0,0,0,0.16)] min-[420px]:w-[min(540px,calc(100%-24px))] min-[420px]:gap-1 min-[420px]:p-1.5"
       >
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -81,14 +81,14 @@ export default function App() {
               type="button"
               onClick={() => go(item.id)}
               className={cn(
-                "flex h-11 flex-1 items-center justify-center gap-1 rounded-2xl px-1 text-[11.5px] font-semibold transition",
+                "flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10.5px] font-semibold transition min-[420px]:h-11 min-[420px]:flex-row min-[420px]:gap-1 min-[420px]:px-1 min-[420px]:text-[11.5px]",
                 active
                   ? "bg-[#1f4d36] text-white"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              <Icon className="h-4 w-4" />
-              {item.label}
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{item.label}</span>
             </button>
           );
         })}

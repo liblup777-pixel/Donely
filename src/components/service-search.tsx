@@ -330,7 +330,7 @@ function ServiceSearch() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-8">
+    <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl py-8 md:py-10">
       <header className="flex items-center justify-between">
         <div className="text-xl font-bold tracking-tight">Donely</div>
         <div className="flex items-center gap-2">
@@ -350,13 +350,13 @@ function ServiceSearch() {
       </header>
 
       <div className="mt-8">
-        <h1 className="text-3xl font-bold tracking-tight">Найдите исполнителя</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight min-[360px]:text-3xl md:text-4xl">Найдите исполнителя</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Проверенные специалисты рядом с вами
         </p>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-5 md:max-w-2xl">
         <ActionSearchBar
           actions={services}
           query={query}
@@ -445,7 +445,7 @@ function ServiceSearch() {
       </div>
 
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
           {filtered.map((provider) => (
             <ServiceCard
               key={provider.id}

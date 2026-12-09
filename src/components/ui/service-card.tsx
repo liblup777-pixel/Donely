@@ -51,7 +51,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
             type="button"
             onClick={onOpen}
             aria-label={`Открыть ${service} — ${person}`}
-            className="relative block aspect-square w-full overflow-hidden rounded-[22px] text-left transition-[box-shadow,transform] duration-500 ease-in-out group-hover:-translate-y-0.5"
+            className="relative block aspect-[4/3] w-full overflow-hidden rounded-[22px] min-[360px]:aspect-[4/5] sm:aspect-square text-left transition-[box-shadow,transform] duration-500 ease-in-out group-hover:-translate-y-0.5"
             style={{
               boxShadow: "0 0 40px -20px hsl(var(--theme-color) / 0.55)",
             }}

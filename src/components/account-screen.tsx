@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import {
-  ArrowUpRight,
   Bell,
   Check,
   Plus,
@@ -11,6 +10,7 @@ import {
   UserPlus,
 } from "lucide-react";
 
+import { AccountMetrics } from "@/components/account-metrics";
 import { cn } from "@/lib/utils";
 
 export type AccountRole = "performer" | "client";
@@ -20,24 +20,6 @@ interface AccountScreenProps {
   onRoleChange: (role: AccountRole) => void;
   onSearch: () => void;
 }
-
-const stats: Record<
-  AccountRole,
-  Array<{ label: string; value: string; delta: string; dark?: boolean }>
-> = {
-  performer: [
-    { label: "Просмотры профиля", value: "1 284", delta: "+12% за неделю", dark: true },
-    { label: "Активные записи", value: "7", delta: "2 сегодня" },
-    { label: "Доход за месяц", value: "€1 240", delta: "+8% к прошлому" },
-    { label: "Рейтинг", value: "4.9", delta: "128 отзывов" },
-  ],
-  client: [
-    { label: "Активные бронирования", value: "2", delta: "ближайшая завтра", dark: true },
-    { label: "Завершено", value: "12", delta: "за 6 месяцев" },
-    { label: "Избранные мастера", value: "5", delta: "2 сейчас онлайн" },
-    { label: "Мои отзывы", value: "8", delta: "средняя оценка 4.8" },
-  ],
-};
 
 const schedule = [
   { day: "Понедельник — пятница", time: "09:00–18:00 · перерыв 13:00–14:00", on: true },
@@ -83,56 +65,13 @@ function Section({
   );
 }
 
-function StatCard({
-  label,
-  value,
-  delta,
-  dark,
-}: {
-  label: string;
-  value: string;
-  delta: string;
-  dark?: boolean;
-}) {
-  return (
-    <article
-      className={cn(
-        "flex min-h-[124px] flex-col rounded-[18px] border p-4",
-        dark
-          ? "border-[#1b4530] bg-gradient-to-br from-[#255c40] to-[#1b4530] text-white"
-          : "border-[#eae8e3] bg-white text-[#171717]"
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <span className={cn("text-xs font-medium", dark && "text-white/85")}>
-          {label}
-        </span>
-        <span
-          className={cn(
-            "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border",
-            dark ? "border-white/40 text-white" : "border-[#e3e0da] text-[#171717]"
-          )}
-        >
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </span>
-      </div>
-      <div className="mt-auto text-[34px] font-bold leading-none tracking-tight">
-        {value}
-      </div>
-      <div className={cn("mt-2 text-[11px]", dark ? "text-white/70" : "text-[#8a877f]")}>
-        {delta}
-      </div>
-    </article>
-  );
-}
-
 function AccountScreen({ role, onRoleChange, onSearch }: AccountScreenProps) {
   const [toggles, setToggles] = useState<boolean[]>(schedule.map((item) => item.on));
   const isPerformer = role === "performer";
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
-      <div className="mx-auto w-full max-w-xl px-4 pt-3.5">
+      <div className="mx-auto w-full max-w-xl px-4 pt-3.5 md:max-w-3xl lg:max-w-4xl">
         <header className="flex items-center justify-between gap-3">
           <div className="text-xl font-bold tracking-tight">Donely</div>
           <div className="flex items-center gap-2">
@@ -199,11 +138,7 @@ function AccountScreen({ role, onRoleChange, onSearch }: AccountScreenProps) {
           ))}
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          {stats[role].map((item) => (
-            <StatCard key={item.label} {...item} />
-          ))}
-        </div>
+        <AccountMetrics role={role} />
 
         {isPerformer ? (
           <>

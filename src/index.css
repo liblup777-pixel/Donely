@@ -68,4 +68,18 @@
     background-color: hsl(var(--theme-color) / 0.4);
     border-color: hsl(var(--theme-color) / 0.5);
   }
+
+  .notch-card {
+    --notch-disc: 48px;
+    --notch-block: 60px;
+    --notch-fillet: 20px;
+  }
+
+  @media (min-width: 640px) {
+    .notch-card {
+      --notch-disc: 60px;
+      --notch-block: 74px;
+      --notch-fillet: 24px;
+    }
+  }
 }

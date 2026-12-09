@@ -532,6 +532,29 @@
   .cab-head { margin-top: 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
   .cab-head h1 { margin: 0; font-size: 32px; line-height: 1.05; letter-spacing: -0.045em; font-weight: 700; }
   .cab-head p { margin: 7px 0 0; font-size: 13.5px; color: #77746d; }
+  .profile-panel { padding: 16px; }
+  .profile-photo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .profile-avatar {
+    width: 64px; height: 64px; flex: 0 0 auto;
+    border-radius: 50%; display: grid; place-items: center;
+    background: var(--acc-soft); color: var(--acc);
+    font-size: 22px; font-weight: 700;
+    background-size: cover; background-position: center; overflow: hidden;
+  }
+  .profile-photo-actions { display: flex; flex-direction: column; gap: 4px; }
+  .profile-hint { font-size: 11px; color: #8a877f; }
+  .profile-field { display: flex; flex-direction: column; gap: 5px; margin-top: 11px; font-size: 12px; color: var(--muted-ink); }
+  .profile-field input, .profile-field select, .profile-field textarea {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid #dcd9d3; border-radius: 10px;
+    background: #fff; font-size: 13.5px; color: var(--ink);
+    outline: none; resize: vertical;
+  }
+  .profile-field input:focus, .profile-field select:focus, .profile-field textarea:focus {
+    border-color: #a8c4b3; box-shadow: 0 0 0 3px rgba(31,77,54,0.09);
+  }
+  .profile-save { margin-top: 13px; }
+
   .cab-cta {
     display: inline-flex; align-items: center; gap: 6px;
     height: 42px; padding: 0 18px;
@@ -1390,7 +1413,7 @@
       </button>
       <button class="city" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-        Москва
+        Кипр · Турция
       </button>
       <div class="me" aria-label="Профиль">А</div>
     </div>
@@ -1420,12 +1443,15 @@
         <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="menu" id="districtMenu" hidden>
-        <label><input type="radio" name="district" value="all" checked> Все районы</label>
-        <label><input type="radio" name="district" value="hamovniki"> Хамовники</label>
-        <label><input type="radio" name="district" value="arbat"> Арбат</label>
-        <label><input type="radio" name="district" value="presnya"> Пресня</label>
-        <label><input type="radio" name="district" value="zamoskvorechye"> Замоскворечье</label>
-        <label><input type="radio" name="district" value="basmanny"> Басманный</label>
+        <label><input type="radio" name="district" value="all" checked> Все города</label>
+        <label><input type="radio" name="district" value="istanbul"> Стамбул · Турция</label>
+        <label><input type="radio" name="district" value="antalya"> Анталия · Турция</label>
+        <label><input type="radio" name="district" value="girne"> Кирения · Сев. Кипр</label>
+        <label><input type="radio" name="district" value="magusa"> Фамагуста · Сев. Кипр</label>
+        <label><input type="radio" name="district" value="lefkosa"> Никосия · Сев. Кипр</label>
+        <label><input type="radio" name="district" value="limassol"> Лимассол · Юж. Кипр</label>
+        <label><input type="radio" name="district" value="pafos"> Пафос · Юж. Кипр</label>
+        <label><input type="radio" name="district" value="larnaka"> Ларнака · Юж. Кипр</label>
       </div>
     </div>
 
@@ -1436,10 +1462,10 @@
       </button>
       <div class="menu" id="priceMenu" hidden>
         <label><input type="radio" name="price" value="" checked> Любая</label>
-        <label><input type="radio" name="price" value="1000"> До 1 000 ₽</label>
-        <label><input type="radio" name="price" value="2000"> До 2 000 ₽</label>
-        <label><input type="radio" name="price" value="5000"> До 5 000 ₽</label>
-        <label><input type="radio" name="price" value="10000"> До 10 000 ₽</label>
+        <label><input type="radio" name="price" value="1000"> До 1 000 €</label>
+        <label><input type="radio" name="price" value="2000"> До 2 000 €</label>
+        <label><input type="radio" name="price" value="5000"> До 5 000 €</label>
+        <label><input type="radio" name="price" value="10000"> До 10 000 €</label>
       </div>
     </div>
 
@@ -1707,10 +1733,10 @@
         <h4>Стоимость</h4>
         <div class="fchips" data-group="price">
           <button class="fchip active" type="button" data-min="" data-max="">Любая</button>
-          <button class="fchip" type="button" data-min="" data-max="1500">до 1 500 ₽</button>
-          <button class="fchip" type="button" data-min="1500" data-max="2500">1 500–2 500 ₽</button>
-          <button class="fchip" type="button" data-min="2500" data-max="4000">2 500–4 000 ₽</button>
-          <button class="fchip" type="button" data-min="4000" data-max="">от 4 000 ₽</button>
+          <button class="fchip" type="button" data-min="" data-max="1500">до 1 500 €</button>
+          <button class="fchip" type="button" data-min="1500" data-max="2500">1 500–2 500 €</button>
+          <button class="fchip" type="button" data-min="2500" data-max="4000">2 500–4 000 €</button>
+          <button class="fchip" type="button" data-min="4000" data-max="">от 4 000 €</button>
         </div>
       </div>
 
@@ -1718,11 +1744,14 @@
         <h4>Локация</h4>
         <div class="fchips" data-group="district">
           <button class="fchip active" type="button" data-value="all">Все районы</button>
-          <button class="fchip" type="button" data-value="hamovniki">Хамовники</button>
-          <button class="fchip" type="button" data-value="arbat">Арбат</button>
-          <button class="fchip" type="button" data-value="presnya">Пресня</button>
-          <button class="fchip" type="button" data-value="zamoskvorechye">Замоскворечье</button>
-          <button class="fchip" type="button" data-value="basmanny">Басманный</button>
+          <button class="fchip" type="button" data-value="istanbul">Стамбул</button>
+          <button class="fchip" type="button" data-value="antalya">Анталия</button>
+          <button class="fchip" type="button" data-value="girne">Кирения</button>
+          <button class="fchip" type="button" data-value="magusa">Фамагуста</button>
+          <button class="fchip" type="button" data-value="lefkosa">Никосия</button>
+          <button class="fchip" type="button" data-value="limassol">Лимассол</button>
+          <button class="fchip" type="button" data-value="pafos">Пафос</button>
+          <button class="fchip" type="button" data-value="larnaka">Ларнака</button>
         </div>
       </div>
 
@@ -2051,7 +2080,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           <span class="dot"></span>
         </button>
-        <div class="cab-avatar" aria-label="Профиль">А</div>
+        <div class="cab-avatar" id="cabAvatar" aria-label="Профиль">А</div>
       </div>
     </header>
 
@@ -2067,6 +2096,49 @@
       <button class="seg-btn active" type="button" data-role="performer" role="tab" aria-selected="true">Я исполнитель</button>
       <button class="seg-btn" type="button" data-role="client" role="tab" aria-selected="false">Я заказчик</button>
     </div>
+
+    <section class="cab-section" id="profileSection">
+      <div class="sec-head">
+        <h2>Мой профиль</h2>
+        <span class="sec-link" id="profileRoleLabel">Исполнитель</span>
+      </div>
+      <div class="panel profile-panel">
+        <div class="profile-photo-row">
+          <div class="profile-avatar" id="profileAvatar">И</div>
+          <div class="profile-photo-actions">
+            <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+            <button class="pill-btn" type="button" id="profilePhotoBtn">Добавить фото</button>
+            <span class="profile-hint">JPG или PNG, до 5 МБ</span>
+          </div>
+        </div>
+
+        <label class="profile-field">
+          <span>Имя</span>
+          <input id="profileName" type="text" placeholder="Как вас зовут">
+        </label>
+
+        <label class="profile-field">
+          <span>Город</span>
+          <select id="profileCity">
+            <option value="Стамбул">Стамбул · Турция</option>
+            <option value="Анталия">Анталия · Турция</option>
+            <option value="Кирения">Кирения · Сев. Кипр</option>
+            <option value="Фамагуста">Фамагуста · Сев. Кипр</option>
+            <option value="Никосия">Никосия · Сев. Кипр</option>
+            <option value="Лимассол">Лимассол · Юж. Кипр</option>
+            <option value="Пафос">Пафос · Юж. Кипр</option>
+            <option value="Ларнака">Ларнака · Юж. Кипр</option>
+          </select>
+        </label>
+
+        <label class="profile-field">
+          <span>О себе</span>
+          <textarea id="profileAbout" rows="3" placeholder="Расскажите о себе, опыте и услугах"></textarea>
+        </label>
+
+        <button class="cab-cta profile-save" type="button" id="profileSave">Сохранить профиль</button>
+      </div>
+    </section>
 
     <div class="dash-grid" id="stats"></div>
 
@@ -2132,7 +2204,7 @@
           <div class="booking-avatar">ИП</div>
           <div class="booking-main">
             <div class="booking-title">Иван Петров <span class="status ok">Подтверждено</span></div>
-            <div class="booking-sub">Сантехник · завтра, 10:00 · Хамовники, ул. Льва Толстого, 12</div>
+            <div class="booking-sub">Сантехник · завтра, 10:00 · Лимассол, ул. Амафунтос, 12</div>
             <div class="booking-actions">
               <button class="mini-btn primary" type="button" data-chat="Иван Петров">Чат</button>
               <button class="mini-btn" type="button">Отменить</button>
@@ -2281,14 +2353,14 @@
   var SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>';
 
   var POPULAR = [
-    { label: 'Сантехник', desc: 'Ремонт', short: 'от 1 500 ₽', end: 'Выезд', icon: '🔧' },
-    { label: 'Электрик', desc: 'Ремонт', short: 'от 1 800 ₽', end: 'Выезд', icon: '⚡' },
-    { label: 'Мастер на час', desc: 'Ремонт', short: 'от 900 ₽', end: 'Выезд', icon: '🔨' },
-    { label: 'Клининг', desc: 'Уборка', short: 'от 2 500 ₽', end: 'Выезд', icon: '🧽' },
-    { label: 'Репетитор', desc: 'Обучение', short: 'от 2 000 ₽', end: 'Онлайн', icon: '🎓' },
-    { label: 'Веб-дизайнер', desc: 'IT', short: 'от 5 000 ₽', end: 'Онлайн', icon: '🎨' },
-    { label: 'Мастер маникюра', desc: 'Красота', short: 'от 1 200 ₽', end: 'Выезд', icon: '💅' },
-    { label: 'Психолог', desc: 'Помощь', short: 'от 3 500 ₽', end: 'Онлайн', icon: '💬' }
+    { label: 'Сантехник', desc: 'Ремонт', short: 'от 1 500 €', end: 'Выезд', icon: '🔧' },
+    { label: 'Электрик', desc: 'Ремонт', short: 'от 1 800 €', end: 'Выезд', icon: '⚡' },
+    { label: 'Мастер на час', desc: 'Ремонт', short: 'от 900 €', end: 'Выезд', icon: '🔨' },
+    { label: 'Клининг', desc: 'Уборка', short: 'от 2 500 €', end: 'Выезд', icon: '🧽' },
+    { label: 'Репетитор', desc: 'Обучение', short: 'от 2 000 €', end: 'Онлайн', icon: '🎓' },
+    { label: 'Веб-дизайнер', desc: 'IT', short: 'от 5 000 €', end: 'Онлайн', icon: '🎨' },
+    { label: 'Мастер маникюра', desc: 'Красота', short: 'от 1 200 €', end: 'Выезд', icon: '💅' },
+    { label: 'Психолог', desc: 'Помощь', short: 'от 3 500 €', end: 'Онлайн', icon: '💬' }
   ];
 
   var CLUSTERS = [
@@ -2396,10 +2468,10 @@
 
   var PROVIDERS = [
     {
-      name: 'Иван Петров', service: 'Сантехник', district: 'hamovniki', gender: 'male', format: 'individual', tags: ['santehnika'], price: 1500, unit: 'за выезд',
+      name: 'Иван Петров', service: 'Сантехник', district: 'limassol', gender: 'male', format: 'individual', tags: ['santehnika'], price: 1500, unit: 'за выезд',
       rating: 4.9, reviewsCount: 128, distance: 1.2, online: false,
       image: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=900&q=80',
-      theme: '210 60% 28%', phone: '+7 999 123-45-67', metro: 'Кропоткинская',
+      theme: '210 60% 28%', phone: '+7 999 123-45-67', metro: 'Гермасойя',
       market: { min: 1200, avg: 1800, max: 2800 },
       desc: 'Частный мастер с 8-летним опытом. Приезжаю со своим инструментом, работаю по договору, даю гарантию 6 месяцев на все работы.',
       includes: [
@@ -2414,10 +2486,10 @@
       ]
     },
     {
-      name: 'Елена Морозова', service: 'Мастер маникюра', district: 'hamovniki', gender: 'female', format: 'individual', tags: ['krasota'], price: 1200, unit: 'за услугу',
+      name: 'Елена Морозова', service: 'Мастер маникюра', district: 'pafos', gender: 'female', format: 'individual', tags: ['krasota'], price: 1200, unit: 'за услугу',
       rating: 4.9, reviewsCount: 210, distance: 0.8, online: false,
       image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=900&q=80',
-      theme: '330 55% 30%', phone: '+7 999 234-56-78', metro: 'Фрунзенская',
+      theme: '330 55% 30%', phone: '+7 999 234-56-78', metro: 'Като Пафос',
       market: { min: 900, avg: 1500, max: 2400 },
       desc: 'Маникюр с выездом на дом. Стерильные инструменты, материалы премиум-класса, работаю аккуратно и без спешки.',
       includes: [
@@ -2432,10 +2504,10 @@
       ]
     },
     {
-      name: 'Мария Соколова', service: 'Репетитор', district: 'arbat', gender: 'female', format: 'group', tags: ['obuchenie'], price: 2000, unit: 'за час',
+      name: 'Мария Соколова', service: 'Репетитор', district: 'larnaka', gender: 'female', format: 'group', tags: ['obuchenie'], price: 2000, unit: 'за час',
       rating: 4.8, reviewsCount: 94, distance: 2.4, online: true,
       image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80',
-      theme: '200 55% 28%', phone: '+7 999 345-67-89', metro: 'Смоленская',
+      theme: '200 55% 28%', phone: '+7 999 345-67-89', metro: 'Финикудес',
       market: { min: 1500, avg: 1800, max: 3000 },
       desc: 'Преподаю математику и физику для 8–11 классов. Готовлю к ОГЭ и ЕГЭ, объясняю спокойно и по шагам, даю домашние задания с проверкой.',
       includes: [
@@ -2450,10 +2522,10 @@
       ]
     },
     {
-      name: 'Сергей Волков', service: 'Мастер на час', district: 'arbat', gender: 'male', format: 'individual', tags: ['mebel', 'elektrika'], price: 900, unit: 'за час',
+      name: 'Сергей Волков', service: 'Мастер на час', district: 'lefkosa', gender: 'male', format: 'individual', tags: ['mebel', 'elektrika'], price: 900, unit: 'за час',
       rating: 4.6, reviewsCount: 54, distance: 2.0, online: false,
       image: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=900&q=80',
-      theme: '85 45% 25%', phone: '+7 999 456-78-90', metro: 'Арбатская',
+      theme: '85 45% 25%', phone: '+7 999 456-78-90', metro: 'Кёшключёфтлык',
       market: { min: 800, avg: 1100, max: 1800 },
       desc: 'Мелкий ремонт и бытовые задачи: полки, карнизы, мебель, розетки. Приезжаю со своим инструментом, работаю быстро и чисто.',
       includes: [
@@ -2468,10 +2540,10 @@
       ]
     },
     {
-      name: 'Алексей Ким', service: 'Электрик', district: 'presnya', gender: 'male', format: 'individual', tags: ['elektrika'], price: 1800, unit: 'за выезд',
+      name: 'Алексей Ким', service: 'Электрик', district: 'antalya', gender: 'male', format: 'individual', tags: ['elektrika'], price: 1800, unit: 'за выезд',
       rating: 4.7, reviewsCount: 76, distance: 3.1, online: false,
       image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80',
-      theme: '35 70% 28%', phone: '+7 999 567-89-01', metro: 'Краснопресненская',
+      theme: '35 70% 28%', phone: '+7 999 567-89-01', metro: 'Коньяалты',
       market: { min: 1400, avg: 1900, max: 3200 },
       desc: 'Электромонтаж любой сложности: от замены розетки до разводки в квартире. Допуск и опыт 12 лет, работаю с гарантией.',
       includes: [
@@ -2486,10 +2558,10 @@
       ]
     },
     {
-      name: 'Анна Лебедева', service: 'Клининг', district: 'zamoskvorechye', gender: 'female', format: 'group', tags: ['uborka'], price: 2500, unit: 'за уборку',
+      name: 'Анна Лебедева', service: 'Клининг', district: 'limassol', gender: 'female', format: 'group', tags: ['uborka'], price: 2500, unit: 'за уборку',
       rating: 5.0, reviewsCount: 41, distance: 1.8, online: false,
       image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80',
-      theme: '150 50% 25%', phone: '+7 999 678-90-12', metro: 'Новокузнецкая',
+      theme: '150 50% 25%', phone: '+7 999 678-90-12', metro: 'Айос Афанасиос',
       market: { min: 2000, avg: 2800, max: 4500 },
       desc: 'Генеральная и поддерживающая уборка. Приезжаю со своими средствами и техникой, работаю по чек-листу, фотоотчёт после уборки.',
       includes: [
@@ -2504,10 +2576,10 @@
       ]
     },
     {
-      name: 'Дмитрий Орлов', service: 'Веб-дизайнер', district: 'basmanny', gender: 'male', format: 'individual', tags: ['dizayn'], price: 5000, unit: 'за проект',
+      name: 'Дмитрий Орлов', service: 'Веб-дизайнер', district: 'girne', gender: 'male', format: 'individual', tags: ['dizayn'], price: 5000, unit: 'за проект',
       rating: 4.9, reviewsCount: 63, distance: 4.2, online: true,
       image: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=900&q=80',
-      theme: '265 50% 30%', phone: '+7 999 789-01-23', metro: 'Бауманская',
+      theme: '265 50% 30%', phone: '+7 999 789-01-23', metro: 'Чанкая',
       market: { min: 4000, avg: 6500, max: 12000 },
       desc: 'Дизайн лендингов и небольших сайтов. Работаю удалённо: бриф, прототип, макет в Figma, правки и передача разработчику.',
       includes: [
@@ -2522,10 +2594,10 @@
       ]
     },
     {
-      name: 'Ольга Никитина', service: 'Психолог', district: 'presnya', gender: 'female', format: 'individual', tags: ['psihologiya'], price: 3500, unit: 'за сессию',
+      name: 'Ольга Никитина', service: 'Психолог', district: 'magusa', gender: 'female', format: 'individual', tags: ['psihologiya'], price: 3500, unit: 'за сессию',
       rating: 4.9, reviewsCount: 88, distance: 3.4, online: true,
       image: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=900&q=80',
-      theme: '345 50% 28%', phone: '+7 999 890-12-34', metro: 'Улица 1905 года',
+      theme: '345 50% 28%', phone: '+7 999 890-12-34', metro: 'Саламис',
       market: { min: 2500, avg: 3200, max: 5000 },
       desc: 'Психолог, работаю с тревогой, выгоранием и отношениями. Онлайн-сессии по 50 минут, бережно и без оценок.',
       includes: [
@@ -2540,16 +2612,16 @@
     }
   ];
 
-  var CUSTOMER = [55.7415, 37.5940];
+  var CUSTOMER = [34.7060, 33.0330];
   var COORDS = {
-    'Иван Петров': [55.7420, 37.6000],
-    'Елена Морозова': [55.7270, 37.5900],
-    'Мария Соколова': [55.7460, 37.5820],
-    'Сергей Волков': [55.7520, 37.5930],
-    'Алексей Ким': [55.7600, 37.5650],
-    'Анна Лебедева': [55.7420, 37.6290],
-    'Дмитрий Орлов': [55.7730, 37.6790],
-    'Ольга Никитина': [55.7650, 37.5610]
+    'Иван Петров': [34.7050, 33.0400],
+    'Елена Морозова': [34.7580, 32.4120],
+    'Мария Соколова': [34.9180, 33.6150],
+    'Сергей Волков': [35.1900, 33.3600],
+    'Алексей Ким': [36.8800, 30.6700],
+    'Анна Лебедева': [34.7100, 33.0600],
+    'Дмитрий Орлов': [35.3400, 33.3200],
+    'Ольга Никитина': [35.1250, 33.9400]
   };
 
   var state = { q: '', district: 'all', maxPrice: null, minPrice: null, tag: 'all', gender: 'all', format: 'all', minRating: null, sort: 'near' };
@@ -2564,8 +2636,8 @@
   var activeIndex = 0;
   var currentProvider = null;
 
-  var districtLabels = { all: 'Все', hamovniki: 'Хамовники', arbat: 'Арбат', presnya: 'Пресня', zamoskvorechye: 'Замоскворечье', basmanny: 'Басманный' };
-  var priceLabels = { '': 'Любая', '1000': 'до 1 000 ₽', '2000': 'до 2 000 ₽', '5000': 'до 5 000 ₽', '10000': 'до 10 000 ₽' };
+  var districtLabels = { all: 'Все', istanbul: 'Стамбул', antalya: 'Анталия', girne: 'Кирения (Сев. Кипр)', magusa: 'Фамагуста (Сев. Кипр)', lefkosa: 'Никосия (Сев. Кипр)', limassol: 'Лимассол (Юж. Кипр)', pafos: 'Пафос (Юж. Кипр)', larnaka: 'Ларнака (Юж. Кипр)' };
+  var priceLabels = { '': 'Любая', '1000': 'до 1 000 €', '2000': 'до 2 000 €', '5000': 'до 5 000 €', '10000': 'до 10 000 €' };
 
   function plural(n, one, few, many) {
     var m10 = n % 10, m100 = n % 100;
@@ -2575,7 +2647,7 @@
   }
 
   function money(value) {
-    return value.toLocaleString('ru-RU') + ' ₽';
+    return value.toLocaleString('ru-RU') + ' €';
   }
 
   function stars(rating) {
@@ -3195,8 +3267,83 @@
     });
   }
 
+  var PROFILES = {
+    performer: {
+      name: 'Иван Петров',
+      city: 'Лимассол',
+      about: 'Сантехник с опытом 8 лет. Замена смесителей, труб и установка сантехники. Работаю аккуратно, выезжаю по Лимассолу и району.',
+      photo: ''
+    },
+    client: {
+      name: 'Алексей Смирнов',
+      city: 'Лимассол',
+      about: 'Ищу проверенных мастеров для дома и ремонта. Ценю пунктуальность и понятные цены.',
+      photo: ''
+    }
+  };
+  var profileAvatar = document.getElementById('profileAvatar');
+  var profileRoleLabel = document.getElementById('profileRoleLabel');
+  var profileName = document.getElementById('profileName');
+  var profileCity = document.getElementById('profileCity');
+  var profileAbout = document.getElementById('profileAbout');
+  var profilePhotoInput = document.getElementById('profilePhotoInput');
+  var cabAvatar = document.getElementById('cabAvatar');
+
+  function applyAvatar(el, profile, fallback) {
+    if (!el) return;
+    if (profile.photo) {
+      el.textContent = '';
+      el.style.backgroundImage = "url('" + profile.photo + "')";
+    } else {
+      el.style.backgroundImage = '';
+      el.textContent = (profile.name || fallback || '?').charAt(0).toUpperCase();
+    }
+  }
+
+  function renderProfile(role) {
+    var profile = PROFILES[role];
+    if (!profile) return;
+    profileRoleLabel.textContent = role === 'performer' ? 'Исполнитель' : 'Заказчик';
+    profileName.value = profile.name || '';
+    profileCity.value = profile.city || 'Лимассол';
+    profileAbout.value = profile.about || '';
+    applyAvatar(profileAvatar, profile, role === 'performer' ? 'И' : 'З');
+    applyAvatar(cabAvatar, profile, role === 'performer' ? 'И' : 'З');
+  }
+
+  function saveProfile() {
+    var profile = PROFILES[currentRole];
+    if (!profile) return;
+    profile.name = profileName.value.trim();
+    profile.city = profileCity.value;
+    profile.about = profileAbout.value.trim();
+    applyAvatar(profileAvatar, profile, currentRole === 'performer' ? 'И' : 'З');
+    applyAvatar(cabAvatar, profile, currentRole === 'performer' ? 'И' : 'З');
+    showToast('Профиль ' + (currentRole === 'performer' ? 'исполнителя' : 'заказчика') + ' сохранён');
+  }
+
+  document.getElementById('profilePhotoBtn').addEventListener('click', function () {
+    profilePhotoInput.click();
+  });
+
+  profilePhotoInput.addEventListener('change', function () {
+    var file = profilePhotoInput.files && profilePhotoInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      PROFILES[currentRole].photo = reader.result;
+      applyAvatar(profileAvatar, PROFILES[currentRole], currentRole === 'performer' ? 'И' : 'З');
+      applyAvatar(cabAvatar, PROFILES[currentRole], currentRole === 'performer' ? 'И' : 'З');
+      showToast('Фото профиля обновлено');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('profileSave').addEventListener('click', saveProfile);
+
   function renderRole(role) {
     currentRole = role;
+    renderProfile(role);
 
     roleButtons.forEach(function (btn) {
       var on = btn.getAttribute('data-role') === role;
@@ -3616,8 +3763,8 @@
     rent: [
       { badge: 'Аренда', price: '€1 200 / мес', name: '2-комн. квартира', meta: 'Лимассол · Гермасойя', tags: ['78 м²', '2 спальни', 'мебель'], image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80' },
       { badge: 'Аренда', price: '€2 400 / мес', name: 'Вилла с бассейном', meta: 'Пафос · Хлорака', tags: ['180 м²', '4 спальни', 'бассейн'], image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80' },
-      { badge: 'Аренда', price: '€650 / мес', name: 'Студия', meta: 'Никосия · центр', tags: ['38 м²', '1 комната'], image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80' },
-      { badge: 'Аренда', price: '€900 / мес', name: 'Таунхаус', meta: 'Ларнака · Финикудес', tags: ['110 м²', '3 спальни'], image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80' }
+      { badge: 'Аренда', price: '€650 / мес', name: 'Студия', meta: 'Кирения · Сев. Кипр', tags: ['38 м²', '1 комната'], image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80' },
+      { badge: 'Аренда', price: '€900 / мес', name: 'Таунхаус', meta: 'Стамбул · Турция', tags: ['110 м²', '3 спальни'], image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80' }
     ],
     buy: [
       { badge: 'Продажа', price: '€285 000', name: '2-комн. квартира', meta: 'Лимассол · Гермасойя', tags: ['78 м²', '2 спальни', 'вид на море'], image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80' },
@@ -3631,14 +3778,14 @@
     rent: [
       { badge: 'Аренда', price: '€35 / день', name: 'Toyota Corolla 2022', meta: 'Лимассол · аэропорт', tags: ['автомат', '5 мест', 'бензин'], image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80' },
       { badge: 'Аренда', price: '€45 / день', name: 'Nissan Qashqai 2021', meta: 'Пафос · центр', tags: ['автомат', '5 мест', 'кроссовер'], image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80' },
-      { badge: 'Аренда', price: '€15 / день', name: 'Скутер Vespa', meta: 'Айя-Напа', tags: ['автомат', '2 места'], image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80' },
-      { badge: 'Аренда', price: '€60 / день', name: 'Багги CFMoto', meta: 'Протарас', tags: ['2 места', 'offroad'], image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80' }
+      { badge: 'Аренда', price: '€15 / день', name: 'Скутер Vespa', meta: 'Кирения · Сев. Кипр', tags: ['автомат', '2 места'], image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80' },
+      { badge: 'Аренда', price: '€60 / день', name: 'Багги CFMoto', meta: 'Анталия · Турция', tags: ['2 места', 'offroad'], image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80' }
     ],
     sale: [
-      { badge: 'Продажа', price: '€24 500', name: 'BMW 320i 2019', meta: 'Лимассол', tags: ['78 000 км', 'автомат', 'бензин'], image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80' },
-      { badge: 'Продажа', price: '€32 000', name: 'Toyota RAV4 2021', meta: 'Никосия', tags: ['54 000 км', 'гибрид', 'автомат'], image: 'https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=800&q=80' },
-      { badge: 'Продажа', price: '€21 500', name: 'Mercedes C200 2018', meta: 'Ларнака', tags: ['96 000 км', 'автомат', 'дизель'], image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80' },
-      { badge: 'Продажа', price: '€19 800', name: 'Kia Sportage 2020', meta: 'Пафос', tags: ['62 000 км', 'автомат', 'бензин'], image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80' }
+      { badge: 'Продажа', price: '€24 500', name: 'BMW 320i 2019', meta: 'Лимассол · Юж. Кипр', tags: ['78 000 км', 'автомат', 'бензин'], image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80' },
+      { badge: 'Продажа', price: '€32 000', name: 'Toyota RAV4 2021', meta: 'Никосия · Сев. Кипр', tags: ['54 000 км', 'гибрид', 'автомат'], image: 'https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=800&q=80' },
+      { badge: 'Продажа', price: '€21 500', name: 'Mercedes C200 2018', meta: 'Ларнака · Юж. Кипр', tags: ['96 000 км', 'автомат', 'дизель'], image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80' },
+      { badge: 'Продажа', price: '€19 800', name: 'Kia Sportage 2020', meta: 'Пафос · Юж. Кипр', tags: ['62 000 км', 'автомат', 'бензин'], image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80' }
     ]
   };
 
@@ -3779,7 +3926,11 @@
     'Никосия': [35.1856, 33.3823],
     'Ларнака': [34.9182, 33.6231],
     'Айя-Напа': [34.9889, 34.0000],
-    'Протарас': [35.0125, 34.0500]
+    'Протарас': [35.0125, 34.0500],
+    'Стамбул': [41.0082, 28.9784],
+    'Анталия': [36.8969, 30.7133],
+    'Кирения': [35.3400, 33.3200],
+    'Фамагуста': [35.1250, 33.9400]
   };
   var LISTING_CUSTOMER = [34.7060, 33.0330];
   var listingMapInstance = null;
@@ -4038,6 +4189,7 @@
     if (e.key === 'Escape' && !cabinet.hidden && sheet.hidden) closeCabinet();
   });
 
+  renderProfile('performer');
   renderRole('performer');
 
   updateIcon();

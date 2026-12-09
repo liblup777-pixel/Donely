@@ -12,6 +12,7 @@ import {
   Star,
 } from "lucide-react";
 
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 import {
   DetailSection,
   InfoRows,
@@ -337,8 +338,8 @@ function ListingDetail({
   const info = listingInsights(listing, isEstate, index);
   const theme = listingThemes[index % listingThemes.length];
   const seller = isEstate
-    ? { initials: "ДН", name: "Домус Недвижимость", meta: "Агентство · Лимассол", phone: "+357 99 123 456" }
-    : { initials: "CM", name: "Cyprus Motors", meta: "Аренда и продажа · Лимассол", phone: "+357 99 654 321" };
+    ? { initials: "ДН", name: "Домус Недвижимость", meta: `Агентство · ${city}`, phone: "+357 99 123 456" }
+    : { initials: "CM", name: "Cyprus Motors", meta: `Аренда и продажа · ${city}`, phone: "+357 99 654 321" };
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -552,12 +553,33 @@ export function MarketplaceScreen({ kind, onClose }: MarketplaceScreenProps) {
 
   if (selected) {
     return (
-      <ListingDetail
-        listing={selected}
-        index={Math.max(0, listings.indexOf(selected))}
-        isEstate={isEstate}
-        onBack={() => setSelected(null)}
-      />
+      <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#f2f2ef]">
+        <ErrorBoundary
+          key={selected.name}
+          fallback={
+            <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
+              <div className="text-lg font-bold">Не удалось показать объявление</div>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                Попробуйте открыть его ещё раз — остальные разделы работают.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="mt-2 h-10 rounded-xl bg-[#1f4d36] px-5 text-sm font-semibold text-white"
+              >
+                Назад к объявлениям
+              </button>
+            </div>
+          }
+        >
+          <ListingDetail
+            listing={selected}
+            index={Math.max(0, listings.indexOf(selected))}
+            isEstate={isEstate}
+            onBack={() => setSelected(null)}
+          />
+        </ErrorBoundary>
+      </div>
     );
   }
 

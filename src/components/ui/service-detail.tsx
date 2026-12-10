@@ -218,7 +218,7 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
         <button
           type="button"
           onClick={() => setComposerOpen(true)}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1f4d36] px-4 py-2.5 text-sm font-semibold text-white"
         >
           <MessageSquare className="h-4 w-4" />
           Написать
@@ -266,7 +266,7 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
             <button
               type="button"
               onClick={send}
-              className="mt-2.5 w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
+              className="mt-2.5 w-full rounded-xl bg-[#1f4d36] px-4 py-2.5 text-sm font-semibold text-white"
             >
               Отправить
             </button>

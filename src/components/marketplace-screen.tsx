@@ -253,6 +253,9 @@ function ListingDetail({
   onBack: () => void;
 }) {
   const [city] = listing.meta.split(" · ");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
   const info = listingInsights(listing, isEstate, index);
   const theme = listingThemes[index % listingThemes.length];
   const seller = isEstate
@@ -262,6 +265,19 @@ function ListingDetail({
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const sendMessage = () => {
+    if (!message.trim()) return;
+    setComposerOpen(false);
+    setMessage("");
+    setToast("Сообщение отправлено");
+  };
 
   const description = `${listing.name} в ${city}. ${
     listing.badge === "Аренда"
@@ -422,6 +438,7 @@ function ListingDetail({
         <div className="mx-auto flex w-full max-w-xl gap-2">
         <button
           type="button"
+          onClick={() => setComposerOpen(true)}
           className="flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-[11px] bg-[#1f4d36] text-sm font-semibold text-white"
         >
           <MessageSquare className="h-4 w-4" />
@@ -436,6 +453,57 @@ function ListingDetail({
         </a>
         </div>
       </div>
+
+      {composerOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/35"
+          onClick={() => setComposerOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-t-2xl bg-white p-4"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <b className="text-sm">Сообщение</b>
+              <button
+                type="button"
+                onClick={() => setComposerOpen(false)}
+                aria-label="Закрыть"
+                className="text-xl leading-none text-[#77746d]"
+              >
+                ×
+              </button>
+            </div>
+            <div className="mt-1 text-xs text-[#77746d]">
+              {seller.name} · {listing.name}
+            </div>
+            <textarea
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              rows={4}
+              placeholder={
+                isEstate
+                  ? "Здравствуйте! Хочу посмотреть объект. Когда удобно?"
+                  : "Здравствуйте! Хочу арендовать автомобиль. Какие условия?"
+              }
+              className="mt-3 w-full resize-none rounded-xl border border-[#e2dfd8] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1f4d36]"
+            />
+            <button
+              type="button"
+              onClick={sendMessage}
+              className="mt-2.5 w-full rounded-xl bg-[#1f4d36] px-4 py-2.5 text-sm font-semibold text-white"
+            >
+              Отправить
+            </button>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className="fixed bottom-20 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-[#171717] px-3.5 py-2 text-xs text-white">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

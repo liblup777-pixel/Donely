@@ -20,7 +20,7 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof Search }> = [
   { id: "search", label: "Поиск", icon: Search },
   { id: "chats", label: "Чаты", icon: MessageSquare },
   { id: "cabinet", label: "Кабинет", icon: User },
-  { id: "estate", label: "Жильё", icon: Building2 },
+  { id: "estate", label: "Недвижимость", icon: Building2 },
   { id: "auto", label: "Авто", icon: Car },
 ];
 
@@ -141,7 +141,7 @@ export default function App() {
         aria-label="Навигация"
         aria-hidden={navHidden || undefined}
         className={cn(
-          "fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(540px,calc(100%-16px))] -translate-x-1/2 gap-0.5 rounded-[22px] border bg-white p-1 shadow-[0_12px_34px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-out min-[420px]:w-[min(540px,calc(100%-24px))] min-[420px]:gap-1 min-[420px]:p-1.5",
+          "fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(640px,calc(100%-16px))] -translate-x-1/2 gap-0.5 rounded-[22px] border bg-white p-1 shadow-[0_12px_34px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-out min-[420px]:w-[min(640px,calc(100%-24px))] min-[420px]:gap-1 min-[420px]:p-1.5",
           navHidden
             ? "pointer-events-none translate-y-[140%] opacity-0"
             : "translate-y-0 opacity-100"
@@ -158,13 +158,13 @@ export default function App() {
               onClick={() => go(item.id)}
               tabIndex={navHidden ? -1 : 0}
               className={cn(
-                "flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10.5px] font-semibold transition min-[420px]:h-11 min-[420px]:flex-row min-[420px]:gap-1 min-[420px]:px-1 min-[420px]:text-[11.5px]",
+                "flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0 rounded-2xl px-0.5 text-[8px] font-semibold tracking-tight transition min-[720px]:h-11 min-[720px]:flex-row min-[720px]:gap-1 min-[720px]:px-1 min-[720px]:text-[10.5px]",
                 active
                   ? "bg-[#1f4d36] text-white"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className="h-3.5 w-3.5 shrink-0 min-[720px]:h-4 min-[720px]:w-4" />
               <span className="truncate">{item.label}</span>
             </button>
           );

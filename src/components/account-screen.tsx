@@ -1,17 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 import {
   Bell,
   Check,
+  ImagePlus,
+  MapPin,
+  Pencil,
+  Phone,
   Plus,
   Star,
   UserPlus,
+  X,
 } from "lucide-react";
 
 import { AccountMetrics } from "@/components/account-metrics";
 import { ListingForm } from "@/components/listing-form";
+import { regions } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 
 export type AccountRole = "performer" | "client";
@@ -67,6 +73,329 @@ function Section({
   );
 }
 
+
+interface Profile {
+  name: string;
+  headline: string;
+  city: string;
+  about: string;
+  phone: string;
+  photos: string[];
+}
+
+const defaultProfiles: Record<AccountRole, Profile> = {
+  performer: {
+    name: "Александр Морозов",
+    headline: "Сантехник · мастер на час",
+    city: "limassol",
+    about:
+      "10 лет опыта, работаю по Лимассолу и окрестностям. Свои инструменты, гарантия на работы, выезд в день обращения.",
+    phone: "+357 99 123 456",
+    photos: [],
+  },
+  client: {
+    name: "Анна Соколова",
+    headline: "Заказчик · ищет проверенных исполнителей",
+    city: "limassol",
+    about:
+      "Снимаю квартиру в Лимассоле. Ищу мастеров для мелкого ремонта, уборки и настройки техники.",
+    phone: "+357 99 654 321",
+    photos: [],
+  },
+};
+
+function cityLabel(value: string) {
+  for (const region of regions) {
+    const city = region.cities.find((item) => item.value === value);
+    if (city) return city.label;
+  }
+  return value;
+}
+
+function initialsOf(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function ProfileCard({
+  role,
+  profile,
+  onSave,
+}: {
+  role: AccountRole;
+  profile: Profile;
+  onSave: (next: Profile) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<Profile>(profile);
+
+  const startEditing = () => {
+    setDraft(profile);
+    setEditing(true);
+  };
+
+  const save = () => {
+    onSave({ ...draft, name: draft.name.trim() || profile.name });
+    setEditing(false);
+  };
+
+  const addPhotos = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []).slice(
+      0,
+      Math.max(0, 4 - draft.photos.length)
+    );
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setDraft((prev) => ({
+            ...prev,
+            photos: [...prev.photos, reader.result as string].slice(0, 4),
+          }));
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = "";
+  };
+
+  if (editing) {
+    return (
+      <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold tracking-tight">
+            {role === "performer" ? "Профиль исполнителя" : "Профиль заказчика"}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            aria-label="Отменить редактирование"
+            className="grid h-8 w-8 place-items-center rounded-full border border-[#e6e4df] bg-white text-[#77746d]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[#55524c]">
+              Имя
+            </span>
+            <input
+              value={draft.name}
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, name: event.target.value }))
+              }
+              className="h-10 w-full rounded-xl border border-[#dcd9d3] bg-white px-3 text-[13px] outline-none focus:border-[#9fbfae]"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[#55524c]">
+              {role === "performer" ? "Специализация" : "Кто вы"}
+            </span>
+            <input
+              value={draft.headline}
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, headline: event.target.value }))
+              }
+              className="h-10 w-full rounded-xl border border-[#dcd9d3] bg-white px-3 text-[13px] outline-none focus:border-[#9fbfae]"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[#55524c]">
+              Город
+            </span>
+            <select
+              value={draft.city}
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, city: event.target.value }))
+              }
+              className="h-10 w-full rounded-xl border border-[#dcd9d3] bg-white px-3 text-[13px] outline-none focus:border-[#9fbfae]"
+            >
+              {regions.map((region) => (
+                <optgroup key={region.id} label={region.label}>
+                  {region.cities.map((city) => (
+                    <option key={city.value} value={city.value}>
+                      {city.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-[#55524c]">
+              Телефон
+            </span>
+            <input
+              value={draft.phone}
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, phone: event.target.value }))
+              }
+              className="h-10 w-full rounded-xl border border-[#dcd9d3] bg-white px-3 text-[13px] outline-none focus:border-[#9fbfae]"
+            />
+          </label>
+        </div>
+
+        <label className="mt-3 block">
+          <span className="mb-1 block text-[11.5px] font-semibold text-[#55524c]">
+            О себе
+          </span>
+          <textarea
+            value={draft.about}
+            onChange={(event) =>
+              setDraft((prev) => ({ ...prev, about: event.target.value }))
+            }
+            rows={3}
+            className="w-full resize-y rounded-xl border border-[#dcd9d3] bg-white px-3 py-2 text-[13px] leading-relaxed outline-none focus:border-[#9fbfae]"
+          />
+        </label>
+
+        <div className="mt-3">
+          <div className="mb-1.5 flex items-center justify-between text-[11.5px] font-semibold text-[#55524c]">
+            <span>Фотографии</span>
+            <span className="font-normal text-[#8a877f]">
+              {draft.photos.length}/4
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {draft.photos.map((src, index) => (
+              <div
+                key={`${index}-${src.slice(0, 24)}`}
+                className="relative h-16 w-16 overflow-hidden rounded-xl border border-[#e6e4df]"
+              >
+                <img
+                  src={src}
+                  alt={`Фото ${index + 1}`}
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      photos: prev.photos.filter((_, i) => i !== index),
+                    }))
+                  }
+                  aria-label="Удалить фото"
+                  className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-black/55 text-white"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+            {draft.photos.length < 4 && (
+              <label className="flex h-16 w-16 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-[#c9c6bf] bg-[#f7f6f2] text-[#77746d] hover:border-[#1f4d36]/40">
+                <ImagePlus className="h-4 w-4" />
+                <span className="text-[9px] font-semibold">Добавить</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={addPhotos}
+                  className="hidden"
+                />
+              </label>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="h-10 rounded-xl border border-[#dcd9d3] bg-white px-4 text-[12.5px] font-semibold"
+          >
+            Отмена
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            className="h-10 flex-1 rounded-xl bg-[#1f4d36] px-4 text-[13px] font-semibold text-white"
+          >
+            Сохранить
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">
+      <div className="flex items-start gap-3">
+        <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#e6efe9] text-[13px] font-bold text-[#1f4d36]">
+          {profile.photos[0] ? (
+            <img
+              src={profile.photos[0]}
+              alt={profile.name}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            initialsOf(profile.name)
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="truncate text-[15px] font-bold tracking-tight">
+                {profile.name}
+              </h2>
+              <div className="mt-0.5 text-[12px] text-[#77746d]">
+                {profile.headline}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={startEditing}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-2.5 text-[11.5px] font-bold text-[#1f4d36]"
+            >
+              <Pencil className="h-3 w-3" />
+              Изменить
+            </button>
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#77746d]">
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-3 w-3" />
+              {cityLabel(profile.city)}
+            </span>
+            {profile.phone && (
+              <span className="inline-flex items-center gap-1">
+                <Phone className="h-3 w-3" />
+                {profile.phone}
+              </span>
+            )}
+          </div>
+          {profile.about && (
+            <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-[#55524c]">
+              {profile.about}
+            </p>
+          )}
+          {profile.photos.length > 1 && (
+            <div className="mt-2 flex gap-1.5">
+              {profile.photos.slice(1, 4).map((src, index) => (
+                <span
+                  key={index}
+                  className="h-10 w-10 overflow-hidden rounded-lg border border-[#e6e4df]"
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function AccountScreen({
   role,
   onRoleChange,
@@ -75,6 +404,9 @@ function AccountScreen({
 }: AccountScreenProps) {
   const [toggles, setToggles] = useState<boolean[]>(schedule.map((item) => item.on));
   const [showForm, setShowForm] = useState(false);
+  const [profiles, setProfiles] = useState<Record<AccountRole, Profile>>(
+    defaultProfiles
+  );
   const isPerformer = role === "performer";
 
   if (showForm) {
@@ -150,6 +482,15 @@ function AccountScreen({
             </button>
           ))}
         </div>
+
+        <ProfileCard
+          key={role}
+          role={role}
+          profile={profiles[role]}
+          onSave={(next) =>
+            setProfiles((prev) => ({ ...prev, [role]: next }))
+          }
+        />
 
         <AccountMetrics role={role} />
 

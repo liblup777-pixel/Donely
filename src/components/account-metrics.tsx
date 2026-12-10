@@ -770,9 +770,14 @@ function AccountMetrics({ role }: { role: AccountRole }) {
 
   return (
     <div key={role} className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-      <ComparisonChart data={m.comparison} onOpen={() => setSelected("comparison")} />
       {role === "performer" && (
-        <FillChart data={m.fill} onOpen={() => setSelected("fill")} />
+        <>
+          <ComparisonChart
+            data={m.comparison}
+            onOpen={() => setSelected("comparison")}
+          />
+          <FillChart data={m.fill} onOpen={() => setSelected("fill")} />
+        </>
       )}
       <PeakChart data={m.peak} onOpen={() => setSelected("peak")} />
       <TrendChart data={m.trend} onOpen={() => setSelected("trend")} />

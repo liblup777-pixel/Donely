@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/listing-sections";
 import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import { SellListingForm } from "@/components/sell-listing-form";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation } from "@/lib/locations";
 import {
@@ -639,39 +640,7 @@ export function MarketplaceScreen({
         </div>
 
         {isEstate && estateTab === "sell" ? (
-          <div className="mt-4 max-w-xl rounded-2xl border border-[#eae8e3] bg-white p-4">
-            <h3 className="text-base font-bold tracking-tight">
-              Разместить объект
-            </h3>
-            <p className="mt-1.5 text-[12.5px] text-[#77746d]">
-              Бесплатная оценка и размещение. Покажем объявление покупателям и
-              агентам.
-            </p>
-            <div className="mt-3 grid gap-2">
-              <select className="h-9 rounded-lg border border-[#dcd9d3] bg-white px-3 text-sm">
-                <option>Квартира</option>
-                <option>Вилла</option>
-                <option>Таунхаус</option>
-                <option>Участок</option>
-              </select>
-              <select className="h-9 rounded-lg border border-[#dcd9d3] bg-white px-3 text-sm">
-                <option>Лимассол</option>
-                <option>Пафос</option>
-                <option>Ларнака</option>
-                <option>Никосия</option>
-              </select>
-              <input
-                placeholder="Цена, €"
-                className="h-9 rounded-lg border border-[#dcd9d3] bg-white px-3 text-sm"
-              />
-            </div>
-            <button
-              type="button"
-              className="mt-3 h-10 w-full rounded-xl bg-[#1f4d36] text-sm font-bold text-white"
-            >
-              Разместить объект
-            </button>
-          </div>
+          <SellListingForm key={location} defaultCity={location} />
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
             {listings.map((listing) => (

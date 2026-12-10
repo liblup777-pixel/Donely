@@ -27,10 +27,10 @@ export const defaultFilters: ServiceFilterState = {
 
 const priceRanges = [
   { min: null, max: null, label: "Любая" },
-  { min: null, max: 1500, label: "до 1 500 ₽" },
-  { min: 1500, max: 2500, label: "1 500–2 500 ₽" },
-  { min: 2500, max: 4000, label: "2 500–4 000 ₽" },
-  { min: 4000, max: null, label: "от 4 000 ₽" },
+  { min: null, max: 25, label: "до €25" },
+  { min: 25, max: 45, label: "€25–45" },
+  { min: 45, max: 70, label: "€45–70" },
+  { min: 70, max: null, label: "от €70" },
 ];
 
 const districts = [

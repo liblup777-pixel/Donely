@@ -20,6 +20,7 @@ interface AccountScreenProps {
   role: AccountRole;
   onRoleChange: (role: AccountRole) => void;
   onSearch: () => void;
+  onOpenNotifications?: () => void;
 }
 
 const schedule = [
@@ -66,7 +67,12 @@ function Section({
   );
 }
 
-function AccountScreen({ role, onRoleChange, onSearch }: AccountScreenProps) {
+function AccountScreen({
+  role,
+  onRoleChange,
+  onSearch,
+  onOpenNotifications,
+}: AccountScreenProps) {
   const [toggles, setToggles] = useState<boolean[]>(schedule.map((item) => item.on));
   const [showForm, setShowForm] = useState(false);
   const isPerformer = role === "performer";
@@ -83,6 +89,7 @@ function AccountScreen({ role, onRoleChange, onSearch }: AccountScreenProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={onOpenNotifications}
               aria-label="Уведомления"
               className="relative flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#e6e4df] bg-white"
             >

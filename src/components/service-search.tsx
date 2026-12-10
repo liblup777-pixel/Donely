@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
+  Bell,
   Building2,
   Car,
   FileText,
@@ -10,7 +11,6 @@ import {
   Hammer,
   HeartHandshake,
   Home,
-  MapPin,
   Palette,
   PawPrint,
   Plane,
@@ -35,8 +35,10 @@ import {
   defaultFilters,
   type ServiceFilterState,
 } from "@/components/ui/service-filters";
+import { LocationSelect } from "@/components/ui/location-select";
 import { TariffScreen } from "@/components/tariff-screen";
 import { districts, formatMoney, prices, providers } from "@/lib/providers";
+import { defaultLocation } from "@/lib/locations";
 
 const popular: Action[] = [
   {
@@ -45,7 +47,7 @@ const popular: Action[] = [
     description: "Ремонт",
     group: "Популярное",
     icon: <Wrench className="h-4 w-4 text-blue-500" />,
-    short: "от 1 500 ₽",
+    short: "от €25",
     end: "Выезд",
   },
   {
@@ -54,7 +56,7 @@ const popular: Action[] = [
     description: "Ремонт",
     group: "Популярное",
     icon: <Zap className="h-4 w-4 text-amber-500" />,
-    short: "от 1 800 ₽",
+    short: "от €30",
     end: "Выезд",
   },
   {
@@ -63,7 +65,7 @@ const popular: Action[] = [
     description: "Ремонт",
     group: "Популярное",
     icon: <Hammer className="h-4 w-4 text-orange-500" />,
-    short: "от 900 ₽",
+    short: "от €15",
     end: "Выезд",
   },
   {
@@ -72,7 +74,7 @@ const popular: Action[] = [
     description: "Уборка",
     group: "Популярное",
     icon: <SprayCan className="h-4 w-4 text-emerald-500" />,
-    short: "от 2 500 ₽",
+    short: "от €45",
     end: "Выезд",
   },
   {
@@ -81,7 +83,7 @@ const popular: Action[] = [
     description: "Обучение",
     group: "Популярное",
     icon: <GraduationCap className="h-4 w-4 text-violet-500" />,
-    short: "от 2 000 ₽",
+    short: "от €35",
     end: "Онлайн",
   },
   {
@@ -90,7 +92,7 @@ const popular: Action[] = [
     description: "IT",
     group: "Популярное",
     icon: <Palette className="h-4 w-4 text-sky-500" />,
-    short: "от 5 000 ₽",
+    short: "от €85",
     end: "Онлайн",
   },
   {
@@ -99,7 +101,7 @@ const popular: Action[] = [
     description: "Красота",
     group: "Популярное",
     icon: <Scissors className="h-4 w-4 text-pink-500" />,
-    short: "от 1 200 ₽",
+    short: "от €20",
     end: "Выезд",
   },
   {
@@ -108,7 +110,7 @@ const popular: Action[] = [
     description: "Помощь",
     group: "Популярное",
     icon: <HeartHandshake className="h-4 w-4 text-rose-500" />,
-    short: "от 3 500 ₽",
+    short: "от €60",
     end: "Онлайн",
   },
 ];
@@ -266,15 +268,32 @@ function plural(count: number, one: string, few: string, many: string) {
   return many;
 }
 
-function ServiceSearch() {
+interface ServiceSearchProps {
+  onOpenCabinet?: () => void;
+  onOpenNotifications?: () => void;
+}
+
+function ServiceSearch({
+  onOpenCabinet,
+  onOpenNotifications,
+}: ServiceSearchProps = {}) {
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<ServiceFilterState>(defaultFilters);
+  const [location, setLocation] = useState(defaultLocation);
+  const [filters, setFilters] = useState<ServiceFilterState>({
+    ...defaultFilters,
+    district: defaultLocation,
+  });
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tariffOpen, setTariffOpen] = useState(false);
 
   const updateFilters = (patch: Partial<ServiceFilterState>) =>
     setFilters((prev) => ({ ...prev, ...patch }));
+
+  const changeLocation = (value: string) => {
+    setLocation(value);
+    updateFilters({ district: value });
+  };
 
   const selected = providers.find((provider) => provider.id === selectedId);
 
@@ -331,21 +350,35 @@ function ServiceSearch() {
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl py-8 md:py-10">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-2">
         <div className="text-xl font-bold tracking-tight">Donely</div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <LocationSelect value={location} onChange={changeLocation} />
           <button
             type="button"
             onClick={() => setTariffOpen(true)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36]"
+            className="hidden h-8 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36] min-[420px]:inline-flex"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Тариф
           </button>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5" />
-            Москва
-          </div>
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            aria-label="Уведомления"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-input bg-background"
+          >
+            <Bell className="h-[17px] w-[17px]" />
+            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-rose-600 ring-2 ring-background" />
+          </button>
+          <button
+            type="button"
+            onClick={onOpenCabinet}
+            aria-label="Открыть личный кабинет"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-xs font-bold text-[#6b3f2a] transition hover:brightness-95"
+          >
+            А
+          </button>
         </div>
       </header>
 

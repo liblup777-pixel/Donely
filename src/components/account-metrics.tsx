@@ -93,7 +93,7 @@ type Ratings = {
 };
 
 const euro = (v: number) => `€${v.toLocaleString("ru-RU")}`;
-const rub = (v: number) => `${v.toLocaleString("ru-RU")} ₽`;
+const rub = (v: number) => `€${v.toLocaleString("ru-RU")}`;
 
 const hoursPerformer = [0, 0, 0, 0, 0, 0, 1, 2, 4, 6, 7, 6, 5, 4, 5, 6, 8, 10, 12, 11, 7, 4, 2, 0];
 const hoursClient = [0, 0, 0, 0, 0, 0, 0, 1, 3, 4, 5, 6, 8, 6, 4, 4, 5, 7, 9, 10, 8, 5, 3, 1];

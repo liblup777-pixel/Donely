@@ -112,7 +112,7 @@ const initialChats: Chat[] = [
     initials: "ИП",
     name: "Иван Петров",
     service: "Сантехник",
-    city: "Москва",
+    city: "Лимассол",
     status: "open",
     subject: "Замена смесителя на кухне",
     tags: ["Сантехника", "Срочно"],
@@ -131,7 +131,7 @@ const initialChats: Chat[] = [
     initials: "ЕМ",
     name: "Елена Морозова",
     service: "Мастер маникюра",
-    city: "Москва",
+    city: "Лимассол",
     status: "pending",
     subject: "Маникюр с покрытием, четверг",
     tags: ["Красота"],
@@ -150,7 +150,7 @@ const initialChats: Chat[] = [
     initials: "АЛ",
     name: "Анна Лебедева",
     service: "Клининг",
-    city: "Москва",
+    city: "Лимассол",
     status: "open",
     subject: "Генеральная уборка после ремонта",
     tags: ["Клининг"],
@@ -168,7 +168,7 @@ const initialChats: Chat[] = [
     initials: "МС",
     name: "Мария Соколова",
     service: "Репетитор",
-    city: "Москва",
+    city: "Лимассол",
     status: "closed",
     subject: "Подготовка к ЕГЭ по математике",
     tags: ["Обучение"],
@@ -212,9 +212,10 @@ function Ticks({ read }: { read: boolean }) {
 
 interface ChatsScreenProps {
   onClose: () => void;
+  onOpenCabinet?: () => void;
 }
 
-export function ChatsScreen({ onClose }: ChatsScreenProps) {
+export function ChatsScreen({ onClose, onOpenCabinet }: ChatsScreenProps) {
   const [chats, setChats] = useState(initialChats);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "pending">("all");
@@ -339,6 +340,14 @@ export function ChatsScreen({ onClose }: ChatsScreenProps) {
               <i className="h-[7px] w-[7px] rounded-full bg-[#1f4d36]" />
               {unreadChats} непрочитанных
             </span>
+            <button
+              type="button"
+              onClick={onOpenCabinet}
+              aria-label="Открыть личный кабинет"
+              className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-[11px] font-bold text-[#6b3f2a]"
+            >
+              А
+            </button>
             <button
               type="button"
               onClick={onClose}

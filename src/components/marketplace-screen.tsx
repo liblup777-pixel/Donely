@@ -18,8 +18,10 @@ import {
   PriceCompare,
   ReviewList,
 } from "@/components/ui/listing-sections";
+import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { ServiceMap } from "@/components/ui/service-map";
+import { defaultLocation } from "@/lib/locations";
 import {
   cyprusUserCoords,
   cyprusUserLabel,
@@ -441,9 +443,15 @@ function ListingDetail({
 interface MarketplaceScreenProps {
   kind: MarketKind;
   onClose: () => void;
+  onOpenCabinet?: () => void;
 }
 
-export function MarketplaceScreen({ kind, onClose }: MarketplaceScreenProps) {
+export function MarketplaceScreen({
+  kind,
+  onClose,
+  onOpenCabinet,
+}: MarketplaceScreenProps) {
+  const [location, setLocation] = useState(defaultLocation);
   const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">("rent");
   const [autoTab, setAutoTab] = useState<"rent" | "sale">("rent");
   const [selected, setSelected] = useState<Listing | null>(null);
@@ -502,16 +510,31 @@ export function MarketplaceScreen({ kind, onClose }: MarketplaceScreenProps) {
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
       <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl pt-3.5">
-        <header className="flex items-center justify-between gap-3">
+        <header className="flex items-center justify-between gap-2">
           <div className="text-xl font-bold tracking-tight">Donely</div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Закрыть"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6e4df] bg-white"
-          >
-            <ArrowLeft className="h-[17px] w-[17px]" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <LocationSelect
+              value={location}
+              onChange={setLocation}
+              className="hidden min-[380px]:inline-flex"
+            />
+            <button
+              type="button"
+              onClick={onOpenCabinet}
+              aria-label="Открыть личный кабинет"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-xs font-bold text-[#6b3f2a]"
+            >
+              А
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e6e4df] bg-white"
+            >
+              <ArrowLeft className="h-[17px] w-[17px]" />
+            </button>
+          </div>
         </header>
 
         <div className="mt-5">

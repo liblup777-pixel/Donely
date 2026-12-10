@@ -10,6 +10,7 @@ import {
 import { AccountScreen, type AccountRole } from "@/components/account-screen";
 import { ChatsScreen } from "@/components/chats-screen";
 import { MarketplaceScreen } from "@/components/marketplace-screen";
+import { NotificationsScreen } from "@/components/notifications-screen";
 import { ServiceSearch } from "@/components/service-search";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("search");
   const [role, setRole] = useState<AccountRole>("performer");
   const [navHidden, setNavHidden] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const isAccount = tab === "cabinet";
   const isMarket = tab === "estate" || tab === "auto";
@@ -72,6 +74,7 @@ export default function App() {
   const go = (next: Tab) => {
     if (next === "chats") setRole("client");
     setTab(next);
+    setNotificationsOpen(false);
     setNavHidden(false);
     if (next === "search") window.scrollTo({ top: 0, behavior: "smooth" });
     else window.scrollTo({ top: 0 });
@@ -86,17 +89,32 @@ export default function App() {
     >
       {tab === "search" && (
         <div className="pb-24">
-          <ServiceSearch />
+          <ServiceSearch
+            onOpenCabinet={() => go("cabinet")}
+            onOpenNotifications={() => {
+              setNotificationsOpen(true);
+              setNavHidden(true);
+            }}
+          />
         </div>
       )}
 
-      {tab === "chats" && <ChatsScreen onClose={() => go("search")} />}
+      {tab === "chats" && (
+        <ChatsScreen
+          onClose={() => go("search")}
+          onOpenCabinet={() => go("cabinet")}
+        />
+      )}
 
       {isAccount && (
         <AccountScreen
           role={role}
           onRoleChange={setRole}
           onSearch={() => go("search")}
+          onOpenNotifications={() => {
+            setNotificationsOpen(true);
+            setNavHidden(true);
+          }}
         />
       )}
 
@@ -104,7 +122,19 @@ export default function App() {
         <MarketplaceScreen
           kind={tab === "estate" ? "estate" : "auto"}
           onClose={() => go("search")}
+          onOpenCabinet={() => go("cabinet")}
         />
+      )}
+
+      {notificationsOpen && (
+        <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#f2f2ef]">
+          <NotificationsScreen
+            onClose={() => {
+              setNotificationsOpen(false);
+              setNavHidden(false);
+            }}
+          />
+        </div>
       )}
 
       <nav

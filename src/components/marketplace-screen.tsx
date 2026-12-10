@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/listing-sections";
 import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import { SellCarForm } from "@/components/sell-car-form";
 import { SellListingForm } from "@/components/sell-listing-form";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation } from "@/lib/locations";
@@ -522,7 +523,7 @@ export function MarketplaceScreen({
 }: MarketplaceScreenProps) {
   const [location, setLocation] = useState(defaultLocation);
   const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">("rent");
-  const [autoTab, setAutoTab] = useState<"rent" | "sale">("rent");
+  const [autoTab, setAutoTab] = useState<"rent" | "buy" | "sell">("rent");
   const [selected, setSelected] = useState<Listing | null>(null);
   const isEstate = kind === "estate";
 
@@ -534,7 +535,8 @@ export function MarketplaceScreen({
       ]
     : [
         { id: "rent", label: "Аренда" },
-        { id: "sale", label: "Продажа" },
+        { id: "buy", label: "Купить" },
+        { id: "sell", label: "Продать" },
       ];
 
   const activeTab = isEstate ? estateTab : autoTab;
@@ -542,7 +544,9 @@ export function MarketplaceScreen({
     ? estateTab === "sell"
       ? []
       : estateListings[estateTab]
-    : autoListings[autoTab];
+    : autoTab === "sell"
+      ? []
+      : autoListings[autoTab === "buy" ? "sale" : "rent"];
 
   if (selected) {
     return (
@@ -625,7 +629,7 @@ export function MarketplaceScreen({
               onClick={() =>
                 isEstate
                   ? setEstateTab(tab.id as "rent" | "buy" | "sell")
-                  : setAutoTab(tab.id as "rent" | "sale")
+                  : setAutoTab(tab.id as "rent" | "buy" | "sell")
               }
               className={cn(
                 "h-8 rounded-[9px] px-3.5 text-xs font-semibold",
@@ -641,6 +645,8 @@ export function MarketplaceScreen({
 
         {isEstate && estateTab === "sell" ? (
           <SellListingForm key={location} defaultCity={location} />
+        ) : !isEstate && autoTab === "sell" ? (
+          <SellCarForm key={location} defaultCity={location} />
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
             {listings.map((listing) => (

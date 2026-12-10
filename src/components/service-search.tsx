@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
+  Bell,
   Building2,
   Car,
   FileText,
@@ -266,7 +267,15 @@ function plural(count: number, one: string, few: string, many: string) {
   return many;
 }
 
-function ServiceSearch() {
+interface ServiceSearchProps {
+  onOpenCabinet?: () => void;
+  onOpenNotifications?: () => void;
+}
+
+function ServiceSearch({
+  onOpenCabinet,
+  onOpenNotifications,
+}: ServiceSearchProps = {}) {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<ServiceFilterState>(defaultFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -331,21 +340,38 @@ function ServiceSearch() {
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl py-8 md:py-10">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-2">
         <div className="text-xl font-bold tracking-tight">Donely</div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
+            <MapPin className="h-3.5 w-3.5" />
+            Лимассол
+          </div>
           <button
             type="button"
             onClick={() => setTariffOpen(true)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36]"
+            className="hidden h-8 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36] min-[360px]:inline-flex"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Тариф
           </button>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5" />
-            Москва
-          </div>
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            aria-label="Уведомления"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-input bg-background"
+          >
+            <Bell className="h-[17px] w-[17px]" />
+            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-rose-600 ring-2 ring-background" />
+          </button>
+          <button
+            type="button"
+            onClick={onOpenCabinet}
+            aria-label="Открыть личный кабинет"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-xs font-bold text-[#6b3f2a] transition hover:brightness-95"
+          >
+            А
+          </button>
         </div>
       </header>
 

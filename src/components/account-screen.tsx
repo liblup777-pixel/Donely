@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { AccountMetrics } from "@/components/account-metrics";
+import { ListingForm } from "@/components/listing-form";
 import { cn } from "@/lib/utils";
 
 export type AccountRole = "performer" | "client";
@@ -67,7 +68,12 @@ function Section({
 
 function AccountScreen({ role, onRoleChange, onSearch }: AccountScreenProps) {
   const [toggles, setToggles] = useState<boolean[]>(schedule.map((item) => item.on));
+  const [showForm, setShowForm] = useState(false);
   const isPerformer = role === "performer";
+
+  if (showForm) {
+    return <ListingForm onClose={() => setShowForm(false)} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
@@ -102,7 +108,7 @@ function AccountScreen({ role, onRoleChange, onSearch }: AccountScreenProps) {
           </div>
           <button
             type="button"
-            onClick={isPerformer ? undefined : onSearch}
+            onClick={isPerformer ? () => setShowForm(true) : onSearch}
             className={cn(
               "inline-flex h-[42px] items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold",
               isPerformer

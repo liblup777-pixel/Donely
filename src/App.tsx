@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Building2,
   Car,
@@ -26,13 +26,53 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof Search }> = [
 export default function App() {
   const [tab, setTab] = useState<Tab>("search");
   const [role, setRole] = useState<AccountRole>("performer");
+  const [navHidden, setNavHidden] = useState(false);
 
   const isAccount = tab === "cabinet";
   const isMarket = tab === "estate" || tab === "auto";
 
+  useEffect(() => {
+    const lastPositions = new WeakMap<EventTarget, number>();
+
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      let y: number;
+
+      if (target === document) {
+        y = window.scrollY;
+      } else if (target instanceof HTMLElement) {
+        y = target.scrollTop;
+      } else {
+        return;
+      }
+
+      const last = lastPositions.get(target) ?? y;
+      const delta = y - last;
+      lastPositions.set(target, y);
+
+      if (y <= 12) {
+        setNavHidden(false);
+        return;
+      }
+      if (Math.abs(delta) < 6) return;
+      setNavHidden(delta > 0);
+    };
+
+    window.addEventListener("scroll", onScroll, {
+      capture: true,
+      passive: true,
+    });
+    return () => window.removeEventListener("scroll", onScroll, true);
+  }, []);
+
+  useEffect(() => {
+    setNavHidden(false);
+  }, [tab]);
+
   const go = (next: Tab) => {
     if (next === "chats") setRole("client");
     setTab(next);
+    setNavHidden(false);
     if (next === "search") window.scrollTo({ top: 0, behavior: "smooth" });
     else window.scrollTo({ top: 0 });
   };
@@ -69,7 +109,13 @@ export default function App() {
 
       <nav
         aria-label="Навигация"
-        className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(540px,calc(100%-16px))] -translate-x-1/2 gap-0.5 rounded-[22px] border bg-white p-1 shadow-[0_12px_34px_rgba(0,0,0,0.16)] min-[420px]:w-[min(540px,calc(100%-24px))] min-[420px]:gap-1 min-[420px]:p-1.5"
+        aria-hidden={navHidden || undefined}
+        className={cn(
+          "fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(540px,calc(100%-16px))] -translate-x-1/2 gap-0.5 rounded-[22px] border bg-white p-1 shadow-[0_12px_34px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-out min-[420px]:w-[min(540px,calc(100%-24px))] min-[420px]:gap-1 min-[420px]:p-1.5",
+          navHidden
+            ? "pointer-events-none translate-y-[140%] opacity-0"
+            : "translate-y-0 opacity-100"
+        )}
       >
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -80,6 +126,7 @@ export default function App() {
               key={item.id}
               type="button"
               onClick={() => go(item.id)}
+              tabIndex={navHidden ? -1 : 0}
               className={cn(
                 "flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10.5px] font-semibold transition min-[420px]:h-11 min-[420px]:flex-row min-[420px]:gap-1 min-[420px]:px-1 min-[420px]:text-[11.5px]",
                 active

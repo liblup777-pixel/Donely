@@ -20,7 +20,6 @@ interface AccountScreenProps {
   role: AccountRole;
   onRoleChange: (role: AccountRole) => void;
   onSearch: () => void;
-  onOpenNotifications?: () => void;
 }
 
 const schedule = [
@@ -67,12 +66,7 @@ function Section({
   );
 }
 
-function AccountScreen({
-  role,
-  onRoleChange,
-  onSearch,
-  onOpenNotifications,
-}: AccountScreenProps) {
+function AccountScreen({ role, onRoleChange, onSearch }: AccountScreenProps) {
   const [toggles, setToggles] = useState<boolean[]>(schedule.map((item) => item.on));
   const [showForm, setShowForm] = useState(false);
   const isPerformer = role === "performer";
@@ -83,13 +77,12 @@ function AccountScreen({
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
-      <div className="mx-auto w-full max-w-xl px-4 pt-3.5 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
+      <div className="mx-auto w-full max-w-xl px-4 pt-3.5 md:max-w-3xl lg:max-w-4xl">
         <header className="flex items-center justify-between gap-3">
           <div className="text-xl font-bold tracking-tight">Donely</div>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onOpenNotifications}
               aria-label="Уведомления"
               className="relative flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#e6e4df] bg-white"
             >
@@ -154,7 +147,7 @@ function AccountScreen({
         <AccountMetrics role={role} />
 
         {isPerformer ? (
-          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6">
+          <>
             <Section title="Окна записи" action="Настроить">
               <div className="overflow-hidden rounded-2xl border border-[#eae8e3] bg-white">
                 {schedule.map((item, index) => (
@@ -229,9 +222,9 @@ function AccountScreen({
                 </div>
               </div>
             </Section>
-          </div>
+          </>
         ) : (
-          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6">
+          <>
             <Section title="Активные бронирования" action="Все">
               {[
                 {
@@ -398,7 +391,7 @@ function AccountScreen({
                 </article>
               ))}
             </Section>
-          </div>
+          </>
         )}
 
         <div className="mt-6 flex items-center gap-2 text-xs text-[#8a877f]">

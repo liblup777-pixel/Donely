@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import {
   Bell,
+  CalendarDays,
   Check,
   ImagePlus,
   MapPin,
@@ -81,6 +82,7 @@ interface Profile {
   about: string;
   phone: string;
   photos: string[];
+  registeredAt: string;
 }
 
 const defaultProfiles: Record<AccountRole, Profile> = {
@@ -92,6 +94,7 @@ const defaultProfiles: Record<AccountRole, Profile> = {
       "10 лет опыта, работаю по Лимассолу и окрестностям. Свои инструменты, гарантия на работы, выезд в день обращения.",
     phone: "+357 99 123 456",
     photos: [],
+    registeredAt: "2022-11-04",
   },
   client: {
     name: "Анна Соколова",
@@ -101,8 +104,52 @@ const defaultProfiles: Record<AccountRole, Profile> = {
       "Снимаю квартиру в Лимассоле. Ищу мастеров для мелкого ремонта, уборки и настройки техники.",
     phone: "+357 99 654 321",
     photos: [],
+    registeredAt: "2024-03-18",
   },
 };
+
+const MONTHS_GENITIVE = [
+  "января",
+  "февраля",
+  "марта",
+  "апреля",
+  "мая",
+  "июня",
+  "июля",
+  "августа",
+  "сентября",
+  "октября",
+  "ноября",
+  "декабря",
+];
+
+function registrationLabel(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const now = new Date();
+  const years =
+    now.getFullYear() -
+    date.getFullYear() -
+    (now.getMonth() < date.getMonth() ||
+    (now.getMonth() === date.getMonth() && now.getDate() < date.getDate())
+      ? 1
+      : 0);
+  const months = Math.max(0, Math.round((now.getTime() - date.getTime()) / 2629800000));
+  const duration =
+    years >= 1
+      ? plural(years, "год", "года", "лет")
+      : plural(months, "месяц", "месяца", "месяцев");
+  return `с ${date.getDate()} ${MONTHS_GENITIVE[date.getMonth()]} ${date.getFullYear()} · ${duration} на Donely`;
+}
+
+function plural(value: number, one: string, few: string, many: string) {
+  const mod10 = value % 10;
+  const mod100 = value % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${value} ${one}`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20))
+    return `${value} ${few}`;
+  return `${value} ${many}`;
+}
 
 function cityLabel(value: string) {
   for (const region of regions) {
@@ -366,6 +413,12 @@ function ProfileCard({
               <span className="inline-flex items-center gap-1">
                 <Phone className="h-3 w-3" />
                 {profile.phone}
+              </span>
+            )}
+            {profile.registeredAt && (
+              <span className="inline-flex items-center gap-1">
+                <CalendarDays className="h-3 w-3" />
+                {registrationLabel(profile.registeredAt)}
               </span>
             )}
           </div>

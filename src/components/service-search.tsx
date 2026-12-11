@@ -35,6 +35,7 @@ import {
   defaultFilters,
   type ServiceFilterState,
 } from "@/components/ui/service-filters";
+import { AppleSelect, PriceSelect } from "@/components/ui/filter-select";
 import { LocationSelect } from "@/components/ui/location-select";
 import { TariffScreen } from "@/components/tariff-screen";
 import { districts, formatMoney, prices, providers } from "@/lib/providers";
@@ -401,36 +402,20 @@ function ServiceSearch({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select
+        <AppleSelect
+          ariaLabel="Район"
+          title="Локация"
           value={filters.district}
-          onChange={(event) => updateFilters({ district: event.target.value })}
-          aria-label="Район"
-          className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {districts.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+          options={districts}
+          onChange={(value) => updateFilters({ district: value })}
+        />
 
-        <select
-          value={filters.maxPrice ?? ""}
-          onChange={(event) =>
-            updateFilters({
-              maxPrice: event.target.value ? Number(event.target.value) : null,
-              minPrice: null,
-            })
-          }
-          aria-label="Цена"
-          className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {prices.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+        <PriceSelect
+          min={filters.minPrice}
+          max={filters.maxPrice}
+          presets={prices}
+          onChange={(patch) => updateFilters(patch)}
+        />
 
         <button
           type="button"

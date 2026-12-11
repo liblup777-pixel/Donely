@@ -17,7 +17,8 @@ import {
   X,
 } from "lucide-react";
 
-import { regions } from "@/lib/locations";
+import { locationLabel, regions } from "@/lib/locations";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const bodyTypes = [
@@ -45,6 +46,7 @@ type ChannelId = (typeof contactChannels)[number]["id"];
 
 interface SellCarFormProps {
   defaultCity: string;
+  onPublished?: () => void;
 }
 
 const inputClass =
@@ -72,7 +74,10 @@ function Field({
   );
 }
 
-export function SellCarForm({ defaultCity }: SellCarFormProps) {
+export function SellCarForm({
+  defaultCity,
+  onPublished,
+}: SellCarFormProps) {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
@@ -95,6 +100,7 @@ export function SellCarForm({ defaultCity }: SellCarFormProps) {
   const [phone, setPhone] = useState("+357 ");
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
   const addPhotos = (event: ChangeEvent<HTMLInputElement>) => {
@@ -134,10 +140,48 @@ export function SellCarForm({ defaultCity }: SellCarFormProps) {
     return next;
   };
 
-  const submit = () => {
+  const submit = async () => {
     const next = validate();
     setErrors(next);
-    if (next.length === 0) setSubmitted(true);
+    if (next.length > 0) return;
+
+    if (supabase) {
+      setSaving(true);
+      const { error } = await supabase.from("listings").insert({
+        kind: "auto",
+        deal: "sell",
+        title: `${make.trim()} ${model.trim()}`.trim(),
+        city: locationLabel(city),
+        address: address.trim(),
+        price: Number(price.replace(/\s/g, "")) || null,
+        description: description.trim(),
+        photos,
+        details: {
+          make,
+          model,
+          year,
+          bodyType,
+          gearbox,
+          fuel,
+          mileage,
+          owners,
+        },
+        contacts: {
+          channels: Object.entries(channels)
+            .filter(([, enabled]) => enabled)
+            .map(([id]) => id),
+          phone,
+          email,
+        },
+      });
+      setSaving(false);
+      if (error) {
+        setErrors([`Не удалось сохранить: ${error.message}`]);
+        return;
+      }
+    }
+    onPublished?.();
+    setSubmitted(true);
   };
 
   const reset = () => {
@@ -474,9 +518,10 @@ export function SellCarForm({ defaultCity }: SellCarFormProps) {
       <button
         type="button"
         onClick={submit}
-        className="mt-4 h-11 w-full rounded-xl bg-[#1f4d36] text-[13.5px] font-semibold text-white transition hover:brightness-110"
+        disabled={saving}
+        className="mt-4 h-11 w-full rounded-xl bg-[#1f4d36] text-[13.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
       >
-        Разместить автомобиль
+        {saving ? "Сохраняем…" : "Разместить автомобиль"}
       </button>
       <p className="mt-2 text-center text-[10.5px] leading-relaxed text-[#8a877f]">
         Размещая объявление, вы подтверждаете, что автомобиль принадлежит вам

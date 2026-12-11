@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Camera,
@@ -14,6 +14,12 @@ import {
   X,
 } from "lucide-react";
 
+import {
+  isSupabaseConfigured,
+  supabase,
+  type ChatRow,
+  type MessageRow,
+} from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 type ChatStatus = "open" | "pending" | "closed";
@@ -210,6 +216,11 @@ function Ticks({ read }: { read: boolean }) {
   );
 }
 
+function timeFromIso(iso: string) {
+  const date = new Date(iso);
+  return `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
 interface ChatsScreenProps {
   onClose: () => void;
   onOpenCabinet?: () => void;
@@ -246,8 +257,119 @@ export function ChatsScreen({
   const [lang, setLang] = useState<Lang>("ru");
   const [attachOpen, setAttachOpen] = useState(false);
   const [attachNote, setAttachNote] = useState("");
+  const [syncTick, setSyncTick] = useState(0);
+  const syncTimer = useRef<number | null>(null);
 
   const activeChat = chats.find((chat) => chat.id === activeId) ?? null;
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const client = supabase;
+    let cancelled = false;
+    // re-run loader on realtime updates from other devices
+    if (syncTick < 0) return;
+
+    const load = async () => {
+      const [{ data: chatRows }, { data: messageRows }] = await Promise.all([
+        client.from("chats").select("*").order("updated_at", { ascending: false }),
+        client.from("messages").select("*").order("created_at", { ascending: true }),
+      ]);
+      if (cancelled) return;
+
+      if (!chatRows || chatRows.length === 0) {
+        const seeds = initialChats.map((chat) => ({
+          id: chat.id,
+          initials: chat.initials,
+          name: chat.name,
+          service: chat.service,
+          city: chat.city,
+          status: chat.status,
+          subject: chat.subject,
+          tags: chat.tags,
+          unread: chat.unread,
+          updated_at: new Date().toISOString(),
+        }));
+        await client.from("chats").upsert(seeds, { onConflict: "id" });
+        const messages = initialChats.flatMap((chat) =>
+          chat.messages.map((message, index) => ({
+            id: `seed-${chat.id}-${index}`,
+            chat_id: chat.id,
+            out: message.out,
+            text: message.text,
+            read: Boolean(message.read),
+            created_at: new Date(
+              Date.now() - (chat.messages.length - index) * 60000
+            ).toISOString(),
+          }))
+        );
+        await client.from("messages").upsert(messages, { onConflict: "id" });
+        return;
+      }
+
+      const byChat = new Map<string, Message[]>();
+      (messageRows as MessageRow[] | null)?.forEach((message) => {
+        const list = byChat.get(message.chat_id) ?? [];
+        list.push({
+          out: message.out,
+          read: message.read,
+          text: message.text,
+          time: timeFromIso(message.created_at),
+        });
+        byChat.set(message.chat_id, list);
+      });
+
+      const mapped = (chatRows as ChatRow[]).map((chat) => {
+        const messages = byChat.get(chat.id) ?? [];
+        const last = messages[messages.length - 1];
+        return {
+          id: chat.id,
+          initials: chat.initials,
+          name: chat.name,
+          service: chat.service,
+          city: chat.city,
+          status: chat.status as ChatStatus,
+          subject: chat.subject,
+          tags: chat.tags ?? [],
+          last: last?.text ?? "Диалог начат",
+          time: last?.time ?? "",
+          unread: chat.unread ?? 0,
+          messages,
+        } satisfies Chat;
+      });
+      setChats(mapped);
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [syncTick]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const client = supabase;
+    const bump = () => {
+      if (syncTimer.current) window.clearTimeout(syncTimer.current);
+      syncTimer.current = window.setTimeout(() => setSyncTick((t) => t + 1), 250);
+    };
+    const channel = client
+      .channel("donely-chats-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "messages" },
+        bump
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "chats" },
+        bump
+      )
+      .subscribe();
+    return () => {
+      if (syncTimer.current) window.clearTimeout(syncTimer.current);
+      client.removeChannel(channel);
+    };
+  }, []);
 
   useEffect(() => {
     if (!openTarget) return;
@@ -277,6 +399,38 @@ export function ChatsScreen({
         })
       );
       setActiveId(existing.id);
+      if (supabase) {
+        const client = supabase;
+        client
+          .from("chats")
+          .upsert(
+            {
+              id: existing.id,
+              initials: existing.initials,
+              name: existing.name,
+              service: existing.service,
+              city: existing.city,
+              status: existing.status,
+              subject: existing.subject,
+              tags: existing.tags,
+              unread: 0,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "id" }
+          )
+          .then(() => undefined);
+        if (openTarget.message) {
+          client
+            .from("messages")
+            .insert({
+              chat_id: existing.id,
+              out: true,
+              text: openTarget.message,
+              read: true,
+            })
+            .then(() => undefined);
+        }
+      }
     } else {
       const id = `provider-${lower.replace(/[^a-zа-я0-9]+/g, "-")}`;
       const messages = openTarget.message
@@ -300,6 +454,38 @@ export function ChatsScreen({
         prev.some((chat) => chat.id === id) ? prev : [newChat, ...prev]
       );
       setActiveId(id);
+      if (supabase) {
+        const client = supabase;
+        client
+          .from("chats")
+          .upsert(
+            {
+              id,
+              initials: newChat.initials,
+              name: newChat.name,
+              service: newChat.service,
+              city: newChat.city,
+              status: newChat.status,
+              subject: newChat.subject,
+              tags: newChat.tags,
+              unread: 0,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "id" }
+          )
+          .then(() => undefined);
+        if (openTarget.message) {
+          client
+            .from("messages")
+            .insert({
+              chat_id: id,
+              out: true,
+              text: openTarget.message,
+              read: true,
+            })
+            .then(() => undefined);
+        }
+      }
     }
 
     onOpenTargetHandled?.();
@@ -333,6 +519,13 @@ export function ChatsScreen({
     );
     setActiveId(id);
     setDraft("");
+    if (markRead && supabase) {
+      supabase
+        .from("chats")
+        .update({ unread: 0 })
+        .eq("id", id)
+        .then(() => undefined);
+    }
   };
 
   const send = () => {
@@ -360,6 +553,18 @@ export function ChatsScreen({
     setDraft("");
 
     const chatId = activeId;
+    if (supabase) {
+      supabase
+        .from("messages")
+        .insert({ chat_id: chatId, out: true, text, read: false })
+        .then(() => undefined);
+      supabase
+        .from("chats")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", chatId)
+        .then(() => undefined);
+    }
+
     window.setTimeout(() => {
       setChats((prev) =>
         prev.map((chat) => {
@@ -370,6 +575,14 @@ export function ChatsScreen({
           return { ...chat, messages };
         })
       );
+      if (supabase) {
+        supabase
+          .from("messages")
+          .update({ read: true })
+          .eq("chat_id", chatId)
+          .eq("out", true)
+          .then(() => undefined);
+      }
     }, 1400);
   };
 

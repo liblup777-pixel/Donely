@@ -21,7 +21,8 @@ import {
   X,
 } from "lucide-react";
 
-import { regions } from "@/lib/locations";
+import { locationLabel, regions } from "@/lib/locations";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const propertyTypes = [
@@ -45,6 +46,7 @@ type ChannelId = (typeof contactChannels)[number]["id"];
 
 interface SellListingFormProps {
   defaultCity: string;
+  onPublished?: () => void;
 }
 
 function Field({
@@ -70,7 +72,10 @@ function Field({
 const inputClass =
   "h-10 w-full rounded-xl border border-[#dcd9d3] bg-white px-3 text-[13px] outline-none transition focus:border-[#1f4d36] focus:ring-1 focus:ring-[#1f4d36]/15";
 
-export function SellListingForm({ defaultCity }: SellListingFormProps) {
+export function SellListingForm({
+  defaultCity,
+  onPublished,
+}: SellListingFormProps) {
   const [propertyType, setPropertyType] = useState<PropertyType>("apartment");
   const [rooms, setRooms] = useState("2");
   const [area, setArea] = useState("");
@@ -90,6 +95,7 @@ export function SellListingForm({ defaultCity }: SellListingFormProps) {
   const [phone, setPhone] = useState("+357 ");
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
   const isLand = propertyType === "land";
@@ -128,12 +134,54 @@ export function SellListingForm({ defaultCity }: SellListingFormProps) {
     return next;
   };
 
-  const submit = () => {
+  const submit = async () => {
     const next = validate();
     setErrors(next);
-    if (next.length === 0) {
-      setSubmitted(true);
+    if (next.length > 0) return;
+
+    const typeLabel =
+      propertyTypes.find((type) => type.id === propertyType)?.label ?? "Объект";
+    const title =
+      isLand || propertyType === "commercial"
+        ? typeLabel
+        : rooms === "studio"
+          ? `Студия · ${typeLabel.toLowerCase()}`
+          : `${rooms}-комн. ${typeLabel.toLowerCase()}`;
+
+    if (supabase) {
+      setSaving(true);
+      const { error } = await supabase.from("listings").insert({
+        kind: "estate",
+        deal: "sell",
+        title,
+        city: locationLabel(city),
+        address: address.trim(),
+        price: Number(price.replace(/\s/g, "")) || null,
+        description: description.trim(),
+        photos,
+        details: {
+          propertyType,
+          rooms,
+          area,
+          landArea,
+          owners,
+        },
+        contacts: {
+          channels: Object.entries(channels)
+            .filter(([, enabled]) => enabled)
+            .map(([id]) => id),
+          phone,
+          email,
+        },
+      });
+      setSaving(false);
+      if (error) {
+        setErrors([`Не удалось сохранить: ${error.message}`]);
+        return;
+      }
     }
+    onPublished?.();
+    setSubmitted(true);
   };
 
   const reset = () => {
@@ -451,9 +499,10 @@ export function SellListingForm({ defaultCity }: SellListingFormProps) {
       <button
         type="button"
         onClick={submit}
-        className="mt-4 h-11 w-full rounded-xl bg-[#1f4d36] text-[13.5px] font-semibold text-white transition hover:brightness-110"
+        disabled={saving}
+        className="mt-4 h-11 w-full rounded-xl bg-[#1f4d36] text-[13.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
       >
-        Разместить объект
+        {saving ? "Сохраняем…" : "Разместить объект"}
       </button>
       <p className="mt-2 text-center text-[10.5px] leading-relaxed text-[#8a877f]">
         Размещая объект, вы подтверждаете, что являетесь собственником или

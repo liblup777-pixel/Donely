@@ -21,6 +21,7 @@ import {
 import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { SellCarForm } from "@/components/sell-car-form";
+import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
 import { SellListingForm } from "@/components/sell-listing-form";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation } from "@/lib/locations";
@@ -535,6 +536,8 @@ export function MarketplaceScreen({
   const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">("rent");
   const [autoTab, setAutoTab] = useState<"rent" | "buy" | "sell">("rent");
   const [selected, setSelected] = useState<Listing | null>(null);
+  const [dbListings, setDbListings] = useState<Listing[]>([]);
+  const [syncTick, setSyncTick] = useState(0);
   const isEstate = kind === "estate";
 
   const tabs = isEstate
@@ -550,13 +553,94 @@ export function MarketplaceScreen({
       ];
 
   const activeTab = isEstate ? estateTab : autoTab;
+  const dbDeal = isEstate
+    ? estateTab
+    : autoTab === "buy"
+      ? "sale"
+      : autoTab;
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setDbListings([]);
+      return;
+    }
+    const client = supabase;
+    let cancelled = false;
+    const load = async () => {
+      const { data, error } = await client
+        .from("listings")
+        .select("*")
+        .eq("kind", kind)
+        .eq("deal", dbDeal)
+        .order("created_at", { ascending: false });
+      if (cancelled || error || !data) return;
+      setDbListings(
+        (data as ListingRow[]).map((row) => {
+          const details = (row.details ?? {}) as Record<string, string>;
+          const tags = isEstate
+            ? [
+                details.area && `${details.area} м²`,
+                details.rooms &&
+                  (details.rooms === "studio"
+                    ? "студия"
+                    : `${details.rooms} спальни`),
+                details.owners && `${details.owners} собственник(а)`,
+              ].filter(Boolean) as string[]
+            : [
+                details.year,
+                details.mileage && `${details.mileage} км`,
+                details.fuel,
+                details.gearbox,
+              ].filter(Boolean) as string[];
+          const price = row.price
+            ? `€${row.price.toLocaleString("ru-RU")}${
+                row.deal === "rent" ? " / мес" : ""
+              }`
+            : "Цена по запросу";
+          return {
+            badge: row.deal === "rent" ? "Аренда" : "Продажа",
+            price,
+            name: row.title,
+            meta: row.address ? `${row.city} · ${row.address}` : row.city,
+            tags: tags.slice(0, 3),
+            image:
+              row.photos?.[0] ??
+              (kind === "estate"
+                ? "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"
+                : "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"),
+          } satisfies Listing;
+        })
+      );
+    };
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [kind, dbDeal, isEstate, syncTick]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const client = supabase;
+    const channel = client
+      .channel("donely-listings-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "listings" },
+        () => setSyncTick((t) => t + 1)
+      )
+      .subscribe();
+    return () => {
+      client.removeChannel(channel);
+    };
+  }, []);
+
   const listings = isEstate
     ? estateTab === "sell"
       ? []
-      : estateListings[estateTab]
+      : [...dbListings, ...estateListings[estateTab]]
     : autoTab === "sell"
       ? []
-      : autoListings[autoTab === "buy" ? "sale" : "rent"];
+      : [...dbListings, ...autoListings[autoTab === "buy" ? "sale" : "rent"]];
 
   if (selected) {
     return (
@@ -654,9 +738,17 @@ export function MarketplaceScreen({
         </div>
 
         {isEstate && estateTab === "sell" ? (
-          <SellListingForm key={location} defaultCity={location} />
+          <SellListingForm
+          key={location}
+          defaultCity={location}
+          onPublished={() => setSyncTick((t) => t + 1)}
+        />
         ) : !isEstate && autoTab === "sell" ? (
-          <SellCarForm key={location} defaultCity={location} />
+          <SellCarForm
+          key={location}
+          defaultCity={location}
+          onPublished={() => setSyncTick((t) => t + 1)}
+        />
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
             {listings.map((listing) => (

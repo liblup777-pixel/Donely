@@ -298,23 +298,25 @@ function ListingDetail({
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
-      <header className="sticky top-0 z-10 flex items-center gap-2.5 border-b border-[#e7e5e4] bg-[#f2f2ef] px-4 py-2.5">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Назад"
-          className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] border border-[#e7e5e4] bg-white"
-        >
-          <ArrowLeft className="h-[18px] w-[18px]" />
-        </button>
-        <div className="min-w-0 flex-1 truncate text-[15px] font-semibold">
-          {listing.name}
+      <header className="sticky top-0 z-10 border-b border-[#e7e5e4] bg-[#f2f2ef]">
+        <div className="mx-auto flex w-full max-w-xl items-center gap-2.5 px-4 py-2.5 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Назад"
+            className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] border border-[#e7e5e4] bg-white"
+          >
+            <ArrowLeft className="h-[18px] w-[18px]" />
+          </button>
+          <div className="min-w-0 flex-1 truncate text-[15px] font-semibold md:text-base">
+            {listing.name}
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-xl">
+      <div className="mx-auto w-full max-w-xl md:max-w-3xl md:px-4 lg:max-w-5xl xl:max-w-6xl">
         <div
-          className="relative aspect-[16/10] w-full overflow-hidden text-white"
+          className="relative aspect-[16/10] w-full overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
           style={{ "--theme-color": theme } as CSSProperties}
         >
           <div
@@ -328,27 +330,30 @@ function ListingDetail({
                 "linear-gradient(to top, hsl(var(--theme-color) / 0.95), hsl(var(--theme-color) / 0.45) 48%, transparent 80%)",
             }}
           />
-          <div className="relative flex h-full flex-col justify-end p-4">
-            <span className="self-start rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36]">
+          <div className="relative flex h-full flex-col justify-end p-4 md:p-6 lg:p-8">
+            <span className="self-start rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36] md:px-2.5 md:text-[10.5px]">
               {listing.badge}
             </span>
-            <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight">
+            <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight md:text-3xl lg:text-4xl">
               {listing.name}
             </h1>
-            <div className="mt-0.5 text-xs text-white/75">
+            <div className="mt-0.5 text-xs text-white/75 md:text-sm">
               {listing.meta} · {info.mapLabel.split(" · ")[0]} от вас
             </div>
           </div>
-          <div className="absolute right-3.5 top-3.5 flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-1 text-xs font-semibold backdrop-blur-md">
+          <div className="absolute right-3.5 top-3.5 flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-1 text-xs font-semibold backdrop-blur-md md:right-5 md:top-5 md:text-sm">
             <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
             {info.rating.toFixed(1)} · {info.reviewsCount}
           </div>
-          <div className="absolute bottom-4 right-4 rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold">
+          <div className="absolute bottom-4 right-4 rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold md:bottom-6 md:right-6 md:px-3.5 md:py-2 md:text-sm">
             {listing.price}
           </div>
         </div>
 
-        <div className="px-4 pb-6 pt-5">
+      </div>
+
+      <div className="mx-auto w-full max-w-xl px-4 pb-6 pt-5 md:max-w-3xl md:pt-6 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:max-w-6xl">
+        <div className="min-w-0">
           <DetailSection title="Описание">
             <p className="text-sm leading-relaxed text-foreground/80">{description}</p>
           </DetailSection>
@@ -376,10 +381,15 @@ function ListingDetail({
             marketHint={info.marketHint}
           />
 
-          <DetailSection title={isEstate ? "Район" : "Где забрать"}>
+          <DetailSection
+            title={isEstate ? "Район" : "Где забрать"}
+            className="lg:mb-0"
+          >
             <InfoRows rows={info.areaRows} />
           </DetailSection>
+        </div>
 
+        <div className="min-w-0">
           <DetailSection title="На карте">
             <ServiceMap
               coords={info.coords}
@@ -436,23 +446,23 @@ function ListingDetail({
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e7e5e4] bg-white px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5">
-        <div className="mx-auto flex w-full max-w-xl gap-2">
-        <button
-          type="button"
-          onClick={() => setComposerOpen(true)}
-          className="flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-[11px] bg-[#1f4d36] text-sm font-semibold text-white"
-        >
-          <MessageSquare className="h-4 w-4" />
-          Написать
-        </button>
-        <a
-          href={`tel:${seller.phone.replace(/\s/g, "")}`}
-          className="flex h-[42px] items-center justify-center gap-1.5 rounded-[11px] border border-[#e7e5e4] bg-white px-4 text-sm font-semibold"
-        >
-          <Phone className="h-4 w-4" />
-          Позвонить
-        </a>
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e7e5e4] bg-white">
+        <div className="mx-auto flex w-full max-w-xl gap-2 px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
+          <button
+            type="button"
+            onClick={() => setComposerOpen(true)}
+            className="flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-[11px] bg-[#1f4d36] text-sm font-semibold text-white"
+          >
+            <MessageSquare className="h-4 w-4" />
+            Написать
+          </button>
+          <a
+            href={`tel:${seller.phone.replace(/\s/g, "")}`}
+            className="flex h-[42px] items-center justify-center gap-1.5 rounded-[11px] border border-[#e7e5e4] bg-white px-4 text-sm font-semibold"
+          >
+            <Phone className="h-4 w-4" />
+            Позвонить
+          </a>
         </div>
       </div>
 

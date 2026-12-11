@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Camera,
@@ -213,9 +213,31 @@ function Ticks({ read }: { read: boolean }) {
 interface ChatsScreenProps {
   onClose: () => void;
   onOpenCabinet?: () => void;
+  openTarget?: {
+    name: string;
+    service: string;
+    message?: string;
+    nonce: number;
+  } | null;
+  onOpenTargetHandled?: () => void;
 }
 
-export function ChatsScreen({ onClose, onOpenCabinet }: ChatsScreenProps) {
+function initialsFromName(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+export function ChatsScreen({
+  onClose,
+  onOpenCabinet,
+  openTarget,
+  onOpenTargetHandled,
+}: ChatsScreenProps) {
   const [chats, setChats] = useState(initialChats);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "pending">("all");
@@ -226,6 +248,63 @@ export function ChatsScreen({ onClose, onOpenCabinet }: ChatsScreenProps) {
   const [attachNote, setAttachNote] = useState("");
 
   const activeChat = chats.find((chat) => chat.id === activeId) ?? null;
+
+  useEffect(() => {
+    if (!openTarget) return;
+    const time = new Date().toLocaleTimeString("ru-RU", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const lower = openTarget.name.toLowerCase();
+    const existing = chats.find((chat) => chat.name.toLowerCase() === lower);
+
+    if (existing) {
+      setChats((prev) =>
+        prev.map((chat) => {
+          if (chat.id !== existing.id) return chat;
+          if (!openTarget.message) return { ...chat, unread: 0 };
+          const messages = [
+            ...chat.messages,
+            { out: true, read: true, text: openTarget.message, time },
+          ];
+          return {
+            ...chat,
+            unread: 0,
+            messages,
+            last: openTarget.message,
+            time,
+          };
+        })
+      );
+      setActiveId(existing.id);
+    } else {
+      const id = `provider-${lower.replace(/[^a-zа-я0-9]+/g, "-")}`;
+      const messages = openTarget.message
+        ? [{ out: true, read: true, text: openTarget.message, time }]
+        : [];
+      const newChat: Chat = {
+        id,
+        initials: initialsFromName(openTarget.name),
+        name: openTarget.name,
+        service: openTarget.service,
+        city: "Лимассол",
+        status: "open",
+        subject: openTarget.service,
+        tags: [openTarget.service],
+        last: openTarget.message ?? "Диалог начат",
+        time,
+        unread: 0,
+        messages,
+      };
+      setChats((prev) =>
+        prev.some((chat) => chat.id === id) ? prev : [newChat, ...prev]
+      );
+      setActiveId(id);
+    }
+
+    onOpenTargetHandled?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openTarget?.nonce]);
 
   const counts = useMemo(() => {
     const result = { all: chats.length, open: 0, pending: 0, closed: 0 };

@@ -23,9 +23,14 @@ import {
 interface ServiceDetailProps {
   provider: Provider;
   onClose: () => void;
+  onOpenChat?: (payload: {
+    name: string;
+    service: string;
+    message?: string;
+  }) => void;
 }
 
-function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
+function ServiceDetail({ provider, onClose, onOpenChat }: ServiceDetailProps) {
   const [composerOpen, setComposerOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [toast, setToast] = useState<string | null>(null);
@@ -60,9 +65,29 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
   const routeUrl = `https://yandex.ru/maps/?rtext=${customerCoords[0]},${customerCoords[1]}~${coords[0]},${coords[1]}&rtt=pd`;
   const send = () => {
     if (!message.trim()) return;
+    const text = message.trim();
     setComposerOpen(false);
     setMessage("");
-    setToast("Сообщение отправлено");
+    if (onOpenChat) {
+      onOpenChat({
+        name: provider.name,
+        service: provider.service,
+        message: text,
+      });
+    } else {
+      setToast("Сообщение отправлено");
+    }
+  };
+
+  const goToChat = () => {
+    const text = message.trim();
+    setComposerOpen(false);
+    setMessage("");
+    onOpenChat?.({
+      name: provider.name,
+      service: provider.service,
+      message: text || undefined,
+    });
   };
 
   return (
@@ -277,6 +302,14 @@ function ServiceDetail({ provider, onClose }: ServiceDetailProps) {
               className="mt-2.5 w-full rounded-xl bg-[#1f4d36] px-4 py-2.5 text-sm font-semibold text-white"
             >
               Отправить
+            </button>
+            <button
+              type="button"
+              onClick={goToChat}
+              className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#cfe0d5] bg-[#e6efe9] px-4 py-2.5 text-sm font-semibold text-[#1f4d36]"
+            >
+              <MessageSquare className="h-4 w-4" />
+              Перейти в чат
             </button>
           </div>
         </div>

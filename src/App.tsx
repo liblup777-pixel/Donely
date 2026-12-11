@@ -29,6 +29,12 @@ export default function App() {
   const [role, setRole] = useState<AccountRole>("performer");
   const [navHidden, setNavHidden] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [chatRequest, setChatRequest] = useState<{
+    name: string;
+    service: string;
+    message?: string;
+    nonce: number;
+  } | null>(null);
 
   const isAccount = tab === "cabinet";
   const isMarket = tab === "estate" || tab === "auto";
@@ -73,6 +79,7 @@ export default function App() {
 
   const go = (next: Tab) => {
     if (next === "chats") setRole("client");
+    if (next !== "chats") setChatRequest(null);
     setTab(next);
     setNotificationsOpen(false);
     setNavHidden(false);
@@ -90,6 +97,10 @@ export default function App() {
       {tab === "search" && (
         <div className="pb-24">
           <ServiceSearch
+            onOpenChat={(payload) => {
+              setChatRequest({ ...payload, nonce: Date.now() });
+              go("chats");
+            }}
             onOpenCabinet={() => go("cabinet")}
             onOpenNotifications={() => {
               setNotificationsOpen(true);
@@ -103,6 +114,8 @@ export default function App() {
         <ChatsScreen
           onClose={() => go("search")}
           onOpenCabinet={() => go("cabinet")}
+          openTarget={chatRequest}
+          onOpenTargetHandled={() => setChatRequest(null)}
         />
       )}
 

@@ -272,11 +272,17 @@ function plural(count: number, one: string, few: string, many: string) {
 interface ServiceSearchProps {
   onOpenCabinet?: () => void;
   onOpenNotifications?: () => void;
+  onOpenChat?: (payload: {
+    name: string;
+    service: string;
+    message?: string;
+  }) => void;
 }
 
 function ServiceSearch({
   onOpenCabinet,
   onOpenNotifications,
+  onOpenChat,
 }: ServiceSearchProps = {}) {
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState(defaultLocation);
@@ -505,7 +511,11 @@ function ServiceSearch({
       )}
 
       {selected && (
-        <ServiceDetail provider={selected} onClose={() => setSelectedId(null)} />
+        <ServiceDetail
+          provider={selected}
+          onClose={() => setSelectedId(null)}
+          onOpenChat={onOpenChat}
+        />
       )}
 
       <TariffScreen open={tariffOpen} onClose={() => setTariffOpen(false)} />

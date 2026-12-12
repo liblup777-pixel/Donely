@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, Loader2, Mail, X } from "lucide-react";
+
+import { useAuth } from "@/lib/auth";
+
+const overlayMotion = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+};
+
+const panelMotion = {
+  hidden: { opacity: 0, scale: 0.94, y: 18 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      type: "spring" as const,
+      stiffness: 420,
+      damping: 34,
+      mass: 0.9,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.97,
+    y: 12,
+    transition: { duration: 0.16, ease: "easeIn" as const },
+  },
+};
+
+export function AuthModal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { signInWithEmail, configured } = useAuth();
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setState("idle");
+    setError(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.classList.add("overflow-hidden");
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 220);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.classList.remove("overflow-hidden");
+      window.clearTimeout(timer);
+    };
+  }, [open, onClose]);
+
+  const submit = async () => {
+    if (state === "sending") return;
+    const value = email.trim();
+    if (!value.includes("@") || value.length < 5) {
+      setError("Введите корректный e-mail.");
+      return;
+    }
+    setError(null);
+    setState("sending");
+    const result = await signInWithEmail(value);
+    if (result.ok) {
+      setState("sent");
+    } else {
+      setState("idle");
+      setError(result.error ?? "Не удалось отправить письмо.");
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center">
+          <motion.div
+            className="absolute inset-0 bg-black/30 backdrop-blur-[3px]"
+            variants={overlayMotion}
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            transition={{ duration: 0.2 }}
+            onClick={onClose}
+          />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Вход в аккаунт"
+            className="relative w-full max-w-[400px] overflow-hidden rounded-t-[28px] border border-white/70 bg-[#f9f9f7]/97 shadow-[0_28px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl sm:rounded-[26px]"
+            variants={panelMotion}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <div className="flex items-center justify-between px-5 pb-1 pt-4">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#8a877f]">
+                Вход
+              </span>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Закрыть"
+                className="grid h-7 w-7 place-items-center rounded-full bg-black/[0.06] text-[#6b6861] transition active:scale-95"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <AnimatePresence mode="wait" initial={false}>
+              {state === "sent" ? (
+                <motion.div
+                  key="sent"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                  className="px-5 pb-6 pt-2"
+                >
+                  <div className="grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
+                    <Check className="h-6 w-6" strokeWidth={2.4} />
+                  </div>
+                  <h3 className="mt-3 text-[19px] font-bold tracking-tight">
+                    Письмо отправлено
+                  </h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#6b6861]">
+                    Открыли ссылку на{" "}
+                    <span className="font-semibold text-[#2b2925]">{email}</span>
+                    ? Нажмите кнопку в письме — и вы в аккаунте. Письмо может
+                    прийти через минуту; загляните в «Спам», если не видно.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="mt-4 h-11 w-full rounded-[14px] bg-[#1f4d36] text-[14px] font-semibold text-white transition active:scale-[0.99]"
+                  >
+                    Понятно
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setState("idle")}
+                    className="mt-2 h-10 w-full rounded-[14px] text-[13px] font-medium text-[#6b6861] transition hover:bg-black/[0.04]"
+                  >
+                    Отправить на другой адрес
+                  </button>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="form"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                  className="px-5 pb-5 pt-2"
+                >
+                  <h3 className="text-[19px] font-bold tracking-tight">
+                    Войти или создать аккаунт
+                  </h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#6b6861]">
+                    Пришлём ссылку на почту — пароль не нужен.
+                  </p>
+
+                  <label className="mt-4 flex h-12 items-center gap-2 rounded-[14px] border border-[#e2dfd8] bg-white px-3 transition focus-within:border-[#1f4d36]">
+                    <Mail className="h-4 w-4 shrink-0 text-[#8a877f]" />
+                    <input
+                      ref={inputRef}
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") submit();
+                      }}
+                      placeholder="you@example.com"
+                      className="w-full bg-transparent text-[14px] outline-none placeholder:text-[#b9b6af]"
+                    />
+                  </label>
+
+                  {error && (
+                    <p className="mt-2 text-[12.5px] leading-snug text-[#b42318]">
+                      {error}
+                    </p>
+                  )}
+
+                  <motion.button
+                    type="button"
+                    onClick={submit}
+                    whileTap={{ scale: 0.985 }}
+                    disabled={state === "sending"}
+                    className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-[#1f4d36] text-[14px] font-semibold text-white disabled:opacity-70"
+                  >
+                    {state === "sending" ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Отправляем…
+                      </>
+                    ) : (
+                      "Получить ссылку"
+                    )}
+                  </motion.button>
+
+                  <p className="mt-3 text-center text-[11.5px] leading-relaxed text-[#8a877f]">
+                    {configured
+                      ? "Продолжая, вы соглашаетесь с правилами сервиса."
+                      : "Демо-режим: данные хранятся локально."}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}

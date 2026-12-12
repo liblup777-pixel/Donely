@@ -7,6 +7,9 @@ import {
   CalendarDays,
   Check,
   ImagePlus,
+  LogIn,
+  LogOut,
+  Mail,
   MapPin,
   Pencil,
   Phone,
@@ -17,7 +20,9 @@ import {
 } from "lucide-react";
 
 import { AccountMetrics } from "@/components/account-metrics";
+import { AuthModal } from "@/components/auth-modal";
 import { ListingForm } from "@/components/listing-form";
+import { useAuth } from "@/lib/auth";
 import { regions } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 
@@ -460,6 +465,8 @@ function AccountScreen({
   const [profiles, setProfiles] = useState<Record<AccountRole, Profile>>(
     defaultProfiles
   );
+  const [authOpen, setAuthOpen] = useState(false);
+  const { email, signOut, ready } = useAuth();
   const isPerformer = role === "performer";
 
   if (showForm) {
@@ -544,6 +551,55 @@ function AccountScreen({
             setProfiles((prev) => ({ ...prev, [role]: next }))
           }
         />
+
+        <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">
+          {email ? (
+            <div className="flex items-center gap-3">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#e6efe9] text-[13px] font-bold text-[#1f4d36]">
+                {email.slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13.5px] font-semibold">
+                  {email}
+                </div>
+                <div className="mt-0.5 flex items-center gap-1 text-[11.5px] text-[#77746d]">
+                  <Check className="h-3 w-3 text-[#1f4d36]" />
+                  Аккаунт подтверждён
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => signOut()}
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#e6e4df] bg-white px-2.5 text-[11.5px] font-semibold text-[#77746d]"
+              >
+                <LogOut className="h-3 w-3" />
+                Выйти
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f2f2ef] text-[#8a877f]">
+                <Mail className="h-4 w-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[13.5px] font-semibold">
+                  {ready ? "Войдите в аккаунт" : "Проверяем вход…"}
+                </div>
+                <div className="mt-0.5 text-[11.5px] text-[#77746d]">
+                  Заявки и переписка сохранятся на всех устройствах
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#1f4d36] px-3 text-[11.5px] font-bold text-white"
+              >
+                <LogIn className="h-3 w-3" />
+                Войти
+              </button>
+            </div>
+          )}
+        </section>
 
         <AccountMetrics role={role} />
 
@@ -800,6 +856,8 @@ function AccountScreen({
           Данные обновлены только что
         </div>
       </div>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </div>
   );
 }

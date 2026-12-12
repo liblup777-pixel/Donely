@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/ui/brand";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -358,7 +359,7 @@ function ServiceSearch({
   return (
     <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl py-8 md:py-10">
       <header className="flex items-center justify-between gap-2">
-        <div className="text-xl font-bold tracking-tight">Donely</div>
+        <BrandLogo />
         <div className="flex items-center gap-1.5 sm:gap-2">
           <LocationSelect value={location} onChange={changeLocation} />
           <button

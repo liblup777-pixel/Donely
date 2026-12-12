@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/ui/brand";
 import { useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import {
@@ -477,7 +478,7 @@ function AccountScreen({
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
       <div className="mx-auto w-full max-w-xl px-4 pt-3.5 md:max-w-3xl lg:max-w-4xl">
         <header className="flex items-center justify-between gap-3">
-          <div className="text-xl font-bold tracking-tight">Donely</div>
+          <BrandLogo />
           <div className="flex items-center gap-2">
             <button
               type="button"

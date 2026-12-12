@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/ui/brand";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -80,7 +81,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
     <div className="fixed inset-0 z-[80] overflow-y-auto bg-[#f2f2ef] text-[#171717]">
       <div className="mx-auto w-full max-w-xl px-4 pb-28 pt-3.5 md:max-w-3xl">
         <header className="flex items-center justify-between gap-3">
-          <div className="text-xl font-bold tracking-tight">Donely</div>
+          <BrandLogo />
           <button
             type="button"
             onClick={onClose}

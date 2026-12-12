@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/ui/brand";
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import {
@@ -691,7 +692,7 @@ export function MarketplaceScreen({
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
       <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl pt-3.5">
         <header className="flex items-center justify-between gap-2">
-          <div className="text-xl font-bold tracking-tight">Donely</div>
+          <BrandLogo />
           <div className="flex items-center gap-1.5">
             <LocationSelect
               value={location}

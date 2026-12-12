@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/ui/brand";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -161,7 +162,7 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
             >
               <ArrowLeft className="h-[17px] w-[17px]" />
             </button>
-            <div className="text-xl font-bold tracking-tight">Donely</div>
+            <BrandLogo />
           </div>
           <button
             type="button"

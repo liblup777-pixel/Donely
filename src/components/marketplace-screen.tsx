@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   ArrowLeft,
+  LogIn,
   MapPin,
   MessageSquare,
   Navigation,
@@ -23,6 +24,8 @@ import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { SellCarForm } from "@/components/sell-car-form";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
 import { SellListingForm } from "@/components/sell-listing-form";
+import { AuthModal } from "@/components/auth-modal";
+import { useAuth } from "@/lib/auth";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation } from "@/lib/locations";
 import {
@@ -43,6 +46,7 @@ interface Listing {
   meta: string;
   tags: string[];
   image: string;
+  ownerId?: string | null;
 }
 
 const estateListings: Record<"rent" | "buy", Listing[]> = {
@@ -538,6 +542,8 @@ export function MarketplaceScreen({
   const [selected, setSelected] = useState<Listing | null>(null);
   const [dbListings, setDbListings] = useState<Listing[]>([]);
   const [syncTick, setSyncTick] = useState(0);
+  const [authOpen, setAuthOpen] = useState(false);
+  const { user } = useAuth();
   const isEstate = kind === "estate";
 
   const tabs = isEstate
@@ -600,6 +606,7 @@ export function MarketplaceScreen({
               }`
             : "Цена по запросу";
           return {
+            ownerId: row.owner_id,
             badge: row.deal === "rent" ? "Аренда" : "Продажа",
             price,
             name: row.title,
@@ -635,6 +642,10 @@ export function MarketplaceScreen({
       client.removeChannel(channel);
     };
   }, []);
+
+  const myListings = dbListings.filter(
+    (listing) => listing.ownerId && listing.ownerId === user?.id
+  );
 
   const listings = isEstate
     ? estateTab === "sell"
@@ -740,13 +751,34 @@ export function MarketplaceScreen({
         </div>
 
         {isEstate && estateTab === "sell" ? (
+          !user ? (
+            <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
+                <LogIn className="h-5 w-5" />
+              </div>
+              <h2 className="mt-3 text-lg font-semibold tracking-tight">
+                Войдите, чтобы разместить объект
+              </h2>
+              <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
+                Понадобится только e-mail — пришлём ссылку для входа.
+                Объявление появится у всех покупателей.
+              </p>
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-[#1f4d36] px-5 text-[13.5px] font-semibold text-white"
+              >
+                Войти по e-mail
+              </button>
+            </div>
+          ) : (
           <>
             <SellListingForm
               key={location}
               defaultCity={location}
               onPublished={() => setSyncTick((t) => t + 1)}
             />
-            {dbListings.length > 0 && (
+            {myListings.length > 0 && (
               <section className="mt-8">
                 <h2 className="text-lg font-semibold tracking-tight">
                   Опубликованные объекты
@@ -755,7 +787,7 @@ export function MarketplaceScreen({
                   Видны всем покупателям на вкладке «Купить»
                 </p>
                 <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                  {dbListings.map((listing, index) => (
+                  {myListings.map((listing, index) => (
                     <ListingCard
                       key={`${listing.name}-${index}`}
                       listing={listing}
@@ -766,14 +798,35 @@ export function MarketplaceScreen({
               </section>
             )}
           </>
+          )
         ) : !isEstate && autoTab === "sell" ? (
+          !user ? (
+            <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
+                <LogIn className="h-5 w-5" />
+              </div>
+              <h2 className="mt-3 text-lg font-semibold tracking-tight">
+                Войдите, чтобы продать автомобиль
+              </h2>
+              <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
+                Понадобится только e-mail — пришлём ссылку для входа.
+              </p>
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-[#1f4d36] px-5 text-[13.5px] font-semibold text-white"
+              >
+                Войти по e-mail
+              </button>
+            </div>
+          ) : (
           <>
             <SellCarForm
               key={location}
               defaultCity={location}
               onPublished={() => setSyncTick((t) => t + 1)}
             />
-            {dbListings.length > 0 && (
+            {myListings.length > 0 && (
               <section className="mt-8">
                 <h2 className="text-lg font-semibold tracking-tight">
                   Опубликованные автомобили
@@ -782,7 +835,7 @@ export function MarketplaceScreen({
                   Видны всем покупателям на вкладке «Купить»
                 </p>
                 <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                  {dbListings.map((listing, index) => (
+                  {myListings.map((listing, index) => (
                     <ListingCard
                       key={`${listing.name}-${index}`}
                       listing={listing}
@@ -793,6 +846,7 @@ export function MarketplaceScreen({
               </section>
             )}
           </>
+          )
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
             {listings.map((listing) => (
@@ -805,6 +859,8 @@ export function MarketplaceScreen({
           </div>
         )}
       </div>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </div>
   );
 }

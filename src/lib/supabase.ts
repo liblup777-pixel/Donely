@@ -13,6 +13,7 @@ export const supabase = isSupabaseConfigured
 
 export interface ListingRow {
   id: string;
+  owner_id: string | null;
   kind: "estate" | "auto";
   deal: string;
   title: string;

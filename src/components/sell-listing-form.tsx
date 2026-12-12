@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { locationLabel, regions } from "@/lib/locations";
+import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +77,7 @@ export function SellListingForm({
   defaultCity,
   onPublished,
 }: SellListingFormProps) {
+  const { user } = useAuth();
   const [propertyType, setPropertyType] = useState<PropertyType>("apartment");
   const [rooms, setRooms] = useState("2");
   const [area, setArea] = useState("");
@@ -151,6 +153,7 @@ export function SellListingForm({
     if (supabase) {
       setSaving(true);
       const { error } = await supabase.from("listings").insert({
+        owner_id: user?.id ?? null,
         kind: "estate",
         deal: "sell",
         title,

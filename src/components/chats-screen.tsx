@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 
+import { useAuth } from "@/lib/auth";
 import {
   isSupabaseConfigured,
   supabase,
@@ -259,26 +260,34 @@ export function ChatsScreen({
   const [attachNote, setAttachNote] = useState("");
   const [syncTick, setSyncTick] = useState(0);
   const syncTimer = useRef<number | null>(null);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const seededRef = useRef(false);
 
   const activeChat = chats.find((chat) => chat.id === activeId) ?? null;
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase || !userId) return;
     const client = supabase;
     let cancelled = false;
-    // re-run loader on realtime updates from other devices
-    if (syncTick < 0) return;
 
     const load = async () => {
       const [{ data: chatRows }, { data: messageRows }] = await Promise.all([
-        client.from("chats").select("*").order("updated_at", { ascending: false }),
+        client
+          .from("chats")
+          .select("*")
+          .eq("owner_id", userId)
+          .order("updated_at", { ascending: false }),
         client.from("messages").select("*").order("created_at", { ascending: true }),
       ]);
       if (cancelled) return;
 
       if (!chatRows || chatRows.length === 0) {
+        if (seededRef.current) return;
+        seededRef.current = true;
         const seeds = initialChats.map((chat) => ({
-          id: chat.id,
+          id: `${userId}-${chat.id}`,
+          owner_id: userId,
           initials: chat.initials,
           name: chat.name,
           service: chat.service,
@@ -289,11 +298,11 @@ export function ChatsScreen({
           unread: chat.unread,
           updated_at: new Date().toISOString(),
         }));
-        await client.from("chats").upsert(seeds, { onConflict: "id" });
+        await client.from("chats").insert(seeds);
         const messages = initialChats.flatMap((chat) =>
           chat.messages.map((message, index) => ({
-            id: `seed-${chat.id}-${index}`,
-            chat_id: chat.id,
+            id: `seed-${userId}-${chat.id}-${index}`,
+            chat_id: `${userId}-${chat.id}`,
             out: message.out,
             text: message.text,
             read: Boolean(message.read),
@@ -302,7 +311,8 @@ export function ChatsScreen({
             ).toISOString(),
           }))
         );
-        await client.from("messages").upsert(messages, { onConflict: "id" });
+        await client.from("messages").insert(messages);
+        setSyncTick((tick) => tick + 1);
         return;
       }
 
@@ -343,7 +353,7 @@ export function ChatsScreen({
     return () => {
       cancelled = true;
     };
-  }, [syncTick]);
+  }, [syncTick, userId]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -399,25 +409,15 @@ export function ChatsScreen({
         })
       );
       setActiveId(existing.id);
-      if (supabase) {
+      if (supabase && userId) {
         const client = supabase;
         client
           .from("chats")
-          .upsert(
-            {
-              id: existing.id,
-              initials: existing.initials,
-              name: existing.name,
-              service: existing.service,
-              city: existing.city,
-              status: existing.status,
-              subject: existing.subject,
-              tags: existing.tags,
-              unread: 0,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "id" }
-          )
+          .update({
+            unread: 0,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", existing.id)
           .then(() => undefined);
         if (openTarget.message) {
           client
@@ -432,7 +432,7 @@ export function ChatsScreen({
         }
       }
     } else {
-      const id = `provider-${lower.replace(/[^a-zа-я0-9]+/g, "-")}`;
+      const id = `${userId}-provider-${lower.replace(/[^a-zа-я0-9]+/g, "-")}`;
       const messages = openTarget.message
         ? [{ out: true, read: true, text: openTarget.message, time }]
         : [];
@@ -454,25 +454,21 @@ export function ChatsScreen({
         prev.some((chat) => chat.id === id) ? prev : [newChat, ...prev]
       );
       setActiveId(id);
-      if (supabase) {
+      if (supabase && userId) {
         const client = supabase;
-        client
-          .from("chats")
-          .upsert(
-            {
-              id,
-              initials: newChat.initials,
-              name: newChat.name,
-              service: newChat.service,
-              city: newChat.city,
-              status: newChat.status,
-              subject: newChat.subject,
-              tags: newChat.tags,
-              unread: 0,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "id" }
-          )
+        client.from("chats").insert({
+          id,
+          owner_id: userId,
+          initials: newChat.initials,
+          name: newChat.name,
+          service: newChat.service,
+          city: newChat.city,
+          status: newChat.status,
+          subject: newChat.subject,
+          tags: newChat.tags,
+          unread: 0,
+          updated_at: new Date().toISOString(),
+        })
           .then(() => undefined);
         if (openTarget.message) {
           client
@@ -519,7 +515,7 @@ export function ChatsScreen({
     );
     setActiveId(id);
     setDraft("");
-    if (markRead && supabase) {
+    if (markRead && supabase && userId) {
       supabase
         .from("chats")
         .update({ unread: 0 })
@@ -553,7 +549,7 @@ export function ChatsScreen({
     setDraft("");
 
     const chatId = activeId;
-    if (supabase) {
+    if (supabase && userId) {
       supabase
         .from("messages")
         .insert({ chat_id: chatId, out: true, text, read: false })

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { locationLabel, regions } from "@/lib/locations";
+import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -78,6 +79,7 @@ export function SellCarForm({
   defaultCity,
   onPublished,
 }: SellCarFormProps) {
+  const { user } = useAuth();
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
@@ -148,6 +150,7 @@ export function SellCarForm({
     if (supabase) {
       setSaving(true);
       const { error } = await supabase.from("listings").insert({
+        owner_id: user?.id ?? null,
         kind: "auto",
         deal: "sell",
         title: `${make.trim()} ${model.trim()}`.trim(),

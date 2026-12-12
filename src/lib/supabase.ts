@@ -51,6 +51,7 @@ export interface MessageRow {
 
 export interface ProfileRow {
   slug: string;
+  owner_id: string | null;
   role: "performer" | "client";
   name: string;
   headline: string;

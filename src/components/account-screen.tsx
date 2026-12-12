@@ -1,7 +1,7 @@
 "use client";
 
 import { BrandLogo } from "@/components/ui/brand";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import {
   Bell,
@@ -25,6 +25,7 @@ import { AuthModal } from "@/components/auth-modal";
 import { ListingForm } from "@/components/listing-form";
 import { useAuth } from "@/lib/auth";
 import { regions } from "@/lib/locations";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 export type AccountRole = "performer" | "client";
@@ -91,28 +92,27 @@ interface Profile {
   registeredAt: string;
 }
 
-const defaultProfiles: Record<AccountRole, Profile> = {
-  performer: {
-    name: "Александр Морозов",
-    headline: "Сантехник · мастер на час",
+function blankProfile(): Profile {
+  return {
+    name: "",
+    headline: "",
     city: "limassol",
-    about:
-      "10 лет опыта, работаю по Лимассолу и окрестностям. Свои инструменты, гарантия на работы, выезд в день обращения.",
-    phone: "+357 99 123 456",
+    about: "",
+    phone: "",
     photos: [],
-    registeredAt: "2022-11-04",
-  },
-  client: {
-    name: "Анна Соколова",
-    headline: "Заказчик · ищет проверенных исполнителей",
-    city: "limassol",
-    about:
-      "Снимаю квартиру в Лимассоле. Ищу мастеров для мелкого ремонта, уборки и настройки техники.",
-    phone: "+357 99 654 321",
-    photos: [],
-    registeredAt: "2024-03-18",
-  },
-};
+    registeredAt: "",
+  };
+}
+
+function profilesForUser(user: {
+  created_at?: string;
+} | null): Record<AccountRole, Profile> {
+  const registeredAt = (user?.created_at ?? "").slice(0, 10);
+  return {
+    performer: { ...blankProfile(), registeredAt },
+    client: { ...blankProfile(), registeredAt },
+  };
+}
 
 const MONTHS_GENITIVE = [
   "января",
@@ -388,17 +388,26 @@ function ProfileCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            initialsOf(profile.name)
+            initialsOf(profile.name) || "—"
           )}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="truncate text-[15px] font-bold tracking-tight">
-                {profile.name}
+              <h2
+                className={cn(
+                  "truncate text-[15px] font-bold tracking-tight",
+                  !profile.name && "text-[#8a877f]"
+                )}
+              >
+                {profile.name ||
+                  (role === "performer" ? "Имя исполнителя" : "Ваше имя")}
               </h2>
-              <div className="mt-0.5 text-[12px] text-[#77746d]">
-                {profile.headline}
+              <div className="mt-0.5 line-clamp-2 text-[12px] text-[#77746d]">
+                {profile.headline ||
+                  (role === "performer"
+                    ? "Укажите специализацию — так вас найдут"
+                    : "Заполните профиль, чтобы исполнители знали, кому пишут")}
               </div>
             </div>
             <button
@@ -463,13 +472,85 @@ function AccountScreen({
 }: AccountScreenProps) {
   const [toggles, setToggles] = useState<boolean[]>(schedule.map((item) => item.on));
   const [showForm, setShowForm] = useState(false);
+  const { email, signOut, ready, user } = useAuth();
+  const userId = user?.id ?? null;
   const [profiles, setProfiles] = useState<Record<AccountRole, Profile>>(
-    defaultProfiles
+    profilesForUser(null)
   );
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
-  const { email, signOut, ready } = useAuth();
+  const [profileError, setProfileError] = useState<string | null>(null);
   const isPerformer = role === "performer";
+
+  useEffect(() => {
+    if (!userId || !supabase) {
+      setProfiles(profilesForUser(null));
+      return;
+    }
+    const client = supabase;
+    let active = true;
+    const registeredAt = (user?.created_at ?? new Date().toISOString()).slice(
+      0,
+      10
+    );
+
+    (async () => {
+      const { data } = await client
+        .from("profiles")
+        .select("*")
+        .eq("owner_id", userId);
+      if (!active) return;
+
+      const next = profilesForUser(user);
+      for (const row of data ?? []) {
+        if (row.role !== "performer" && row.role !== "client") continue;
+        next[row.role as AccountRole] = {
+          name: row.name ?? "",
+          headline: row.headline ?? "",
+          city: row.city || "limassol",
+          about: row.about ?? "",
+          phone: row.phone ?? "",
+          photos: Array.isArray(row.photos) ? row.photos : [],
+          registeredAt: (row.registered_at ?? registeredAt).slice(0, 10),
+        };
+      }
+      setProfiles(next);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [userId, user]);
+
+  const saveProfile = async (targetRole: AccountRole, next: Profile) => {
+    setProfiles((prev) => ({ ...prev, [targetRole]: next }));
+    if (!userId || !supabase) return;
+
+    const registeredAt =
+      next.registeredAt || new Date().toISOString().slice(0, 10);
+    const { error } = await supabase.from("profiles").upsert(
+      {
+        slug: `${userId}-${targetRole}`,
+        owner_id: userId,
+        role: targetRole,
+        name: next.name,
+        headline: next.headline,
+        city: next.city,
+        about: next.about,
+        phone: next.phone,
+        photos: next.photos,
+        registered_at: registeredAt,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "slug" }
+    );
+    if (error) {
+      console.error("profile save failed", error);
+      setProfileError(error.message);
+    } else {
+      setProfileError(null);
+    }
+  };
 
   if (showForm) {
     return <ListingForm onClose={() => setShowForm(false)} />;
@@ -491,7 +572,7 @@ function AccountScreen({
               <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-rose-600 ring-2 ring-white" />
             </button>
             <div className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-xs font-bold text-[#6b3f2a]">
-              А
+              {(profiles[role].name || email || "?").slice(0, 1).toUpperCase()}
             </div>
           </div>
         </header>
@@ -545,13 +626,20 @@ function AccountScreen({
           ))}
         </div>
 
+        {profileError && (
+          <p
+            data-profile-error
+            className="mt-2 rounded-xl bg-[#fdecea] px-3 py-2 text-[11.5px] text-[#b42318]"
+          >
+            Не удалось сохранить профиль: {profileError}
+          </p>
+        )}
+
         <ProfileCard
           key={role}
           role={role}
           profile={profiles[role]}
-          onSave={(next) =>
-            setProfiles((prev) => ({ ...prev, [role]: next }))
-          }
+          onSave={(next) => void saveProfile(role, next)}
         />
 
         <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">

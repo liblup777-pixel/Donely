@@ -553,11 +553,13 @@ export function MarketplaceScreen({
       ];
 
   const activeTab = isEstate ? estateTab : autoTab;
-  const dbDeal = isEstate
-    ? estateTab
+  const dbDeals = isEstate
+    ? estateTab === "buy"
+      ? ["buy", "sell"]
+      : [estateTab]
     : autoTab === "buy"
-      ? "sale"
-      : autoTab;
+      ? ["sale", "sell"]
+      : [autoTab];
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
@@ -571,7 +573,7 @@ export function MarketplaceScreen({
         .from("listings")
         .select("*")
         .eq("kind", kind)
-        .eq("deal", dbDeal)
+        .in("deal", dbDeals)
         .order("created_at", { ascending: false });
       if (cancelled || error || !data) return;
       setDbListings(
@@ -616,7 +618,7 @@ export function MarketplaceScreen({
     return () => {
       cancelled = true;
     };
-  }, [kind, dbDeal, isEstate, syncTick]);
+  }, [kind, dbDeals.join(","), isEstate, syncTick]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -738,17 +740,59 @@ export function MarketplaceScreen({
         </div>
 
         {isEstate && estateTab === "sell" ? (
-          <SellListingForm
-          key={location}
-          defaultCity={location}
-          onPublished={() => setSyncTick((t) => t + 1)}
-        />
+          <>
+            <SellListingForm
+              key={location}
+              defaultCity={location}
+              onPublished={() => setSyncTick((t) => t + 1)}
+            />
+            {dbListings.length > 0 && (
+              <section className="mt-8">
+                <h2 className="text-lg font-semibold tracking-tight">
+                  Опубликованные объекты
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Видны всем покупателям на вкладке «Купить»
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                  {dbListings.map((listing, index) => (
+                    <ListingCard
+                      key={`${listing.name}-${index}`}
+                      listing={listing}
+                      onOpen={setSelected}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         ) : !isEstate && autoTab === "sell" ? (
-          <SellCarForm
-          key={location}
-          defaultCity={location}
-          onPublished={() => setSyncTick((t) => t + 1)}
-        />
+          <>
+            <SellCarForm
+              key={location}
+              defaultCity={location}
+              onPublished={() => setSyncTick((t) => t + 1)}
+            />
+            {dbListings.length > 0 && (
+              <section className="mt-8">
+                <h2 className="text-lg font-semibold tracking-tight">
+                  Опубликованные автомобили
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Видны всем покупателям на вкладке «Купить»
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                  {dbListings.map((listing, index) => (
+                    <ListingCard
+                      key={`${listing.name}-${index}`}
+                      listing={listing}
+                      onOpen={setSelected}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
             {listings.map((listing) => (

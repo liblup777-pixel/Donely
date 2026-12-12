@@ -80,6 +80,17 @@ create policy "demo messages" on public.messages for all using (true) with check
 drop policy if exists "demo profiles" on public.profiles;
 create policy "demo profiles" on public.profiles for all using (true) with check (true);
 
+
+-- ---------------------------------------------------------------- grants
+-- Tables created from SQL don't get API roles automatically.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to anon, authenticated;
+alter default privileges in schema public
+  grant usage, select on sequences to anon, authenticated;
+
 -- ---------------------------------------------------------------- storage
 insert into storage.buckets (id, name, public)
 values ('photos', 'photos', true)

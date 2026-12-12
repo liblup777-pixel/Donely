@@ -35,18 +35,22 @@ const panelMotion = {
 export function AuthModal({
   open,
   onClose,
+  initialMode = "login",
 }: {
   open: boolean;
   onClose: () => void;
+  initialMode?: "login" | "signup";
 }) {
   const { signInWithEmail, configured } = useAuth();
   const [email, setEmail] = useState("");
+  const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    setMode(initialMode);
     setState("idle");
     setError(null);
     const onKey = (event: KeyboardEvent) => {
@@ -60,7 +64,7 @@ export function AuthModal({
       document.body.classList.remove("overflow-hidden");
       window.clearTimeout(timer);
     };
-  }, [open, onClose]);
+  }, [open, onClose, initialMode]);
 
   const submit = async () => {
     if (state === "sending") return;
@@ -131,7 +135,7 @@ export function AuthModal({
                     <Check className="h-6 w-6" strokeWidth={2.4} />
                   </div>
                   <h3 className="mt-3 text-[19px] font-bold tracking-tight">
-                    Письмо отправлено
+                    {mode === "signup" ? "Аккаунт создан" : "Письмо отправлено"}
                   </h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-[#6b6861]">
                     Открыли ссылку на{" "}
@@ -164,10 +168,14 @@ export function AuthModal({
                   className="px-5 pb-5 pt-2"
                 >
                   <h3 className="text-[19px] font-bold tracking-tight">
-                    Войти или создать аккаунт
+                    {mode === "signup"
+                      ? "Создать аккаунт"
+                      : "Войти в аккаунт"}
                   </h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-[#6b6861]">
-                    Пришлём ссылку на почту — пароль не нужен.
+                    {mode === "signup"
+                      ? "Введите e-mail — пришлём ссылку, и аккаунт появится автоматически. Пароль не нужен."
+                      : "Пришлём ссылку на почту — пароль не нужен."}
                   </p>
 
                   <label className="mt-4 flex h-12 items-center gap-2 rounded-[14px] border border-[#e2dfd8] bg-white px-3 transition focus-within:border-[#1f4d36]">
@@ -206,11 +214,23 @@ export function AuthModal({
                         Отправляем…
                       </>
                     ) : (
-                      "Получить ссылку"
+                      mode === "signup" ? "Создать аккаунт" : "Получить ссылку"
                     )}
                   </motion.button>
 
-                  <p className="mt-3 text-center text-[11.5px] leading-relaxed text-[#8a877f]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMode((prev) => (prev === "login" ? "signup" : "login"))
+                    }
+                    className="mt-2.5 h-9 w-full rounded-[12px] text-[12.5px] font-medium text-[#1f4d36] transition hover:bg-black/[0.04]"
+                  >
+                    {mode === "login"
+                      ? "Нет аккаунта? Зарегистрироваться"
+                      : "Уже есть аккаунт? Войти"}
+                  </button>
+
+                  <p className="mt-1 text-center text-[11.5px] leading-relaxed text-[#8a877f]">
                     {configured
                       ? "Продолжая, вы соглашаетесь с правилами сервиса."
                       : "Демо-режим: данные хранятся локально."}

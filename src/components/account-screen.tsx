@@ -467,6 +467,7 @@ function AccountScreen({
     defaultProfiles
   );
   const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const { email, signOut, ready } = useAuth();
   const isPerformer = role === "performer";
 
@@ -584,20 +585,35 @@ function AccountScreen({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-[13.5px] font-semibold">
-                  {ready ? "Войдите в аккаунт" : "Проверяем вход…"}
+                  {ready ? "Войдите или зарегистрируйтесь" : "Проверяем вход…"}
                 </div>
                 <div className="mt-0.5 text-[11.5px] text-[#77746d]">
                   Заявки и переписка сохранятся на всех устройствах
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#1f4d36] px-3 text-[11.5px] font-bold text-white"
-              >
-                <LogIn className="h-3 w-3" />
-                Войти
-              </button>
+              <div className="flex shrink-0 flex-col gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("login");
+                    setAuthOpen(true);
+                  }}
+                  className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#1f4d36] px-3 text-[11.5px] font-bold text-white"
+                >
+                  <LogIn className="h-3 w-3" />
+                  Войти
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("signup");
+                    setAuthOpen(true);
+                  }}
+                  className="inline-flex h-8 items-center justify-center rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[11.5px] font-bold text-[#1f4d36]"
+                >
+                  Регистрация
+                </button>
+              </div>
             </div>
           )}
         </section>
@@ -858,7 +874,11 @@ function AccountScreen({
         </div>
       </div>
 
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        initialMode={authMode}
+      />
     </div>
   );
 }

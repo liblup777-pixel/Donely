@@ -40,6 +40,7 @@ import { AppleSelect, PriceSelect } from "@/components/ui/filter-select";
 import { LocationSelect } from "@/components/ui/location-select";
 import { TariffScreen } from "@/components/tariff-screen";
 import { districts, formatMoney, prices, providers } from "@/lib/providers";
+import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { defaultLocation } from "@/lib/locations";
 
 const popular: Action[] = [
@@ -285,6 +286,7 @@ function ServiceSearch({
   onOpenNotifications,
   onOpenChat,
 }: ServiceSearchProps = {}) {
+  const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState(defaultLocation);
   const [filters, setFilters] = useState<ServiceFilterState>({
@@ -383,9 +385,17 @@ function ServiceSearch({
             type="button"
             onClick={onOpenCabinet}
             aria-label="Открыть личный кабинет"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-xs font-bold text-[#6b3f2a] transition hover:brightness-95"
+            className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-xs font-bold text-[#6b3f2a] transition hover:brightness-95"
           >
-            А
+            {profilePhoto ? (
+              <img
+                src={profilePhoto}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              profileInitial
+            )}
           </button>
         </div>
       </header>
@@ -497,17 +507,23 @@ function ServiceSearch({
       ) : (
         <div className="col-span-2 flex flex-col items-center rounded-xl border border-dashed px-4 py-12 text-center">
           <SearchX className="h-6 w-6 text-muted-foreground" />
-          <div className="mt-3 text-sm font-semibold">Ничего не нашлось</div>
-          <div className="mt-1 text-sm text-muted-foreground">
-            Попробуйте изменить запрос, район или цену
+          <div className="mt-3 text-sm font-semibold">
+            {providers.length === 0 ? "Пока нет исполнителей" : "Ничего не нашлось"}
           </div>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="mt-4 rounded-lg border bg-background px-3 py-2 text-sm"
-          >
-            Сбросить фильтры
-          </button>
+          <div className="mt-1 text-sm text-muted-foreground">
+            {providers.length === 0
+              ? "Как только исполнители зарегистрируются, они появятся здесь."
+              : "Попробуйте изменить запрос, район или цену"}
+          </div>
+          {providers.length > 0 && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-4 rounded-lg border bg-background px-3 py-2 text-sm"
+            >
+              Сбросить фильтры
+            </button>
+          )}
         </div>
       )}
 

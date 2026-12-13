@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
+import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import {
   isSupabaseConfigured,
   supabase,
@@ -113,83 +114,6 @@ const translations: Record<string, Record<Exclude<Lang, "ru">, string>> = {
   },
 };
 
-const initialChats: Chat[] = [
-  {
-    id: "ivan",
-    initials: "ИП",
-    name: "Иван Петров",
-    service: "Сантехник",
-    city: "Лимассол",
-    status: "open",
-    subject: "Замена смесителя на кухне",
-    tags: ["Сантехника", "Срочно"],
-    last: "Буду в 10:00, подтверждаю. Инструмент свой.",
-    time: "12:40",
-    unread: 2,
-    messages: [
-      { out: false, text: "Здравствуйте! Нужно поменять смеситель на кухне, старый подтекает.", time: "12:12" },
-      { out: true, read: true, text: "Добрый день! Могу завтра в 10:00. Смеситель у вас есть?", time: "12:18" },
-      { out: false, text: "Да, купил. Вот фото модели.", time: "12:31" },
-      { out: false, text: "Буду в 10:00, подтверждаю. Инструмент свой.", time: "12:40" },
-    ],
-  },
-  {
-    id: "elena",
-    initials: "ЕМ",
-    name: "Елена Морозова",
-    service: "Мастер маникюра",
-    city: "Лимассол",
-    status: "pending",
-    subject: "Маникюр с покрытием, четверг",
-    tags: ["Красота"],
-    last: "Могу приехать на 15 минут раньше.",
-    time: "вчера",
-    unread: 1,
-    messages: [
-      { out: true, read: true, text: "Здравствуйте! Хочу записаться на маникюр с покрытием.", time: "18:02" },
-      { out: false, text: "Добрый вечер! Есть окно в четверг после 18:00.", time: "18:10" },
-      { out: true, read: false, text: "Отлично, давайте в 18:30.", time: "18:12" },
-      { out: false, text: "Могу приехать на 15 минут раньше.", time: "18:15" },
-    ],
-  },
-  {
-    id: "anna",
-    initials: "АЛ",
-    name: "Анна Лебедева",
-    service: "Клининг",
-    city: "Лимассол",
-    status: "open",
-    subject: "Генеральная уборка после ремонта",
-    tags: ["Клининг"],
-    last: "Фотоотчёт после уборки пришлю сюда.",
-    time: "вчера",
-    unread: 0,
-    messages: [
-      { out: true, read: true, text: "Нужна генеральная уборка после ремонта, 2-комнатная.", time: "10:05" },
-      { out: false, text: "Поняла. Приеду со своей техникой, ориентировочно 4 часа.", time: "10:20" },
-      { out: false, text: "Фотоотчёт после уборки пришлю сюда.", time: "10:21" },
-    ],
-  },
-  {
-    id: "maria",
-    initials: "МС",
-    name: "Мария Соколова",
-    service: "Репетитор",
-    city: "Лимассол",
-    status: "closed",
-    subject: "Подготовка к ЕГЭ по математике",
-    tags: ["Обучение"],
-    last: "Домашнее задание отправила на почту.",
-    time: "пн",
-    unread: 0,
-    messages: [
-      { out: true, read: true, text: "Здравствуйте! Нужна подготовка к ЕГЭ по математике.", time: "16:40" },
-      { out: false, text: "Здравствуйте! Первое занятие можем провести в субботу.", time: "16:55" },
-      { out: false, text: "Домашнее задание отправила на почту.", time: "17:10" },
-    ],
-  },
-];
-
 function StatusChip({ status }: { status: ChatStatus }) {
   return (
     <span
@@ -250,7 +174,7 @@ export function ChatsScreen({
   openTarget,
   onOpenTargetHandled,
 }: ChatsScreenProps) {
-  const [chats, setChats] = useState(initialChats);
+  const [chats, setChats] = useState<Chat[]>([]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "pending">("all");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -260,9 +184,9 @@ export function ChatsScreen({
   const [attachNote, setAttachNote] = useState("");
   const [syncTick, setSyncTick] = useState(0);
   const syncTimer = useRef<number | null>(null);
+  const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const seededRef = useRef(false);
 
   const activeChat = chats.find((chat) => chat.id === activeId) ?? null;
 
@@ -281,40 +205,6 @@ export function ChatsScreen({
         client.from("messages").select("*").order("created_at", { ascending: true }),
       ]);
       if (cancelled) return;
-
-      if (!chatRows || chatRows.length === 0) {
-        if (seededRef.current) return;
-        seededRef.current = true;
-        const seeds = initialChats.map((chat) => ({
-          id: `${userId}-${chat.id}`,
-          owner_id: userId,
-          initials: chat.initials,
-          name: chat.name,
-          service: chat.service,
-          city: chat.city,
-          status: chat.status,
-          subject: chat.subject,
-          tags: chat.tags,
-          unread: chat.unread,
-          updated_at: new Date().toISOString(),
-        }));
-        await client.from("chats").insert(seeds);
-        const messages = initialChats.flatMap((chat) =>
-          chat.messages.map((message, index) => ({
-            id: `seed-${userId}-${chat.id}-${index}`,
-            chat_id: `${userId}-${chat.id}`,
-            out: message.out,
-            text: message.text,
-            read: Boolean(message.read),
-            created_at: new Date(
-              Date.now() - (chat.messages.length - index) * 60000
-            ).toISOString(),
-          }))
-        );
-        await client.from("messages").insert(messages);
-        setSyncTick((tick) => tick + 1);
-        return;
-      }
 
       const byChat = new Map<string, Message[]>();
       (messageRows as MessageRow[] | null)?.forEach((message) => {
@@ -632,9 +522,17 @@ export function ChatsScreen({
               type="button"
               onClick={onOpenCabinet}
               aria-label="Открыть личный кабинет"
-              className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-[11px] font-bold text-[#6b3f2a]"
+              className="flex h-[34px] w-[34px] items-center justify-center overflow-hidden rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-[11px] font-bold text-[#6b3f2a]"
             >
-              А
+              {profilePhoto ? (
+                <img
+                  src={profilePhoto}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                profileInitial
+              )}
             </button>
             <button
               type="button"
@@ -687,8 +585,10 @@ export function ChatsScreen({
 
             <div className="max-h-[452px] overflow-y-auto">
               {visible.length === 0 && (
-                <div className="px-3.5 py-7 text-center text-xs text-[#8a877f]">
-                  Ничего не нашлось
+                <div className="px-4 py-8 text-center text-xs leading-relaxed text-[#8a877f]">
+                  {chats.length === 0
+                    ? "Пока нет диалогов. Напишите исполнителю из поиска или объявления — переписка появится здесь."
+                    : "Ничего не нашлось"}
                 </div>
               )}
               {visible.map((chat) => (

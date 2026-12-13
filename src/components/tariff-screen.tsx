@@ -1,16 +1,12 @@
 "use client";
 
 import { BrandLogo } from "@/components/ui/brand";
-import { useState } from "react";
 import {
   ArrowLeft,
   BadgeCheck,
-  Building2,
   Rocket,
   Zap,
 } from "lucide-react";
-
-import { cn } from "@/lib/utils";
 
 interface TariffScreenProps {
   open: boolean;
@@ -21,60 +17,54 @@ const plans = [
   {
     tag: "Старт",
     name: "Базовый",
-    price: "€0,997",
+    price: "$0,99",
     period: "/ мес",
-    description: "Попробовать платформу и получить первых клиентов.",
-    features: ["Профиль в поиске", "3 окна записи в месяц", "Базовый чат"],
-    cta: "Подключить за €0,997",
-    note: "Оплата в EUR",
-    featured: false,
+    description: "Чтобы разместить первые объявления и познакомиться с Donely.",
+    features: [
+      "2 объявления одновременно",
+      "До 5 фотографий в каждом объявлении",
+      "Без бустинга и приоритета в поиске",
+      "Без бейджа «Проверен»",
+      "Без расширенной статистики в кабинете",
+    ],
   },
   {
     tag: "Популярный",
     name: "Business",
-    price: "€9,99",
+    price: "$9,99",
     period: "/ мес",
-    description: "Для активных мастеров, которые работают каждый день.",
+    description: "Для тех, кто размещает объявления регулярно.",
     features: [
-      "Безлимитные окна записи",
-      "Прайс-лист и статистика",
+      "Бейдж «Проверен» на объявлениях",
+      "До 20 объявлений; далее $1,99 за каждое",
       "Приоритет в поиске",
-      "Автоперевод в чате",
-      "Бейдж «Проверен»",
+      "До 30 фотографий в каждом объявлении",
+      "Статистика в личном кабинете",
     ],
-    cta: "Выбрать Business",
-    note: "Бейдж «Проверен» включён",
-    featured: true,
   },
   {
     tag: "Premium",
-    name: "Агентство",
-    price: "€49,99",
+    name: "Premium",
+    price: "$49,99",
     period: "/ мес",
-    description: "Для агентств и команд с несколькими сотрудниками.",
+    description: "Для агентств и команд, которым нужен максимум.",
     features: [
       "Всё из Business",
-      "Бустинг 7 дней каждый месяц",
-      "Бейдж «Срочный выезд»",
-      "Баннер на главной",
+      "Неограниченное количество объявлений и фото",
+      "3 бесплатных бустинга в месяц на 1 неделю",
+      "Доступ для 5 пользователей в одной учётной записи",
+      "Бейдж «Срочный выезд» или «Срочная продажа»",
     ],
-    cta: "Выбрать Premium",
-    note: "До 5 сотрудников",
-    featured: false,
   },
 ];
 
 const boosts = [
-  { days: "3", price: "€4" },
-  { days: "7", price: "€8" },
-  { days: "14", price: "€14" },
+  { days: "3 дня", price: "$4,99" },
+  { days: "7 дней", price: "$7,99" },
+  { days: "14 дней", price: "$14,99" },
 ];
 
 function TariffScreen({ open, onClose }: TariffScreenProps) {
-  const [boost, setBoost] = useState("7");
-  const [urgent, setUrgent] = useState(false);
-  const [plan, setPlan] = useState<string | null>(null);
-
   if (!open) return null;
 
   return (
@@ -94,13 +84,13 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
 
         <div className="mt-5">
           <h1 className="text-[32px] font-bold leading-none tracking-[-0.045em]">
-            Тариф и продвижение
+            Тарифы и продвижение
           </h1>
           <p className="mt-2 text-[13.5px] text-[#77746d]">
-            Подписка для мастеров и бизнеса. Отмена в любой момент.
+            Оплата пока не подключена — тарифы скоро станут доступны.
           </p>
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e6efe9] px-2.5 py-1 text-[11.5px] font-semibold text-[#1f4d36]">
-            ● Оплата в EUR · без скрытых списаний
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e9e8e4] px-2.5 py-1 text-[11.5px] font-semibold text-[#8a877f]">
+            ● Оплата временно недоступна
           </span>
         </div>
 
@@ -108,54 +98,32 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
           {plans.map((item) => (
             <article
               key={item.name}
-              className={cn(
-                "flex flex-col rounded-[18px] border p-3.5",
-                item.featured
-                  ? "border-[#1b4530] bg-gradient-to-br from-[#255c40] to-[#1b4530] text-white shadow-[0_16px_34px_-22px_rgba(24,68,46,0.9)]"
-                  : "border-[#eae8e3] bg-white"
-              )}
+              className="flex flex-col rounded-[18px] border border-[#eae8e3] bg-white p-3.5"
             >
-              <span
-                className={cn(
-                  "self-start rounded-full px-2 py-0.5 text-[10.5px] font-bold",
-                  item.featured
-                    ? "bg-white/15 text-white"
-                    : "bg-[#f1efe9] text-[#6b6861]"
-                )}
-              >
+              <span className="self-start rounded-full bg-[#f1efe9] px-2 py-0.5 text-[10.5px] font-bold text-[#8a877f]">
                 {item.tag}
               </span>
               <div className="mt-2.5 text-base font-bold tracking-tight">
                 {item.name}
               </div>
               <div className="mt-1.5 flex items-baseline gap-1">
-                <b className="text-[30px] font-bold leading-none tracking-tight">
+                <b className="text-[30px] font-bold leading-none tracking-tight text-[#55524c]">
                   {item.price}
                 </b>
-                <span
-                  className={cn(
-                    "text-[11.5px]",
-                    item.featured ? "text-white/70" : "text-[#8a877f]"
-                  )}
-                >
+                <span className="text-[11.5px] text-[#a3a099]">
                   {item.period}
                 </span>
               </div>
-              <p
-                className={cn(
-                  "mt-1.5 text-[11.5px] leading-snug",
-                  item.featured ? "text-white/75" : "text-[#77746d]"
-                )}
-              >
+              <p className="mt-1.5 text-[11.5px] leading-snug text-[#8a877f]">
                 {item.description}
               </p>
               <ul className="mt-3 grid gap-1.5">
                 {item.features.map((feature) => (
                   <li
                     key={feature}
-                    className="relative pl-4 text-[11.5px] leading-tight"
+                    className="relative pl-4 text-[11.5px] leading-tight text-[#77746d]"
                   >
-                    <span className="absolute left-0 top-0 text-[#1f4d36]">
+                    <span className="absolute left-0 top-0 text-[#b9b6af]">
                       ✓
                     </span>
                     {feature}
@@ -165,23 +133,14 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
               <div className="mt-auto pt-3.5">
                 <button
                   type="button"
-                  onClick={() => setPlan(item.name)}
-                  className={cn(
-                    "h-[34px] w-full rounded-[10px] text-xs font-bold",
-                    item.featured
-                      ? "bg-white text-[#1b4530]"
-                      : "border border-[#dcd9d3] bg-white text-[#171717]"
-                  )}
+                  disabled
+                  aria-disabled="true"
+                  className="h-[34px] w-full cursor-not-allowed rounded-[10px] border border-[#e6e4df] bg-[#f4f3ef] text-xs font-bold text-[#b0ada6]"
                 >
-                  {plan === item.name ? "Выбрано" : item.cta}
+                  Скоро
                 </button>
-                <small
-                  className={cn(
-                    "mt-1.5 block text-center text-[10px]",
-                    item.featured ? "text-white/60" : "text-[#a3a099]"
-                  )}
-                >
-                  {item.note}
+                <small className="mt-1.5 block text-center text-[10px] text-[#b0ada6]">
+                  Оплата пока не подключена
                 </small>
               </div>
             </article>
@@ -191,128 +150,61 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
         <section className="mt-6">
           <div className="mb-2.5 flex items-baseline justify-between gap-3">
             <h2 className="text-base font-bold tracking-tight">
-              Продвижение профиля
+              Продвижение объявления
             </h2>
-            <span className="text-xs text-[#8a877f]">Pay-per-use</span>
+            <span className="text-xs text-[#a3a099]">Оплата недоступна</span>
           </div>
 
           <div className="grid gap-2.5 sm:grid-cols-2">
             <article className="rounded-2xl border border-[#eae8e3] bg-white p-3.5">
-              <div className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#e6efe9] text-[#1f4d36]">
+              <div className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#f1efe9] text-[#8a877f]">
                 <Rocket className="h-4 w-4" />
               </div>
-              <h3 className="mt-2.5 text-[13.5px] font-bold">
-                Бустинг профиля
-              </h3>
+              <h3 className="mt-2.5 text-[13.5px] font-bold">Бустинг объявления</h3>
               <p className="mt-1 text-[11.5px] leading-snug text-[#77746d]">
-                Поднимает карточку на первые позиции в категории.
+                Поднимает объявление в топ выдачи на выбранный срок.
               </p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <div className="mt-2.5 grid grid-cols-3 gap-1.5">
                 {boosts.map((item) => (
-                  <button
+                  <span
                     key={item.days}
-                    type="button"
-                    onClick={() => setBoost(item.days)}
-                    className={cn(
-                      "h-[30px] rounded-[9px] border px-2.5 text-[11.5px] font-semibold",
-                      boost === item.days
-                        ? "border-[#1f4d36] bg-[#1f4d36] text-white"
-                        : "border-[#dcd9d3] bg-white text-[#171717]"
-                    )}
+                    className="flex h-[44px] cursor-not-allowed flex-col items-center justify-center rounded-[9px] border border-[#e6e4df] bg-[#f4f3ef] text-[10.5px] font-semibold text-[#a3a099]"
                   >
-                    {item.days} дней{" "}
-                    <b className={boost === item.days ? "text-[#a9d8bd]" : "text-[#1f4d36]"}>
-                      {item.price}
-                    </b>
-                  </button>
+                    {item.days}
+                    <b className="text-[11.5px] text-[#8a877f]">{item.price}</b>
+                  </span>
                 ))}
               </div>
             </article>
 
             <article className="rounded-2xl border border-[#eae8e3] bg-white p-3.5">
-              <div className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#e6efe9] text-[#1f4d36]">
+              <div className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#f1efe9] text-[#8a877f]">
                 <Zap className="h-4 w-4" />
               </div>
               <h3 className="mt-2.5 text-[13.5px] font-bold">
                 Бейдж «Срочный выезд»
               </h3>
               <p className="mt-1 text-[11.5px] leading-snug text-[#77746d]">
-                Цветное выделение в выдаче для мастеров, готовых приехать за
-                час.
+                Выделяет объявление в выдаче: срочный выезд или срочная продажа.
               </p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setUrgent((value) => !value)}
-                  className={cn(
-                    "h-[30px] rounded-[9px] border px-2.5 text-[11.5px] font-semibold",
-                    urgent
-                      ? "border-[#1f4d36] bg-[#1f4d36] text-white"
-                      : "border-[#dcd9d3] bg-white text-[#171717]"
-                  )}
-                >
-                  {urgent ? "Включено" : "Включить"}{" "}
-                  <b className={urgent ? "text-[#a9d8bd]" : "text-[#1f4d36]"}>
-                    €3 / нед
-                  </b>
-                </button>
+              <div className="mt-2.5">
+                <span className="inline-flex h-[34px] cursor-not-allowed items-center gap-1.5 rounded-[9px] border border-[#e6e4df] bg-[#f4f3ef] px-2.5 text-[11.5px] font-semibold text-[#a3a099]">
+                  Неделя
+                  <b className="text-[#8a877f]">$5,99</b>
+                </span>
               </div>
             </article>
-          </div>
-
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-br from-[#1f4d36] to-[#2c6a4a] p-3.5 text-white">
-            <div>
-              <span className="text-[9.5px] font-bold uppercase tracking-wider text-white/60">
-                Реклама
-              </span>
-              <h3 className="mt-1 text-sm font-bold">
-                Баннер на главной странице
-              </h3>
-              <p className="mt-1 text-[11.5px] text-white/75">
-                Застройщики, автосалоны и медцентры · €50 за 1 000 показов
-              </p>
-            </div>
-            <button
-              type="button"
-              className="h-8 shrink-0 rounded-[9px] bg-white px-3 text-[11.5px] font-bold text-[#1f4d36]"
-            >
-              Разместить
-            </button>
-          </div>
-
-          <div className="mt-2.5 flex items-center gap-3 rounded-[14px] border border-dashed border-[#d8d5ce] bg-white p-3.5">
-            <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] bg-[#eef3ef] text-[#1f4d36]">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-[9px] font-bold uppercase tracking-wider text-[#a3a099]">
-                Пример баннера
-              </div>
-              <h4 className="text-[13px] font-bold">
-                Медицинский центр в Лимассоле
-              </h4>
-              <p className="text-[11px] text-[#8a877f]">
-                Диагностика и приём специалистов без очереди
-              </p>
-            </div>
-            <button
-              type="button"
-              className="h-[30px] shrink-0 rounded-[9px] border border-[#dcd9d3] bg-white px-2.5 text-[11px] font-semibold"
-            >
-              Подробнее
-            </button>
           </div>
         </section>
 
         <p className="mt-5 text-[11px] leading-relaxed text-[#a3a099]">
-          Цены указаны в евро с учётом налога. Бустинг и бейдж действуют до
-          конца оплаченного периода и не продлеваются автоматически. Баннерная
-          реклама согласуется с менеджером.
+          Цены указаны в долларах США. Когда подключим оплату, тарифы и
+          продвижение можно будет активировать прямо здесь.
         </p>
 
         <div className="mt-5 flex items-center gap-2 text-xs text-[#8a877f]">
           <BadgeCheck className="h-3.5 w-3.5" />
-          Подписка активируется сразу после оплаты
+          Способы оплаты настраиваются
         </div>
       </div>
     </div>

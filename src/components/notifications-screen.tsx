@@ -61,74 +61,7 @@ const kindMeta: Record<
   },
 };
 
-const initialNotifications: AppNotification[] = [
-  {
-    id: "n1",
-    kind: "booking",
-    title: "Бронирование подтверждено",
-    text: "Иван Петров подтвердил визит завтра в 10:00. Адрес: Гермасойя, ул. Амафунтос, 12.",
-    from: "Иван Петров",
-    fromRole: "Сантехник · проверенный исполнитель",
-    initials: "ИП",
-    time: "Сегодня, 14:32",
-    unread: true,
-  },
-  {
-    id: "n2",
-    kind: "message",
-    title: "Новое сообщение в чате",
-    text: "«Могу приехать на 15 минут раньше — удобно?»",
-    from: "Елена Морозова",
-    fromRole: "Мастер маникюра",
-    initials: "ЕМ",
-    time: "Сегодня, 12:40",
-    unread: true,
-  },
-  {
-    id: "n3",
-    kind: "review",
-    title: "Новый отзыв о вас",
-    text: "Анна Лебедева поставила 5 звёзд: «Уборка после ремонта — идеально, всё аккуратно».",
-    from: "Анна Лебедева",
-    fromRole: "Клиент · заказ № 4821",
-    initials: "АЛ",
-    time: "Вчера, 18:05",
-    unread: true,
-  },
-  {
-    id: "n4",
-    kind: "payment",
-    title: "Оплата тарифа Business",
-    text: "Списано €29 за продление подписки. Следующее списание — 12 января.",
-    from: "Donely",
-    fromRole: "Платёжный сервис",
-    initials: "DN",
-    time: "2 декабря, 09:15",
-    unread: false,
-  },
-  {
-    id: "n5",
-    kind: "promo",
-    title: "Совет по объявлению",
-    text: "Добавьте ещё 2 фото к объявлению «Ремонт смесителя» — так его открывают на 34% чаще.",
-    from: "Команда Donely",
-    fromRole: "Подсказки и статистика",
-    initials: "DN",
-    time: "30 ноября, 11:00",
-    unread: false,
-  },
-  {
-    id: "n6",
-    kind: "booking",
-    title: "Бронирование ожидает подтверждения",
-    text: "Клиент ждёт ответа по записи на 9 декабря, 18:30. Выезд к клиенту.",
-    from: "Елена Морозова",
-    fromRole: "Мастер маникюра",
-    initials: "ЕМ",
-    time: "29 ноября, 16:48",
-    unread: false,
-  },
-];
+const initialNotifications: AppNotification[] = [];
 
 interface NotificationsScreenProps {
   onClose: () => void;
@@ -220,9 +153,13 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
         {visible.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white px-4 py-12 text-center">
             <CheckCheck className="mx-auto h-8 w-8 text-[#1f4d36]" />
-            <div className="mt-3 text-sm font-bold">Нет непрочитанных</div>
+            <div className="mt-3 text-sm font-bold">
+              {items.length === 0 ? "Пока нет уведомлений" : "Нет непрочитанных"}
+            </div>
             <p className="mt-1 text-xs text-[#8a877f]">
-              Новые уведомления появятся здесь.
+              {items.length === 0
+                ? "Здесь появятся сообщения о бронированиях, отзывах и оплатах."
+                : "Новые уведомления появятся здесь."}
             </p>
           </div>
         ) : (

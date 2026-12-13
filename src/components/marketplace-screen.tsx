@@ -5,20 +5,17 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   ArrowLeft,
+  Building2,
   LogIn,
   MapPin,
   MessageSquare,
   Navigation,
-  Phone,
-  Star,
 } from "lucide-react";
 
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import {
   DetailSection,
   InfoRows,
-  PriceCompare,
-  ReviewList,
 } from "@/components/ui/listing-sections";
 import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
@@ -27,18 +24,25 @@ import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase"
 import { SellListingForm } from "@/components/sell-listing-form";
 import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/lib/auth";
+import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation } from "@/lib/locations";
 import {
   cyprusUserCoords,
   cyprusUserLabel,
-  formatEuro,
   listingInsights,
 } from "@/lib/listings";
 
 import { cn } from "@/lib/utils";
 
 type MarketKind = "estate" | "auto";
+
+const listingThemes = [
+  "210 45% 28%",
+  "150 45% 26%",
+  "230 42% 30%",
+  "30 48% 30%",
+];
 
 interface Listing {
   badge: string;
@@ -47,173 +51,10 @@ interface Listing {
   meta: string;
   tags: string[];
   image: string;
+  photos?: string[];
+  description?: string | null;
   ownerId?: string | null;
 }
-
-const estateListings: Record<"rent" | "buy", Listing[]> = {
-  rent: [
-    {
-      badge: "Аренда",
-      price: "€1 200 / мес",
-      name: "2-комн. квартира",
-      meta: "Лимассол · Гермасойя",
-      tags: ["78 м²", "2 спальни", "мебель"],
-      image:
-        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Аренда",
-      price: "€2 400 / мес",
-      name: "Вилла с бассейном",
-      meta: "Пафос · Хлорака",
-      tags: ["180 м²", "4 спальни", "бассейн"],
-      image:
-        "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Аренда",
-      price: "€650 / мес",
-      name: "Студия",
-      meta: "Никосия · центр",
-      tags: ["38 м²", "1 комната"],
-      image:
-        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Аренда",
-      price: "€900 / мес",
-      name: "Таунхаус",
-      meta: "Ларнака · Финикудес",
-      tags: ["110 м²", "3 спальни"],
-      image:
-        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-    },
-  ],
-  buy: [
-    {
-      badge: "Продажа",
-      price: "€285 000",
-      name: "2-комн. квартира",
-      meta: "Лимассол · Гермасойя",
-      tags: ["78 м²", "2 спальни", "вид на море"],
-      image:
-        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Продажа",
-      price: "€520 000",
-      name: "Вилла",
-      meta: "Пафос · Хлорака",
-      tags: ["180 м²", "4 спальни", "бассейн"],
-      image:
-        "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Продажа",
-      price: "€180 000",
-      name: "Апартаменты",
-      meta: "Никосия · Энгоми",
-      tags: ["62 м²", "1 спальня"],
-      image:
-        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Продажа",
-      price: "€340 000",
-      name: "Пентхаус",
-      meta: "Ларнака · центр",
-      tags: ["95 м²", "2 спальни", "терраса"],
-      image:
-        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-    },
-  ],
-};
-
-const autoListings: Record<"rent" | "sale", Listing[]> = {
-  rent: [
-    {
-      badge: "Аренда",
-      price: "€35 / день",
-      name: "Toyota Corolla 2022",
-      meta: "Лимассол · аэропорт",
-      tags: ["автомат", "5 мест", "бензин"],
-      image:
-        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Аренда",
-      price: "€45 / день",
-      name: "Nissan Qashqai 2021",
-      meta: "Пафос · центр",
-      tags: ["автомат", "5 мест", "кроссовер"],
-      image:
-        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Аренда",
-      price: "€15 / день",
-      name: "Скутер Vespa",
-      meta: "Айя-Напа",
-      tags: ["автомат", "2 места"],
-      image:
-        "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Аренда",
-      price: "€60 / день",
-      name: "Багги CFMoto",
-      meta: "Протарас",
-      tags: ["2 места", "offroad"],
-      image:
-        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80",
-    },
-  ],
-  sale: [
-    {
-      badge: "Продажа",
-      price: "€24 500",
-      name: "BMW 320i 2019",
-      meta: "Лимассол",
-      tags: ["78 000 км", "автомат", "бензин"],
-      image:
-        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Продажа",
-      price: "€32 000",
-      name: "Toyota RAV4 2021",
-      meta: "Никосия",
-      tags: ["54 000 км", "гибрид", "автомат"],
-      image:
-        "https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Продажа",
-      price: "€21 500",
-      name: "Mercedes C200 2018",
-      meta: "Ларнака",
-      tags: ["96 000 км", "автомат", "дизель"],
-      image:
-        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      badge: "Продажа",
-      price: "€19 800",
-      name: "Kia Sportage 2020",
-      meta: "Пафос",
-      tags: ["62 000 км", "автомат", "бензин"],
-      image:
-        "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80",
-    },
-  ],
-};
-
-const listingThemes = [
-  "210 45% 28%",
-  "150 45% 26%",
-  "230 42% 30%",
-  "30 48% 30%",
-];
 
 function ListingCard({
   listing,
@@ -261,14 +102,22 @@ function ListingDetail({
   onBack: () => void;
 }) {
   const [city] = listing.meta.split(" · ");
+  const photos =
+    listing.photos && listing.photos.length > 0
+      ? listing.photos
+      : [listing.image];
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const info = listingInsights(listing, isEstate, index);
   const theme = listingThemes[index % listingThemes.length];
-  const seller = isEstate
-    ? { initials: "ДН", name: "Домус Недвижимость", meta: `Агентство · ${city}`, phone: "+357 99 123 456" }
-    : { initials: "CM", name: "Cyprus Motors", meta: `Аренда и продажа · ${city}`, phone: "+357 99 654 321" };
+  const seller = {
+    initials: "ВЫ",
+    name: "Автор объявления",
+    meta: `Частное лицо · ${city}`,
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -287,15 +136,8 @@ function ListingDetail({
     setToast("Сообщение отправлено");
   };
 
-  const description = `${listing.name} в ${city}. ${
-    listing.badge === "Аренда"
-      ? isEstate
-        ? "Долгосрочная аренда, объект готов к заселению."
-        : "Аренда без скрытых платежей, страховка включена."
-      : isEstate
-        ? "Продажа напрямую от собственника, документы готовы к сделке."
-        : "Продажа с проверенной историей и полным пакетом документов."
-  } ${listing.tags.join(", ")}. Показ по договорённости.`;
+  const description =
+    listing.description?.trim() || "Описание не указано.";
 
   const params: Array<[string, string]> = [
     ["Тип", listing.badge],
@@ -322,12 +164,13 @@ function ListingDetail({
 
       <div className="mx-auto w-full max-w-xl md:max-w-3xl md:px-4 lg:max-w-5xl xl:max-w-6xl">
         <div
-          className="relative aspect-[16/10] w-full overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
+          className="relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
           style={{ "--theme-color": theme } as CSSProperties}
+          onClick={() => setLightbox(true)}
         >
           <div
             className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${listing.image})` }}
+            style={{ backgroundImage: `url(${photos[photoIndex]})` }}
           />
           <div
             className="absolute inset-0"
@@ -344,16 +187,44 @@ function ListingDetail({
               {listing.name}
             </h1>
             <div className="mt-0.5 text-xs text-white/75 md:text-sm">
-              {listing.meta} · {info.mapLabel.split(" · ")[0]} от вас
+              {listing.meta}
             </div>
-          </div>
-          <div className="absolute right-3.5 top-3.5 flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-1 text-xs font-semibold backdrop-blur-md md:right-5 md:top-5 md:text-sm">
-            <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
-            {info.rating.toFixed(1)} · {info.reviewsCount}
           </div>
           <div className="absolute bottom-4 right-4 rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold md:bottom-6 md:right-6 md:px-3.5 md:py-2 md:text-sm">
             {listing.price}
           </div>
+
+          {photos.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Предыдущее фото"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setPhotoIndex(
+                    (index) => (index - 1 + photos.length) % photos.length
+                  );
+                }}
+                className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-lg backdrop-blur-md md:left-4"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                aria-label="Следующее фото"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setPhotoIndex((index) => (index + 1) % photos.length);
+                }}
+                className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-lg backdrop-blur-md md:right-4"
+              >
+                ›
+              </button>
+              <span className="absolute right-3 top-3 rounded-full bg-black/35 px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md md:right-4 md:top-4">
+                {photoIndex + 1} / {photos.length}
+              </span>
+            </>
+          )}
         </div>
 
       </div>
@@ -377,15 +248,6 @@ function ListingDetail({
               ))}
             </ul>
           </DetailSection>
-
-          <PriceCompare
-            price={info.price}
-            priceLabel={listing.price}
-            unit={info.unit}
-            market={info.market}
-            format={formatEuro}
-            marketHint={info.marketHint}
-          />
 
           <DetailSection
             title={isEstate ? "Район" : "Где забрать"}
@@ -420,28 +282,17 @@ function ListingDetail({
             </div>
           </DetailSection>
 
-          <DetailSection title={isEstate ? "Отзывы арендаторов и покупателей" : "Отзывы клиентов"}>
-            <ReviewList reviews={info.reviews} />
-          </DetailSection>
-
-          <DetailSection title="Продавец" className="mb-0">
+          <DetailSection title="Автор объявления" className="mb-0">
             <div className="flex items-center gap-3 rounded-xl border bg-white p-3.5">
               <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-[#e6efe9] text-xs font-bold text-[#1f4d36]">
                 {seller.initials}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-bold">{seller.name}</span>
-                <span className="mt-0.5 flex items-center gap-1 text-[11.5px] text-[#77746d]">
-                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                  {info.rating.toFixed(1)} · {seller.meta}
+                <span className="mt-0.5 text-[11.5px] text-[#77746d]">
+                  {seller.meta}
                 </span>
               </span>
-              <a
-                href={`tel:${seller.phone.replace(/\s/g, "")}`}
-                className="hidden flex-none text-[12.5px] font-bold text-[#1f4d36] min-[400px]:block"
-              >
-                {seller.phone}
-              </a>
             </div>
           </DetailSection>
 
@@ -462,13 +313,6 @@ function ListingDetail({
             <MessageSquare className="h-4 w-4" />
             Написать
           </button>
-          <a
-            href={`tel:${seller.phone.replace(/\s/g, "")}`}
-            className="flex h-[42px] items-center justify-center gap-1.5 rounded-[11px] border border-[#e7e5e4] bg-white px-4 text-sm font-semibold"
-          >
-            <Phone className="h-4 w-4" />
-            Позвонить
-          </a>
         </div>
       </div>
 
@@ -517,6 +361,61 @@ function ListingDetail({
         </div>
       )}
 
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            type="button"
+            aria-label="Закрыть"
+            onClick={() => setLightbox(false)}
+            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-xl text-white backdrop-blur-md"
+          >
+            ×
+          </button>
+          <div
+            className="relative flex h-full w-full items-center justify-center"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <img
+              src={photos[photoIndex]}
+              alt={`${listing.name} — фото ${photoIndex + 1}`}
+              className="max-h-full max-w-full rounded-xl object-contain"
+            />
+            {photos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Предыдущее фото"
+                  onClick={() =>
+                    setPhotoIndex(
+                      (index) => (index - 1 + photos.length) % photos.length
+                    )
+                  }
+                  className="absolute left-1 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-2xl text-white backdrop-blur-md md:left-4"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  aria-label="Следующее фото"
+                  onClick={() =>
+                    setPhotoIndex((index) => (index + 1) % photos.length)
+                  }
+                  className="absolute right-1 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-2xl text-white backdrop-blur-md md:right-4"
+                >
+                  ›
+                </button>
+                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                  {photoIndex + 1} / {photos.length}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {toast && (
         <div className="fixed bottom-20 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-[#171717] px-3.5 py-2 text-xs text-white">
           {toast}
@@ -545,6 +444,7 @@ export function MarketplaceScreen({
   const [syncTick, setSyncTick] = useState(0);
   const [authOpen, setAuthOpen] = useState(false);
   const { user } = useAuth();
+  const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
   const isEstate = kind === "estate";
 
   const tabs = isEstate
@@ -601,6 +501,7 @@ export function MarketplaceScreen({
                 details.fuel,
                 details.gearbox,
               ].filter(Boolean) as string[];
+          const photos = (row.photos ?? []).filter(Boolean);
           const price = row.price
             ? `€${row.price.toLocaleString("ru-RU")}${
                 row.deal === "rent" ? " / мес" : ""
@@ -608,13 +509,15 @@ export function MarketplaceScreen({
             : "Цена по запросу";
           return {
             ownerId: row.owner_id,
+            description: row.description,
             badge: row.deal === "rent" ? "Аренда" : "Продажа",
             price,
             name: row.title,
             meta: row.address ? `${row.city} · ${row.address}` : row.city,
             tags: tags.slice(0, 3),
+            photos,
             image:
-              row.photos?.[0] ??
+              photos[0] ??
               (kind === "estate"
                 ? "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"
                 : "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"),
@@ -648,13 +551,8 @@ export function MarketplaceScreen({
     (listing) => listing.ownerId && listing.ownerId === user?.id
   );
 
-  const listings = isEstate
-    ? estateTab === "sell"
-      ? []
-      : [...dbListings, ...estateListings[estateTab]]
-    : autoTab === "sell"
-      ? []
-      : [...dbListings, ...autoListings[autoTab === "buy" ? "sale" : "rent"]];
+  const listings =
+    (isEstate ? estateTab : autoTab) === "sell" ? [] : dbListings;
 
   if (selected) {
     return (
@@ -703,9 +601,17 @@ export function MarketplaceScreen({
               type="button"
               onClick={onOpenCabinet}
               aria-label="Открыть личный кабинет"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-xs font-bold text-[#6b3f2a]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e0bba7] bg-[#e9c9b6] text-xs font-bold text-[#6b3f2a]"
             >
-              А
+              {profilePhoto ? (
+                <img
+                  src={profilePhoto}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                profileInitial
+              )}
             </button>
             <button
               type="button"
@@ -849,15 +755,31 @@ export function MarketplaceScreen({
           </>
           )
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
-            {listings.map((listing) => (
-              <ListingCard
-                key={listing.name}
-                listing={listing}
-                onOpen={setSelected}
-              />
-            ))}
-          </div>
+          <>
+            {listings.length === 0 && (
+              <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-8 text-center">
+                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
+                  <Building2 className="h-5 w-5" />
+                </div>
+                <h2 className="mt-3 text-lg font-semibold tracking-tight">
+                  Пока нет объявлений
+                </h2>
+                <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
+                  Здесь появятся реальные объекты, которые разместят
+                  пользователи. Станьте первым — нажмите «Продать».
+                </p>
+              </div>
+            )}
+            <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
+              {listings.map((listing) => (
+                <ListingCard
+                  key={listing.name}
+                  listing={listing}
+                  onOpen={setSelected}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
 

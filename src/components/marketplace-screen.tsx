@@ -21,6 +21,7 @@ import {
 import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { LanguageSelect } from "@/components/ui/language-select";
+import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
 import { SellCarForm } from "@/components/sell-car-form";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
@@ -149,8 +150,7 @@ function ListingDetail({
     const text = message.trim();
     if (!text) return;
     setComposerOpen(false);
-    setMessage("");
-    void onSend(text).then(() => setToast("Сообщение отправлено"));
+    void onSend(text).then(() => { setMessage(""); setToast("Сообщение отправлено"); }).catch(() => setToast("Не удалось отправить сообщение"));
   };
 
   const description =
@@ -314,6 +314,7 @@ function ListingDetail({
             </div>
           </DetailSection>
 
+          {listing.id && <ListingActions id={listing.id} owner={listing.ownerId}/>}
           <div className="mt-5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5" />
@@ -451,6 +452,7 @@ function ListingDetail({
 }
 
 interface MarketplaceScreenProps {
+  linked?: ListingRow | null;
   kind: MarketKind;
   onClose: () => void;
   onOpenCabinet?: () => void;
@@ -458,14 +460,15 @@ interface MarketplaceScreenProps {
 }
 
 export function MarketplaceScreen({
+  linked,
   kind,
   onClose,
   onOpenCabinet,
   onOpenChat,
 }: MarketplaceScreenProps) {
   const [location, setLocation] = useState("all");
-  const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">("rent");
-  const [autoTab, setAutoTab] = useState<"rent" | "buy" | "sell">("rent");
+  const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">(linked && linked.deal !== "rent" ? "buy" : "rent");
+  const [autoTab, setAutoTab] = useState<"rent" | "buy" | "sell">(linked && linked.deal !== "rent" ? "buy" : "rent");
   const { selected, initialPhoto, openListing, closeListing } = useListingSelection<Listing>();
   const [dbListings, setDbListings] = useState<Listing[]>([]);
   const [syncTick, setSyncTick] = useState(0);
@@ -510,8 +513,7 @@ export function MarketplaceScreen({
         .in("deal", dbDeals)
         .order("created_at", { ascending: false });
       if (cancelled || error || !data) return;
-      setDbListings(
-        (data as ListingRow[]).map((row) => {
+      const mapped = (linked && !data.some(r => r.id === linked.id) ? [...data,linked] : data as ListingRow[]).map((row) => {
           const details = (row.details ?? {}) as Record<string, string>;
           const tags = isEstate
             ? [
@@ -550,8 +552,10 @@ export function MarketplaceScreen({
                 ? "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"
                 : "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"),
           } satisfies Listing;
-        })
-      );
+        });
+      setDbListings(mapped);
+      const target = mapped.find(row => row.id === linked?.id);
+      if (target && new URLSearchParams(window.location.search).has("listing")) openListing(target, 0);
     };
     load();
     return () => {

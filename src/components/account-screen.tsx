@@ -1,5 +1,7 @@
 "use client";
 
+import { DeviceSettings } from "./device-settings";
+
 import { BrandLogo } from "@/components/ui/brand";
 import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
@@ -28,6 +30,7 @@ import { ListingForm } from "@/components/listing-form";
 import { useAuth } from "@/lib/auth";
 import { findCity, locationLabel, regions } from "@/lib/locations";
 import { supabase } from "@/lib/supabase";
+import { SavedListings } from "./listing-actions";
 import { notifyProfileUpdated, useProfileAvatar } from "@/lib/use-profile-avatar";
 import { cn } from "@/lib/utils";
 
@@ -446,6 +449,8 @@ function AccountScreen({
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
+  const [verificationError, setVerificationError] = useState("");
   const [verificationSent, setVerificationSent] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -453,6 +458,8 @@ function AccountScreen({
   const isPerformer = role === "performer";
 
   useEffect(() => {
+    setVerificationSent(false);
+    setVerificationError("");
     if (!userId || !supabase) {
       setProfiles(profilesForUser(null));
       return;
@@ -471,6 +478,7 @@ function AccountScreen({
         .eq("owner_id", userId);
       if (!active) return;
 
+      setVerificationSent(!!data?.some(row => row.verification_requested));
       const next = profilesForUser(user);
       for (const row of data ?? []) {
         if (row.role !== "performer" && row.role !== "client") continue;
@@ -809,18 +817,20 @@ function AccountScreen({
           </section>
         )}
 
+        <SavedListings key={"saved"+userId} />
+        <DeviceSettings key={"device"+userId} loggedIn={!!userId} />
         <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
             <CalendarDays className="h-5 w-5" />
           </div>
           <h2 className="mt-3 text-lg font-semibold tracking-tight">
             {isPerformer
-              ? "Пока нет записей и отзывов"
+              ? "Пока нет записей"
               : "Пока нет бронирований"}
           </h2>
           <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
             {isPerformer
-              ? "Когда клиенты начнут записываться через Donely, здесь появятся реальные записи, отзывы и статистика."
+              ? "Когда клиенты начнут записываться через Donely, здесь появятся записи."
               : "Когда вы запишетесь к исполнителю или начнёте диалог, всё появится здесь."}
           </p>
           {!isPerformer && (
@@ -918,6 +928,7 @@ function AccountScreen({
         </div>
       )}
 
+      <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-4xl">
       <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[#1f4d36]" />
@@ -929,6 +940,7 @@ function AccountScreen({
           Бейдж «Проверен» получают только профили, которые мы проверили вручную.
           Пока проверка не пройдена, бейдж не показывается.
         </p>
+        {verificationError && <p role="alert" className="text-xs text-red-700">{verificationError}</p>}
         {email ? (
           verificationSent ? (
             <p className="mt-2 rounded-xl bg-[#e6efe9] px-3 py-2 text-[11.5px] font-semibold text-[#1f4d36]">
@@ -937,14 +949,26 @@ function AccountScreen({
           ) : (
             <button
               type="button"
-              onClick={() => {
-                setVerificationSent(true);
-                if (supabase) void supabase.rpc("request_verification");
+              disabled={verifying}
+              onClick={async () => {
+                setVerifying(true);
+                setVerificationError("");
+                try {
+                  if (!supabase) throw new Error();
+                  const { error } = await supabase.rpc("request_verification");
+                  if (error?.message.includes("profile_required")) {
+                    setVerificationError("Сначала заполните и сохраните профиль.");
+                    return;
+                  }
+                  if (error) throw error;
+                  setVerificationSent(true);
+                } catch { setVerificationError("Не удалось отправить заявку. Попробуйте ещё раз."); }
+                finally { setVerifying(false); }
               }}
               className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3.5 text-[11.5px] font-semibold text-[#1f4d36]"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
-              Запросить проверку
+              {verifying ? "Отправляем…" : "Запросить проверку"}
             </button>
           )
         ) : (
@@ -1033,6 +1057,7 @@ function AccountScreen({
           </div>
         )}
       </section>
+      </div>
 
       <AuthModal
         open={authOpen}

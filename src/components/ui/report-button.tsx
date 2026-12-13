@@ -20,19 +20,20 @@ export function ReportButton({ listingId }: { listingId: string }) {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
 
+  const [failed, setFailed] = useState(false);
   const send = async (reason: string) => {
-    if (!supabase) {
-      setSent(true);
-      return;
-    }
+    if (sending) return;
     setSending(true);
-    await supabase.from("reports").insert({
-      listing_id: listingId,
-      reporter_id: user?.id ?? null,
-      reason,
-    });
-    setSending(false);
-    setSent(true);
+    setFailed(false);
+    try {
+      if (!supabase) throw new Error();
+      const { error } = await supabase.from("reports").insert({
+        listing_id: listingId, reporter_id: user?.id ?? null, reason,
+      });
+      if (error) throw error;
+      setSent(true);
+    } catch { setFailed(true); }
+    finally { setSending(false); }
   };
 
   return (
@@ -40,7 +41,7 @@ export function ReportButton({ listingId }: { listingId: string }) {
       <button
         type="button"
         onClick={() => {
-          setOpen(true);
+          setOpen(true); setFailed(false);
           setSent(false);
         }}
         className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#8a877f] underline-offset-4 hover:text-[#b42318] hover:underline"
@@ -77,6 +78,7 @@ export function ReportButton({ listingId }: { listingId: string }) {
               </button>
             </div>
 
+            {failed && <p role="alert" className="text-xs text-red-700">Не удалось отправить жалобу. Попробуйте ещё раз.</p>}
             {!sent && (
               <div className="mt-3 space-y-1.5">
                 {reasons.map((reason) => (

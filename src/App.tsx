@@ -1,3 +1,5 @@
+import { supabase, type ListingRow } from "@/lib/supabase";
+import { countActivity } from "@/lib/activity";
 import { useEffect, useState } from "react";
 import {
   Building2,
@@ -37,9 +39,24 @@ export default function App() {
       ? "cabinet"
       : "search";
   });
+  const [linked, setLinked] = useState<ListingRow | null>(null);
+  const [linkError, setLinkError] = useState("");
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("listing");
+    if (!id || !supabase) return;
+    let active = true;
+    supabase.from("listings").select("*").eq("id",id).maybeSingle().then(({data,error}) => {
+      if (!active) return;
+      if (!data) return setLinkError(error ? "Ошибка загрузки объявления" : "Объявление больше недоступно");
+      setLinked(data);
+      setTab(data.kind === "estate" || data.kind === "auto" ? data.kind : "goods");
+    });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => { countActivity(tab); }, [tab]);
   const [role, setRole] = useState<AccountRole>("performer");
   const [navHidden, setNavHidden] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(() => new URLSearchParams(location.search).has("notifications"));
   const [legalDoc, setLegalDoc] = useState<"terms" | "privacy" | "cookies" | null>(
     null
   );
@@ -89,6 +106,9 @@ export default function App() {
   }, [tab]);
 
   const go = (next: Tab) => {
+    if (linked || linkError) history.replaceState(history.state, "", "/");
+    setLinkError("");
+    setLinked(null);
     if (next === "chats") setRole("client");
     if (next !== "chats") setChatRequest(null);
     setTab(next);
@@ -105,6 +125,7 @@ export default function App() {
         tab === "search" ? "bg-background" : "bg-[#f2f2ef]"
       )}
     >
+      {linkError && <button className="fixed top-4 left-4 z-[99] rounded-xl bg-white p-3 shadow" onClick={() => setLinkError("")}>{linkError} ×</button>}
       {tab === "search" && (
         <div className="pb-24">
           <ServiceSearch
@@ -132,7 +153,7 @@ export default function App() {
 
       {tab === "goods" && (
         <div className="pb-24">
-          <GoodsScreen
+          <GoodsScreen linked={linked}
             onOpenCabinet={() => go("cabinet")}
             onOpenNotifications={() => {
               setNotificationsOpen(true);
@@ -163,7 +184,7 @@ export default function App() {
       )}
 
       {isMarket && (
-        <MarketplaceScreen
+        <MarketplaceScreen linked={linked}
           kind={tab === "estate" ? "estate" : "auto"}
           onClose={() => go("search")}
           onOpenCabinet={() => go("cabinet")}

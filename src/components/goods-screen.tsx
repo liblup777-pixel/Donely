@@ -20,6 +20,7 @@ import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
 import { AuthModal } from "@/components/auth-modal";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
 import { LanguageSelect } from "@/components/ui/language-select";
 import { useAuth } from "@/lib/auth";
@@ -195,6 +196,7 @@ function GoodsDetail({
           <MessageSquare className="h-4 w-4" />
           Написать
         </button>
+        <ListingActions id={item.id} owner={item.ownerId}/>
         <div className="mt-3 flex justify-center">
           <ReportButton listingId={item.id} />
         </div>
@@ -260,12 +262,14 @@ function GoodsDetail({
 }
 
 interface GoodsScreenProps {
+  linked?: ListingRow | null;
   onOpenCabinet: () => void;
   onOpenNotifications?: () => void;
   onOpenChat: (payload: ChatTarget) => void;
 }
 
 function GoodsScreen({
+  linked,
   onOpenCabinet,
   onOpenNotifications,
   onOpenChat,
@@ -277,6 +281,7 @@ function GoodsScreen({
   const [location, setLocation] = useState("all");
   const [filter, setFilter] = useState<"all" | GoodsKind>("all");
   const { selected: selectedId, initialPhoto, openListing, closeListing } = useListingSelection<string>();
+  useEffect(() => { if (linked) openListing(linked.id, 0); }, [linked]);
   const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
@@ -291,7 +296,7 @@ function GoodsScreen({
         .order("created_at", { ascending: false });
       if (cancelled || error || !data) return;
       setItems(
-        (data as ListingRow[]).map((row) => {
+        (linked && !data.some(r => r.id === linked.id) ? [...data, linked] : data as ListingRow[]).map((row) => {
           const details = (row.details ?? {}) as Record<string, string>;
           const photos = (row.photos ?? []).filter(Boolean);
           return {
@@ -502,7 +507,7 @@ function GoodsScreen({
                   service: item.title,
                   message,
                 });
-              })();
+              })().catch(() => window.alert("Не удалось отправить сообщение. Проверьте соединение и получателя."));
             }}
           />
           <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />

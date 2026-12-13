@@ -6,7 +6,14 @@ export function useListingSelection<T>() {
     selected: selection?.item ?? null,
     initialPhoto: selection?.photo ?? 0,
     openListing: (item: T, photo: number) => setSelection({ item, photo }),
-    closeListing: () => setSelection(null),
+    closeListing: () => {
+      const url = new URL(location.href);
+      if (url.searchParams.has("listing")) {
+        url.searchParams.delete("listing");
+        history.replaceState(history.state, "", url);
+      }
+      setSelection(null);
+    },
   };
 }
 

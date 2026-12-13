@@ -1,8 +1,7 @@
 import { findCity } from "@/lib/locations";
-import type { DetailReview } from "@/components/ui/listing-sections";
 
 /* Mock insights for real-estate and auto listings on Cyprus:
-   coordinates, area facts, market prices and seller reviews. */
+   coordinates, area facts, market prices. */
 
 export interface ListingLike {
   badge: string;
@@ -67,27 +66,6 @@ export function formatEuro(value: number) {
 
 /** Listing price relative to the area average, per card position. */
 const marketFactors = [1.14, 0.93, 1.08, 1.02];
-const sellerScores: Array<[number, number]> = [
-  [4.8, 37],
-  [4.9, 52],
-  [4.7, 18],
-  [4.6, 24],
-];
-
-const estateReviews: DetailReview[] = [
-  { name: "Мария Кузнецова", date: "28 ноября", rating: 5, text: "Заселились через два дня после просмотра, всё как на фото. Агент на связи, договор прозрачный." },
-  { name: "Олег Смирнов", date: "15 ноября", rating: 4, text: "Хороший район, тихо, до моря пешком. Кондиционер был старый — хозяин заменил по просьбе." },
-  { name: "Анна Литвинова", date: "2 ноября", rating: 5, text: "Помогли с документами и открытием счёта для оплаты. Рекомендую." },
-  { name: "Павел Орлов", date: "21 октября", rating: 5, text: "Быстро организовали показ, ответили на все вопросы по налогам и коммуналке." },
-];
-
-const autoReviews: DetailReview[] = [
-  { name: "Дмитрий Волков", date: "30 ноября", rating: 5, text: "Машину подали прямо в аэропорт, чистая, полный бак. Депозит вернули в тот же день." },
-  { name: "Екатерина Павлова", date: "18 ноября", rating: 5, text: "Всё честно, без скрытых доплат. Страховка полная, документы на английском и русском." },
-  { name: "Игорь Никитин", date: "6 ноября", rating: 4, text: "Выдача задержалась минут на 20, но дали скидку. В остальном отлично." },
-  { name: "Светлана Белова", date: "24 октября", rating: 5, text: "Брали на неделю, по пути ни одной проблемы. Возврат за 5 минут." },
-];
-
 export function listingInsights(listing: ListingLike, isEstate: boolean, index: number) {
   const [city, area] = listing.meta.split(" · ");
   const location = findCity(city);
@@ -134,10 +112,6 @@ export function listingInsights(listing: ListingLike, isEstate: boolean, index: 
         ["Рядом", place.near],
       ];
 
-  const pool = isEstate ? estateReviews : autoReviews;
-  const reviews = [0, 1, 2].map((k) => pool[(index + k) % pool.length]);
-  const [rating, reviewsCount] = sellerScores[index % sellerScores.length];
-
   return {
     coords: place.coords,
     price,
@@ -150,8 +124,5 @@ export function listingInsights(listing: ListingLike, isEstate: boolean, index: 
     routeUrl: cityCenter
       ? `https://www.google.com/maps/dir/?api=1&destination=${place.coords.join(",")}`
       : `https://www.google.com/maps/dir/?api=1&origin=${cyprusUserCoords.join(",")}&destination=${place.coords.join(",")}`,
-    reviews,
-    rating,
-    reviewsCount,
   };
 }

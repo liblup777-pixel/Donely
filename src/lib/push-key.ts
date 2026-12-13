@@ -1,0 +1,1 @@
+export const applicationServerKey = "BFdVbo1KQQdHGcXbfpmanvLLfBPe-PUAywHuL9xKWi9yISyQDb2QoLXD20hTBkUU5g7UWKkHZn4TievEjxDbKOw";

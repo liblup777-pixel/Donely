@@ -41,16 +41,17 @@ export async function startChat({
   city,
 }: StartChatArgs): Promise<string> {
   const id = chatIdFor(userId, peerId, listingId);
-  if (!supabase) return id;
+  if (!supabase || !peerId || peerId === userId) throw new Error("Нет собеседника");
 
-  const { data: existing } = await supabase
+  const { data: existing, error } = await supabase
     .from("chats")
     .select("id")
     .eq("id", id)
     .maybeSingle();
 
+  if (error) throw error;
   if (!existing) {
-    await supabase.from("chats").insert({
+    const created = await supabase.from("chats").insert({
       id,
       owner_id: userId,
       peer_id: peerId,
@@ -71,22 +72,19 @@ export async function startChat({
       unread: 0,
       updated_at: new Date().toISOString(),
     });
+    if (created.error && created.error.code !== "23505") throw created.error;
   }
 
   const text = message?.trim();
   if (text) {
-    await supabase.from("messages").insert({
+    const sent = await supabase.from("messages").insert({
       chat_id: id,
       sender_id: userId,
       out: true,
       text,
       read: false,
     });
-    await supabase
-      .from("chats")
-      .update({ updated_at: new Date().toISOString() })
-      .eq("id", id);
+    if (sent.error) throw sent.error;
   }
-
   return id;
 }

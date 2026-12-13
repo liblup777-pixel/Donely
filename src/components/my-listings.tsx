@@ -63,7 +63,7 @@ export function MyListings({ items, ownerId, refresh }: {
                 <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-[#f7f6f2]"><ImageIcon /></div>
               )}
               <div className="min-w-0 flex-1">
-                <h3 className="break-words text-sm font-bold">{item.title}</h3>
+                <h3 className="break-words text-sm font-bold"><a className="hover:underline" href={"/?listing=" + encodeURIComponent(item.id)}>{item.title}</a></h3>
                 <div className="text-xs text-[#77746d]">{labels[item.kind]} · {locationLabel(item.city)}</div>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                   {item.price != null && <b>€{item.price.toLocaleString("ru-RU")}</b>}

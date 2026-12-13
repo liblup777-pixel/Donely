@@ -44,6 +44,7 @@ export interface ChatRow {
 }
 
 export interface MessageRow {
+  attachment: { path: string; name: string } | null;
   id: string;
   chat_id: string;
   sender_id: string | null;

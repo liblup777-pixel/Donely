@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Loader2, Mail, X } from "lucide-react";
 
+import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 
 const overlayMotion = {
@@ -46,6 +47,17 @@ export function AuthModal({
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [providers, setProviders] = useState<("google" | "apple")[]>([]);
+  useEffect(() => {
+    if (!configured || !open) return;
+    const controller = new AbortController();
+    fetch(import.meta.env.VITE_SUPABASE_URL + "/auth/v1/settings", {
+      headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY }, signal: controller.signal,
+    }).then(res => res.json()).then(settings => {
+      setProviders((["google", "apple"] as const).filter(key => settings.external?.[key] === true));
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [configured, open]);
   const requestId = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -205,6 +217,15 @@ export function AuthModal({
                     />
                   </label>
 
+                  {providers.map(provider => (
+                    <button key={provider} type="button" className="mt-2 w-full rounded-xl border p-3 text-sm"
+                      onClick={async () => {
+                        const result = await supabase?.auth.signInWithOAuth({
+                          provider, options: { redirectTo: window.location.origin + "/" },
+                        });
+                        if (!result || result.error) setError("Не удалось начать вход. Попробуйте ещё раз.");
+                      }}>Войти через {provider === "google" ? "Google" : "Apple"}</button>
+                  ))}
                   {error && (
                     <p className="mt-2 text-[12.5px] leading-snug text-[#b42318]">
                       {error}

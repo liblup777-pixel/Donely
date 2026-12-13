@@ -1,5 +1,7 @@
 "use client";
 
+import { unsubscribe } from "./device";
+
 import {
   createContext,
   useCallback,
@@ -94,6 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    await unsubscribe().catch(() => {});
     await supabase?.auth.signOut();
   }, []);
 

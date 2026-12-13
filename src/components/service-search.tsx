@@ -617,7 +617,7 @@ function ServiceSearch({
                   service: item.title,
                   message,
                 });
-              })();
+              })().catch(() => window.alert("Не удалось отправить сообщение. Проверьте соединение и получателя."));
             }}
           />
           <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />

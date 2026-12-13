@@ -30,10 +30,13 @@ type ChatStatus = "open" | "pending" | "closed";
 type Lang = "ru" | "en" | "tr";
 
 interface Message {
+  id: string;
+  attachment: MessageRow["attachment"];
   out: boolean;
   text: string;
   time: string;
   read?: boolean;
+  canRead: boolean;
 }
 
 interface Chat {
@@ -136,7 +139,7 @@ function Ticks({ read }: { read: boolean }) {
         "text-[11px] tracking-[-3px]",
         read ? "text-[#b7e6cc]" : "text-white/60"
       )}
-      aria-label={read ? "Прочитано" : "Доставлено"}
+      aria-label={read ? "Прочитано" : "Отправлено"}
     >
       {read ? "✓✓" : "✓"}
     </span>
@@ -155,16 +158,6 @@ interface ChatsScreenProps {
   onOpenTargetHandled?: () => void;
 }
 
-function initialsFromName(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .filter(Boolean)
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
 export function ChatsScreen({
   onClose,
   onOpenCabinet,
@@ -178,12 +171,25 @@ export function ChatsScreen({
   const [draft, setDraft] = useState("");
   const [lang, setLang] = useState<Lang>("ru");
   const [attachOpen, setAttachOpen] = useState(false);
-  const [attachNote, setAttachNote] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [failure, setFailure] = useState("");
+  const [sending, setSending] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+
+  const current = useRef(activeId);
+  current.current = activeId;
+  useEffect(() => {
+    setDraft("");
+    setFile(null);
+    setFailure("");
+    setAttachOpen(false);
+  }, [activeId, userId]);
   const [syncTick, setSyncTick] = useState(0);
   const syncTimer = useRef<number | null>(null);
   const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
-  const { user } = useAuth();
-  const userId = user?.id ?? null;
+  useEffect(() => { setChats([]); setActiveId(null); }, [userId]);
 
   const activeChat = chats.find((chat) => chat.id === activeId) ?? null;
 
@@ -192,17 +198,29 @@ export function ChatsScreen({
     const client = supabase;
     let cancelled = false;
 
+    const history = async () => {
+      const rows: MessageRow[] = [];
+      while (!cancelled) {
+        const { data, error } = await client.from("messages").select("*")
+          .order("created_at").order("id").range(rows.length, rows.length + 499);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 500) break;
+      }
+      return { data: rows };
+    };
     const load = async () => {
-      const [{ data: chatRows }, { data: messageRows }] = await Promise.all([
+      const [{ data: chatRows, error: chatError }, { data: messageRows }] = await Promise.all([
         client
           .from("chats")
           .select("*")
           .or(`owner_id.eq.${userId},peer_id.eq.${userId}`)
           .order("updated_at", { ascending: false }),
-        client.from("messages").select("*").order("created_at", { ascending: true }),
+        history(),
       ]);
       if (cancelled) return;
 
+      if (chatError) throw chatError;
       const rows = (chatRows as ChatRow[] | null) ?? [];
       const otherIds = [
         ...new Set(
@@ -229,8 +247,9 @@ export function ChatsScreen({
       (messageRows as MessageRow[] | null)?.forEach((message) => {
         const list = byChat.get(message.chat_id) ?? [];
         list.push({
+          id: message.id, attachment: message.attachment,
           out: message.sender_id ? message.sender_id === userId : message.out,
-          read: message.read,
+          read: message.read, canRead: !!message.sender_id,
           text: message.text,
           time: timeFromIso(message.created_at),
         });
@@ -256,14 +275,14 @@ export function ChatsScreen({
           tags: chat.tags ?? [],
           last: last?.text ?? "Диалог начат",
           time: last?.time ?? "",
-          unread: chat.unread ?? 0,
+          unread: messages.filter(m => m.canRead && !m.out && !m.read).length,
           messages,
         } satisfies Chat;
       });
       setChats(mapped);
     };
 
-    load();
+    load().catch(() => { if (!cancelled) setFailure("Не удалось обновить чат"); });
     return () => {
       cancelled = true;
     };
@@ -303,107 +322,6 @@ export function ChatsScreen({
       onOpenTargetHandled?.();
       return;
     }
-    const time = new Date().toLocaleTimeString("ru-RU", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    const lower = openTarget.name.toLowerCase();
-    const existing = chats.find((chat) => chat.name.toLowerCase() === lower);
-
-    if (existing) {
-      setChats((prev) =>
-        prev.map((chat) => {
-          if (chat.id !== existing.id) return chat;
-          if (!openTarget.message) return { ...chat, unread: 0 };
-          const messages = [
-            ...chat.messages,
-            { out: true, read: true, text: openTarget.message, time },
-          ];
-          return {
-            ...chat,
-            unread: 0,
-            messages,
-            last: openTarget.message,
-            time,
-          };
-        })
-      );
-      setActiveId(existing.id);
-      if (supabase && userId) {
-        const client = supabase;
-        client
-          .from("chats")
-          .update({
-            unread: 0,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", existing.id)
-          .then(() => undefined);
-        if (openTarget.message) {
-          client
-            .from("messages")
-            .insert({
-              chat_id: existing.id,
-              out: true,
-              text: openTarget.message,
-              read: true,
-            })
-            .then(() => undefined);
-        }
-      }
-    } else {
-      const id = `${userId}-provider-${lower.replace(/[^a-zа-я0-9]+/g, "-")}`;
-      const messages = openTarget.message
-        ? [{ out: true, read: true, text: openTarget.message, time }]
-        : [];
-      const newChat: Chat = {
-        id,
-        initials: initialsFromName(openTarget.name),
-        name: openTarget.name,
-        service: openTarget.service,
-        city: "Лимассол",
-        status: "open",
-        subject: openTarget.service,
-        tags: [openTarget.service],
-        last: openTarget.message ?? "Диалог начат",
-        time,
-        unread: 0,
-        messages,
-      };
-      setChats((prev) =>
-        prev.some((chat) => chat.id === id) ? prev : [newChat, ...prev]
-      );
-      setActiveId(id);
-      if (supabase && userId) {
-        const client = supabase;
-        client.from("chats").insert({
-          id,
-          owner_id: userId,
-          initials: newChat.initials,
-          name: newChat.name,
-          service: newChat.service,
-          city: newChat.city,
-          status: newChat.status,
-          subject: newChat.subject,
-          tags: newChat.tags,
-          unread: 0,
-          updated_at: new Date().toISOString(),
-        })
-          .then(() => undefined);
-        if (openTarget.message) {
-          client
-            .from("messages")
-            .insert({
-              chat_id: id,
-              out: true,
-              text: openTarget.message,
-              read: true,
-            })
-            .then(() => undefined);
-        }
-      }
-    }
-
     onOpenTargetHandled?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openTarget?.nonce]);
@@ -427,91 +345,83 @@ export function ChatsScreen({
     });
   }, [chats, query, statusFilter]);
 
-  const openChat = (id: string, markRead = true) => {
-    setChats((prev) =>
-      prev.map((chat) =>
-        chat.id === id && markRead ? { ...chat, unread: 0 } : chat
-      )
-    );
-    setActiveId(id);
-    setDraft("");
-    if (markRead && supabase && userId) {
-      supabase
-        .from("chats")
-        .update({ unread: 0 })
-        .eq("id", id)
-        .then(() => undefined);
-    }
-  };
-
-  const send = () => {
-    const text = draft.trim();
-    if (!text || !activeId) return;
-
-    const now = new Date();
-    const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`;
-
-    setChats((prev) =>
-      prev.map((chat) =>
-        chat.id === activeId
-          ? {
-              ...chat,
-              last: text,
-              time,
-              messages: [
-                ...chat.messages,
-                { out: true, read: false, text, time },
-              ],
-            }
-          : chat
-      )
-    );
-    setDraft("");
-
-    const chatId = activeId;
-    if (supabase && userId) {
-      supabase
-        .from("messages")
-        .insert({
-          chat_id: chatId,
-          sender_id: userId,
-          out: true,
-          text,
-          read: false,
-        })
-        .then(() => undefined);
-      supabase
-        .from("chats")
-        .update({ updated_at: new Date().toISOString() })
-        .eq("id", chatId)
-        .then(() => undefined);
-    }
-
-    window.setTimeout(() => {
-      setChats((prev) =>
-        prev.map((chat) => {
-          if (chat.id !== chatId) return chat;
-          const messages = chat.messages.map((message, index) =>
-            index === chat.messages.length - 1 ? { ...message, read: true } : message
-          );
-          return { ...chat, messages };
-        })
-      );
-      if (supabase) {
-        supabase
-          .from("messages")
-          .update({ read: true })
-          .eq("chat_id", chatId)
-          .eq("out", true)
-          .then(() => undefined);
+  useEffect(() => {
+    if (!activeChat || !userId || !supabase || !activeChat.unread) return;
+    const client = supabase;
+    const ids = activeChat.messages.filter(m => m.canRead && !m.out && !m.read).map(m => m.id);
+    let stopped = false;
+    let busy = false;
+    const mark = async () => {
+      if (busy || document.hidden || !document.hasFocus()) return;
+      busy = true;
+      for (let i = 0; i < ids.length && !stopped; i += 100) {
+        const { error } = await client.from("messages").update({ read: true })
+          .eq("chat_id", activeChat.id).neq("sender_id", userId)
+          .eq("read", false).in("id", ids.slice(i, i + 100));
+        if (error) { busy = false; return; }
       }
-    }, 1400);
+      if (!stopped) setSyncTick(t => t + 1);
+    };
+    void mark();
+    window.addEventListener("focus", mark);
+    document.addEventListener("visibilitychange", mark);
+    return () => {
+      stopped = true;
+      window.removeEventListener("focus", mark);
+      document.removeEventListener("visibilitychange", mark);
+    };
+  }, [activeChat, userId]);
+
+  const send = async () => {
+    const text = draft.trim();
+    if (sending || (!text && !file) || !activeId || !userId || !supabase) return;
+    setSending(true);
+    setFailure("");
+    const bucket = supabase.storage.from("chat-attachments");
+    try {
+      let attachment = null;
+      if (file) {
+        const path = [activeId, userId, crypto.randomUUID()].join("/");
+        const upload = await bucket.upload(path, file);
+        if (upload.error) throw upload.error;
+        attachment = { path, name: file.name.slice(-200) };
+      }
+      const result = await supabase.from("messages").insert({
+        chat_id: activeId, sender_id: userId, out: true, read: false,
+        text: text || "Вложение", attachment,
+      });
+      if (result.error) {
+        if (attachment && result.status >= 400 && result.status < 500)
+          await bucket.remove([attachment.path]);
+        throw result.error;
+      }
+      if (current.current === activeId) { setDraft(""); setFile(null); }
+      setSyncTick(t => t + 1);
+    } catch {
+      if (current.current === activeId) setFailure("Не удалось подтвердить отправку. Проверьте чат и соединение.");
+    } finally { setSending(false); }
   };
 
+  const download = async (attachment: NonNullable<MessageRow["attachment"]>) => {
+    if (!supabase) return;
+    const { data, error } = await supabase.storage.from("chat-attachments").download(attachment.path);
+    if (error || !data) return setFailure("Не удалось скачать вложение");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(data);
+    link.download = attachment.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  };
+
+  const images = "image/jpeg,image/png,image/webp";
+  const allowed = images + ",application/pdf,text/plain";
   const pickAttachment = (label: string) => {
     setAttachOpen(false);
-    setAttachNote(`Вложение: ${label.toLowerCase()}`);
-    window.setTimeout(() => setAttachNote(""), 2500);
+    const el = input.current!;
+    el.accept = label === "Файл" ? allowed : images;
+    if (label === "Снимок") el.setAttribute("capture", "environment");
+    else el.removeAttribute("capture");
+    el.click();
   };
 
   const translate = (text: string) =>
@@ -632,7 +542,7 @@ export function ChatsScreen({
                 <button
                   key={chat.id}
                   type="button"
-                  onClick={() => openChat(chat.id)}
+                  onClick={() => setActiveId(chat.id)}
                   className={cn(
                     "relative flex w-full gap-2.5 border-b border-[#f0eee9] bg-white px-3 py-3 pl-3.5 text-left last:border-b-0 hover:bg-[#f8f7f3]",
                     chat.id === activeId && "bg-[#f2f1ec] shadow-[inset_3px_0_0_#1f4d36]"
@@ -748,12 +658,12 @@ export function ChatsScreen({
                 </div>
 
                 <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-[#fcfbf9] p-4">
-                  {activeChat.messages.map((message, index) => {
+                  {activeChat.messages.map((message) => {
                     const isTranslated =
                       lang !== "ru" && Boolean(translations[message.text]);
                     return (
                       <div
-                        key={`${message.time}-${index}`}
+                        key={message.id}
                         className={cn(
                           "flex max-w-[84%] flex-col gap-1.5 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug",
                           message.out
@@ -762,6 +672,9 @@ export function ChatsScreen({
                         )}
                       >
                         <span>{translate(message.text)}</span>
+                        {message.attachment && <button className="block break-all underline" onClick={() => void download(message.attachment!)}>
+                          Скачать · {message.attachment.name}
+                        </button>}
                         <span className="flex items-center gap-1 text-[10px] opacity-60">
                           {message.out
                             ? "Вы"
@@ -773,7 +686,7 @@ export function ChatsScreen({
                             </span>
                           )}
                           {message.out && (
-                            <Ticks read={message.read !== false} />
+                            <Ticks read={!!message.read} />
                           )}
                         </span>
                       </div>
@@ -781,6 +694,18 @@ export function ChatsScreen({
                   })}
                 </div>
 
+                <input hidden ref={input} type="file" onChange={event => {
+                  const picked = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!picked) return;
+                  setFile(null);
+                  if (!allowed.split(",").includes(picked.type) || !picked.size || picked.size > 10485760)
+                    return setFailure("Выберите JPG, PNG, WebP, PDF или TXT до 10 МБ");
+                  setFailure("");
+                  setFile(picked);
+                }} />
+                {failure && <p role="alert" className="px-4 text-xs text-red-700">{failure}</p>}
+                {file && <button disabled={sending} className="truncate p-2 text-sm" onClick={() => setFile(null)}>× {file.name}</button>}
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
@@ -791,7 +716,7 @@ export function ChatsScreen({
                   <div className="relative">
                     <button
                       type="button"
-                      onClick={() => setAttachOpen((open) => !open)}
+                      disabled={sending} onClick={() => setAttachOpen((open) => !open)}
                       aria-label="Добавить вложение"
                       className="grid h-10 w-10 place-items-center rounded-[11px] border border-[#dcd9d3] bg-[#faf9f6] text-[#3f3d38]"
                     >
@@ -827,14 +752,12 @@ export function ChatsScreen({
                   <input
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
-                    placeholder={
-                      attachNote ? attachNote : "Написать сообщение…"
-                    }
+                    disabled={sending} placeholder={sending ? "Отправка…" : "Написать сообщение…"}
                     className="h-10 min-w-0 flex-1 rounded-[11px] border border-[#dcd9d3] bg-[#faf9f6] px-3 text-[13px] outline-none focus:border-[#a8c4b3] focus:bg-white"
                   />
                   <button
                     type="submit"
-                    aria-label="Отправить"
+                    disabled={sending || (!draft.trim() && !file)} aria-label="Отправить"
                     className="grid h-10 w-10 flex-none place-items-center rounded-[11px] bg-[#1f4d36] text-white"
                   >
                     <Send className="h-[17px] w-[17px]" />

@@ -15,7 +15,7 @@ export function LocationSelect({ value, onChange, className }: LocationSelectPro
   return (
     <label
       className={cn(
-        "relative inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e2dfd8] bg-white pl-2.5 pr-1 text-xs font-semibold text-[#4b4842]",
+        "city-select relative inline-flex min-w-0 h-9 items-center gap-1.5 rounded-full border border-[#e2dfd8] bg-white pl-2.5 pr-1 text-xs font-semibold text-[#4b4842]",
         className
       )}
     >
@@ -24,9 +24,9 @@ export function LocationSelect({ value, onChange, className }: LocationSelectPro
         aria-label="Локация"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-8 max-w-[118px] cursor-pointer appearance-none rounded-full bg-transparent pr-4 text-xs font-semibold outline-none"
+        className="h-8 min-w-0 max-w-[118px] truncate cursor-pointer appearance-none rounded-full bg-transparent pr-4 text-xs font-semibold outline-none"
       >
-        <option value="all">Вся локация</option>
+        <option value="all">Все локации</option>
         {regions.map((region) => (
           <optgroup key={region.id} label={region.label}>
             {region.cities.map((city) => (

@@ -166,7 +166,7 @@ function ListingDetail({
       <div className="mx-auto w-full max-w-xl md:max-w-3xl md:px-4 lg:max-w-5xl xl:max-w-6xl">
         <div
           {...swipe}
-          className="[touch-action:pan-y_pinch-zoom] relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
+          className="[touch-action:pan-y_pinch-zoom] relative aspect-[16/10] min-h-[240px] w-full cursor-zoom-in overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
           style={{ "--theme-color": theme } as CSSProperties}
           onClick={() => setLightbox(true)}
         >
@@ -185,14 +185,14 @@ function ListingDetail({
             <span className="self-start rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36] md:px-2.5 md:text-[10.5px]">
               {listing.badge}
             </span>
-            <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight md:text-3xl lg:text-4xl">
+            <h1 className="mt-1 truncate text-xl font-bold leading-tight tracking-tight md:mt-2 md:text-3xl lg:text-4xl">
               {listing.name}
             </h1>
-            <div className="mt-0.5 text-xs text-white/75 md:text-sm">
+            <div className="mt-0.5 truncate text-xs text-white/75 md:text-sm">
               {listing.meta}
             </div>
           </div>
-          <div className="absolute bottom-4 right-4 rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold md:bottom-6 md:right-6 md:px-3.5 md:py-2 md:text-sm">
+          <div className="absolute left-4 top-3 max-w-[65%] truncate rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold md:left-6 md:top-4 md:px-3.5 md:py-2 md:text-sm">
             {listing.price}
           </div>
 
@@ -207,7 +207,7 @@ function ListingDetail({
                     (index) => (index - 1 + photos.length) % photos.length
                   );
                 }}
-                className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-lg backdrop-blur-md md:left-4"
+                className="absolute left-3 top-[42%] grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-lg backdrop-blur-md md:left-4"
               >
                 ‹
               </button>
@@ -218,7 +218,7 @@ function ListingDetail({
                   event.stopPropagation();
                   setPhotoIndex((index) => (index + 1) % photos.length);
                 }}
-                className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-lg backdrop-blur-md md:right-4"
+                className="absolute right-3 top-[42%] grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-lg backdrop-blur-md md:right-4"
               >
                 ›
               </button>
@@ -515,7 +515,7 @@ export function MarketplaceScreen({
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
       <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl pt-3.5">
-        <header className="flex flex-wrap items-center justify-between gap-2">
+        <header className="market-header flex items-center justify-between gap-2">
           <BrandLogo />
           <div className="flex items-center gap-1.5">
             <LanguageSelect compact />
@@ -561,7 +561,7 @@ export function MarketplaceScreen({
           </p>
         </div>
 
-        <div className="mt-4 inline-flex gap-1 rounded-xl bg-[#e9e8e4] p-1">
+        <div className="segments mt-4 inline-flex gap-1 rounded-xl bg-[#e9e8e4] p-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -619,7 +619,7 @@ export function MarketplaceScreen({
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   Видны всем покупателям на вкладке «Купить»
                 </p>
-                <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                <div className="mt-3 grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   {myListings.map((listing, index) => (
                     <ListingCard
                       key={listing.id ?? `${listing.name}-${index}`}
@@ -667,7 +667,7 @@ export function MarketplaceScreen({
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   Видны всем покупателям на вкладке «Купить»
                 </p>
-                <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                <div className="mt-3 grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   {myListings.map((listing, index) => (
                     <ListingCard
                       key={listing.id ?? `${listing.name}-${index}`}
@@ -696,7 +696,7 @@ export function MarketplaceScreen({
                 </p>
               </div>
             )}
-            <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
+            <div className="mt-4 grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
               {listings.map((listing) => (
                 <ListingCard
                   key={listing.id ?? listing.name}

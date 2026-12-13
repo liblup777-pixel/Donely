@@ -123,7 +123,7 @@ function StatusChip({ status }: { status: ChatStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex h-[19px] items-center rounded-full px-1.5 text-[9.5px] font-bold uppercase tracking-wide",
+        "inline-flex max-w-full min-h-[19px] items-center rounded-full px-1.5 text-[9.5px] font-bold uppercase tracking-wide",
         statusMeta[status].className
       )}
     >
@@ -490,7 +490,7 @@ export function ChatsScreen({
           </div>
         </header>
 
-        <div className="mt-4 grid items-start gap-3.5 lg:grid-cols-[minmax(230px,296px)_minmax(0,1fr)]">
+        <div className="mt-4 grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[minmax(230px,296px)_minmax(0,1fr)]">
           <aside
             className={cn(
               "overflow-hidden rounded-[18px] border border-[#eae8e3] bg-white",
@@ -568,11 +568,11 @@ export function ChatsScreen({
                     <span className="mt-1.5 flex flex-wrap gap-1">
                       <StatusChip status={chat.status} />
                       {chat.tags.includes("Срочно") ? (
-                        <span className="inline-flex h-[19px] items-center rounded-full bg-[#fdeaea] px-1.5 text-[9.5px] font-bold uppercase tracking-wide text-[#a33131]">
+                        <span className="inline-flex max-w-full min-h-[19px] items-center rounded-full bg-[#fdeaea] px-1.5 text-[9.5px] font-bold uppercase tracking-wide text-[#a33131]">
                           Срочно
                         </span>
                       ) : (
-                        <span className="inline-flex h-[19px] items-center rounded-full bg-[#f4f2ec] px-1.5 text-[9.5px] font-semibold text-[#6b6861]">
+                        <span className="inline-flex max-w-full min-h-[19px] items-center rounded-full bg-[#f4f2ec] px-1.5 text-[9.5px] font-semibold text-[#6b6861]">
                           {chat.service}
                         </span>
                       )}
@@ -585,7 +585,7 @@ export function ChatsScreen({
 
           <section
             className={cn(
-              "flex min-h-[520px] flex-col overflow-hidden rounded-[18px] border border-[#eae8e3] bg-white",
+              "flex min-w-0 min-h-[min(520px,72dvh)] flex-col overflow-hidden rounded-[18px] border border-[#eae8e3] bg-white",
               !activeChat && "hidden lg:flex"
             )}
           >
@@ -595,7 +595,7 @@ export function ChatsScreen({
               </div>
             ) : (
               <>
-                <header className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
+                <header className="flex flex-wrap items-start justify-between gap-3 px-4 pb-3 pt-4">
                   <div>
                     <h2 className="text-[19px] font-bold leading-tight tracking-[-0.025em]">
                       {activeChat.subject}
@@ -622,7 +622,7 @@ export function ChatsScreen({
                       <span
                         key={tag}
                         className={cn(
-                          "inline-flex h-[19px] items-center rounded-full px-1.5 text-[9.5px] font-semibold",
+                          "inline-flex max-w-full min-h-[19px] items-center rounded-full px-1.5 text-[9.5px] font-semibold",
                           tag === "Срочно"
                             ? "bg-[#fdeaea] font-bold uppercase tracking-wide text-[#a33131]"
                             : "bg-[#f4f2ec] text-[#6b6861]"
@@ -666,7 +666,7 @@ export function ChatsScreen({
                       <div
                         key={message.id}
                         className={cn(
-                          "flex max-w-[84%] flex-col gap-1.5 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug",
+                          "flex min-w-0 max-w-[84%] flex-col gap-1.5 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug",
                           message.out
                             ? "self-end bg-[#1f4d36] text-white"
                             : "self-start bg-[#f2f1ec] text-[#26241f]"

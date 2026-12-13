@@ -38,7 +38,7 @@ export interface Provider {
 }
 
 export const districts = [
-  { value: "all", label: "Вся локация" },
+  { value: "all", label: "Все локации" },
   ...cities,
 ];
 

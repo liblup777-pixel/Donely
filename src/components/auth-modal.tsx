@@ -124,7 +124,7 @@ export function AuthModal({
             role="dialog"
             aria-modal="true"
             aria-label="Вход в аккаунт"
-            className="relative w-full max-w-[400px] overflow-hidden rounded-t-[28px] border border-white/70 bg-[#f9f9f7]/97 shadow-[0_28px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl sm:rounded-[26px]"
+            className="relative w-full max-w-[400px] max-h-[90dvh] overflow-y-auto rounded-t-[28px] border border-white/70 bg-[#f9f9f7]/97 shadow-[0_28px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl sm:rounded-[26px]"
             variants={panelMotion}
             initial="hidden"
             animate="visible"

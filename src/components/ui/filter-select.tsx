@@ -80,7 +80,7 @@ function ModalShell({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="relative w-full max-w-[380px] overflow-hidden rounded-t-[26px] border border-white/70 bg-[#f9f9f7]/95 shadow-[0_24px_70px_rgba(0,0,0,0.22)] backdrop-blur-2xl sm:rounded-[24px]"
+            className="relative w-full max-w-[380px] max-h-[90dvh] overflow-y-auto rounded-t-[26px] border border-white/70 bg-[#f9f9f7]/95 shadow-[0_24px_70px_rgba(0,0,0,0.22)] backdrop-blur-2xl sm:rounded-[24px]"
             variants={panelMotion}
             initial="hidden"
             animate="visible"

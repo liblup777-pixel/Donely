@@ -45,7 +45,7 @@ export function ListingMessage({ id, owner, title, onOpenChat }: {
     {open && user && <div role="dialog" aria-modal="true" aria-label="Сообщение автору"
       className="fixed inset-0 z-[85] flex items-end justify-center bg-black/35 sm:items-center"
       onClick={() => !sending && setOpen(false)}>
-      <form className="w-full max-w-lg rounded-t-2xl bg-white p-4 pb-[max(16px,env(safe-area-inset-bottom))] text-stone-900 sm:rounded-2xl"
+      <form className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-[max(16px,env(safe-area-inset-bottom))] text-stone-900 sm:rounded-2xl"
         onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); void send(); }}>
         <div className="flex items-center justify-between gap-3">
           <b className="truncate text-sm">{title}</b>

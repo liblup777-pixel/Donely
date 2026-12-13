@@ -93,6 +93,7 @@ const documents: Record<LegalDoc, { title: string; updated: string; sections: Se
         title: "Что мы сохраняем",
         paragraphs: [
           "Только необходимое: токен входа в Supabase, выбранный язык интерфейса и отметку о том, что вы приняли это уведомление. Эти данные не используются для рекламы и не передаются третьим лицам.",
+          "Для переноса входа при установке на главный экран используется одноразовый cookie сроком до 15 минут.",
           "Аналитических и рекламных cookie на Donely нет.",
         ],
       },
@@ -197,7 +198,7 @@ export function CookieBanner({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-[75] mx-auto w-[min(560px,calc(100%-24px))] rounded-2xl border border-[#dcd9d3] bg-white p-3.5 shadow-[0_16px_40px_-20px_rgba(0,0,0,0.4)]">
+    <div className="cookie-note fixed inset-x-0 bottom-20 z-[75] mx-auto w-[min(560px,calc(100%-24px))] rounded-2xl border border-[#dcd9d3] bg-white p-3.5 shadow-[0_16px_40px_-20px_rgba(0,0,0,0.4)]">
       <p className="text-[11.5px] leading-relaxed text-[#4b4842]">
         Мы используем только необходимые cookie — для входа и выбранного языка.
         Без рекламы. Считаем посещения разделов и действия без идентификаторов.

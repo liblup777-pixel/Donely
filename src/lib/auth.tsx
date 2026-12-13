@@ -1,5 +1,6 @@
 "use client";
 
+import { clearHomeLogin, initialSession, prepareHomeLogin, standalone } from "./home-login";
 import { unsubscribe } from "./device";
 
 import {
@@ -37,14 +38,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const client = supabase;
     let active = true;
 
-    client.auth.getSession().then(({ data }) => {
+    let changed = false;
+    initialSession().then(next => {
+      if (!active || changed) return;
+      setSession(next);
+      setReady(true);
+    }).catch(() => {
       if (!active) return;
-      setSession(data.session);
       setReady(true);
     });
 
     const { data: subscription } = client.auth.onAuthStateChange(
-      (_event, next) => {
+      (event, next) => {
+        if (!active || event === "INITIAL_SESSION") return;
+        changed = true;
         setSession(next);
         setReady(true);
       }
@@ -55,6 +62,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       subscription.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!session || standalone) return;
+    let prepared = 0;
+    const prepare = () => {
+      if (!document.hidden && Date.now() - prepared >= 10 * 60 * 1000) {
+        prepared = Date.now();
+        void prepareHomeLogin(session).then(ok => { if (!ok) prepared = 0; });
+      }
+    };
+    prepare();
+    const timer = window.setInterval(prepare, 60 * 1000);
+    document.addEventListener("visibilitychange", prepare);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", prepare);
+    };
+  }, [session?.access_token]);
 
   const signInWithEmail = useCallback(async (email: string) => {
     if (!supabase) {
@@ -98,6 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     await unsubscribe().catch(() => {});
     await supabase?.auth.signOut();
+    await clearHomeLogin();
   }, []);
 
   const value = useMemo<AuthValue>(

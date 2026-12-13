@@ -296,7 +296,7 @@ const overrides: Record<string, Entry> = {
   "Искеле": { en: "İskele", tr: "İskele" },
   "Алсанджак": { en: "Alsancak", tr: "Alsancak" },
   "Гирне (Кирения)": { en: "Kyrenia (Girne)", tr: "Girne" },
-  "Вся локация": { en: "All locations", tr: "Tüm konumlar" },
+  "Все локации": { en: "All locations", tr: "Tüm konumlar" },
   "Центр города": { en: "City center", tr: "Şehir merkezi" },
   "Кирения": { en: "Kyrenia", tr: "Girne" },
   "Фамагуста": { en: "Famagusta", tr: "Gazimağusa" },

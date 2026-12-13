@@ -1,3 +1,4 @@
+import { standalone } from "./lib/home-login";
 import { supabase, type ListingRow } from "@/lib/supabase";
 import { countActivity } from "@/lib/activity";
 import { useEffect, useState } from "react";
@@ -33,7 +34,7 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof Search }> = [
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(() => {
-    if (window.location.pathname === "/cabinet") return "cabinet";
+    if (window.location.pathname === "/cabinet" || (standalone && !location.search)) return "cabinet";
     const params = new URLSearchParams(window.location.hash.slice(1));
     return params.has("access_token") || params.get("error_code") === "otp_expired"
       ? "cabinet"
@@ -68,23 +69,15 @@ export default function App() {
   const isMarket = tab === "estate" || tab === "auto";
 
   useEffect(() => {
-    const lastPositions = new WeakMap<EventTarget, number>();
+    let lastY = window.scrollY;
 
     const onScroll = (event: Event) => {
       const target = event.target;
-      let y: number;
+      if (target !== document) return;
+      const y = window.scrollY;
 
-      if (target === document) {
-        y = window.scrollY;
-      } else if (target instanceof HTMLElement) {
-        y = target.scrollTop;
-      } else {
-        return;
-      }
-
-      const last = lastPositions.get(target) ?? y;
-      const delta = y - last;
-      lastPositions.set(target, y);
+      const delta = y - lastY;
+      lastY = y;
 
       if (y <= 12) {
         setNavHidden(false);
@@ -224,7 +217,7 @@ export default function App() {
         aria-label="Навигация"
         aria-hidden={navHidden || undefined}
         className={cn(
-          "fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(640px,calc(100%-16px))] -translate-x-1/2 gap-0.5 rounded-[22px] border bg-white p-1 shadow-[0_12px_34px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-out min-[420px]:w-[min(640px,calc(100%-24px))] min-[420px]:gap-1 min-[420px]:p-1.5",
+          "app-tabs fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(640px,calc(100%-16px))] -translate-x-1/2 gap-0.5 rounded-[22px] border bg-white p-1 shadow-[0_12px_34px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-out min-[420px]:w-[min(640px,calc(100%-24px))] min-[420px]:gap-1 min-[420px]:p-1.5",
           navHidden
             ? "pointer-events-none translate-y-[140%] opacity-0"
             : "translate-y-0 opacity-100"
@@ -239,6 +232,7 @@ export default function App() {
               key={item.id}
               type="button"
               onClick={() => go(item.id)}
+              aria-current={active ? "page" : undefined}
               tabIndex={navHidden ? -1 : 0}
               className={cn(
                 "flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0 rounded-2xl px-0.5 text-[8px] font-semibold tracking-tight transition min-[720px]:h-11 min-[720px]:flex-row min-[720px]:gap-1 min-[720px]:px-1 min-[720px]:text-[10.5px]",
@@ -248,7 +242,7 @@ export default function App() {
               )}
             >
               <Icon className="h-3.5 w-3.5 shrink-0 min-[720px]:h-4 min-[720px]:w-4" />
-              <span className="truncate">{item.label}</span>
+              <span className="min-w-0 max-w-full">{item.label}</span>
             </button>
           );
         })}

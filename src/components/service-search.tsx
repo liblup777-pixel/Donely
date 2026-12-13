@@ -36,14 +36,14 @@ import {
   defaultFilters,
   type ServiceFilterState,
 } from "@/components/ui/service-filters";
-import { AppleSelect, PriceSelect } from "@/components/ui/filter-select";
+import { PriceSelect } from "@/components/ui/filter-select";
 import { GoodsDetail } from "@/components/goods-screen";
 import { LocationSelect } from "@/components/ui/location-select";
 import { TariffScreen } from "@/components/tariff-screen";
 import { LanguageSelect } from "@/components/ui/language-select";
-import { districts, prices } from "@/lib/providers";
+import { prices } from "@/lib/providers";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
-import { citySearchText, defaultLocation, locationLabel } from "@/lib/locations";
+import { citySearchText, locationLabel } from "@/lib/locations";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
 import type { ChatTarget } from "@/lib/chat";
 
@@ -306,10 +306,7 @@ function ServiceSearch({
 }: ServiceSearchProps = {}) {
   const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<ServiceFilterState>({
-    ...defaultFilters,
-    district: defaultLocation,
-  });
+  const [filters, setFilters] = useState<ServiceFilterState>(defaultFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { selected: selectedId, initialPhoto, openListing, closeListing } = useListingSelection<string>();
   const [tariffOpen, setTariffOpen] = useState(false);
@@ -409,7 +406,7 @@ function ServiceSearch({
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl py-8 md:py-10">
-      <header className="flex items-center justify-between gap-2">
+      <header className="market-header flex items-center justify-between gap-2">
         <BrandLogo />
         <div className="flex items-center gap-1.5 sm:gap-2">
           <LanguageSelect compact />
@@ -417,7 +414,7 @@ function ServiceSearch({
           <button
             type="button"
             onClick={() => setTariffOpen(true)}
-            className="hidden h-8 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36] min-[420px]:inline-flex"
+            className="hidden h-8 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36] min-[560px]:inline-flex"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Тариф
@@ -469,14 +466,6 @@ function ServiceSearch({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <AppleSelect
-          ariaLabel="Район"
-          title="Локация"
-          value={filters.district}
-          options={districts}
-          onChange={(value) => updateFilters({ district: value })}
-        />
-
         <PriceSelect
           min={filters.minPrice}
           max={filters.maxPrice}
@@ -524,13 +513,13 @@ function ServiceSearch({
         <span>
           <b className="font-semibold text-foreground">{filtered.length}</b>{" "}
           {plural(filtered.length, "исполнитель", "исполнителя", "исполнителей")}{" "}
-          рядом
+          {filters.district !== "all" && (" · " + locationLabel(filters.district))}
         </span>
-        <span>сначала рядом</span>
+        <span className="shrink-0">сначала новые</span>
       </div>
 
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
+        <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
           {filtered.map((item) => (
             <ServiceCard
               key={item.id}

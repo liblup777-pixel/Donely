@@ -9,12 +9,12 @@ import {
   Bell,
   Plus,
   Search,
-  ShieldCheck,
   ShoppingBag,
 } from "lucide-react";
 
 import { findCity, locationLabel } from "@/lib/locations";
 import { LocationSelect } from "@/components/ui/location-select";
+import { Verified, useVerifiedAuthor } from "./verification";
 import { PhotoViewer } from "./ui/photo-viewer";
 import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 type GoodsKind = "goods" | "service";
 
 interface GoodsItem {
+  verifiedAuthor?:string | null;
   id: string;
   ownerId: string | null;
   kind: GoodsKind;
@@ -77,6 +78,7 @@ function GoodsDetail({
   });
   const [lightbox, setLightbox] = useState(false);
   const theme = themes[index % themes.length];
+  const author = useVerifiedAuthor(item.id);
   const city = findCity(item.city);
 
   useEffect(() => {
@@ -122,7 +124,7 @@ function GoodsDetail({
           <div className="relative flex h-full flex-col justify-end p-4 md:p-6 lg:p-8">
             <span className="inline-flex w-fit items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36] md:px-2.5 md:text-[10.5px]">
               {item.kind === "service" ? "Услуга" : "Товар"}
-              <ShieldCheck className="h-3 w-3" />
+              {author && <Verified/>}
             </span>
             <h1 className="mt-1 truncate text-xl font-bold leading-tight tracking-tight md:mt-2 md:text-3xl lg:text-4xl">
               {item.title}
@@ -171,6 +173,7 @@ function GoodsDetail({
       </div>
 
       <div className="mx-auto w-full max-w-xl px-4 pb-6 pt-5 md:max-w-3xl md:pt-6">
+        {author && <p className="mb-3 break-words font-bold">{author} <Verified/></p>}
         <section>
           <h2 className="text-[15px] font-bold tracking-tight">Описание</h2>
           <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[#4b4844]">
@@ -229,6 +232,7 @@ function GoodsScreen({
       const photos = (row.photos ?? []).filter(Boolean);
       return {
         id: row.id,
+        verifiedAuthor: row.verified_author,
         ownerId: row.owner_id,
         kind: row.kind === "service" ? "service" : "goods",
         title: row.title,
@@ -346,6 +350,7 @@ function GoodsScreen({
               onClick={photo => openListing(item.id, photo)}
               image={item.image}
               photos={item.photos}
+              verifiedAuthor={item.verifiedAuthor}
               imageAlt={item.title}
               title={item.title}
               description={item.category || item.city}

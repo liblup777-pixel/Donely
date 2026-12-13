@@ -270,6 +270,7 @@ const fallbackPhoto =
   "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80";
 
 interface ServiceListing {
+  verifiedAuthor?:string | null;
   id: string;
   ownerId: string | null;
   title: string;
@@ -320,6 +321,7 @@ function ServiceSearch({
         : [];
       return {
         id: row.id,
+        verifiedAuthor: row.verified_author,
         ownerId: row.owner_id,
         title: row.title,
         price: row.price
@@ -472,6 +474,7 @@ function ServiceSearch({
           {filtered.map((item) => (
             <ServiceCard
               key={item.id}
+              verifiedAuthor={item.verifiedAuthor}
               imageUrl={item.image}
               photos={item.photos}
               service={item.title}

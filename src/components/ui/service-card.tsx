@@ -11,7 +11,7 @@ interface ServiceCardProps extends React.HTMLAttributes<HTMLDivElement> {
   price: string;
   rating: string;
   themeColor: string;
-  verified?: boolean;
+  verifiedAuthor?: string | null;
   tags?: string[];
   onOpen?: (photo: number) => void;
 }
@@ -28,7 +28,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
       price,
       rating,
       themeColor,
-      verified = false,
+      verifiedAuthor,
       tags = [],
       onOpen,
       ...props
@@ -52,7 +52,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
           meta={meta}
           price={price}
           rating={rating}
-          verified={verified}
+          verifiedAuthor={verifiedAuthor}
           tags={tags}
           surface="hsl(var(--background))"
           ariaLabel={`Открыть ${service} — ${person}`}

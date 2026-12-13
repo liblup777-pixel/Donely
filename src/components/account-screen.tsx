@@ -1,4 +1,5 @@
 "use client";
+import { Verified, useVerification, VerificationForm } from "./verification";
 import { standalone } from "@/lib/home-login";
 
 import { AccountMetrics, type ListingMetrics } from "./account-metrics";
@@ -131,11 +132,13 @@ function initialsOf(name: string) {
 }
 
 function ProfileCard({
+  verified,
   role,
   profile,
   onSave,
 }: {
   role: AccountRole;
+  verified:boolean;
   profile: Profile;
   onSave: (next: Profile) => void;
 }) {
@@ -357,7 +360,7 @@ function ProfileCard({
                 )}
               >
                 {profile.name ||
-                  (role === "performer" ? "Имя исполнителя" : "Ваше имя")}
+                  (role === "performer" ? "Имя исполнителя" : "Ваше имя")} {verified && <Verified/>}
               </h2>
               <div className="mt-0.5 line-clamp-2 text-[12px] text-[#77746d]">
                 {profile.headline ||
@@ -462,17 +465,13 @@ function AccountScreen({
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [profileError, setProfileError] = useState<string | null>(null);
-  const [verifying, setVerifying] = useState(false);
-  const [verificationError, setVerificationError] = useState("");
-  const [verificationSent, setVerificationSent] = useState(false);
+  const verification = useVerification(userId);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const isPerformer = role === "performer";
 
   useEffect(() => {
-    setVerificationSent(false);
-    setVerificationError("");
     if (!userId || !supabase) {
       setProfiles(profilesForUser(null));
       return;
@@ -491,7 +490,6 @@ function AccountScreen({
         .eq("owner_id", userId);
       if (!active) return;
 
-      setVerificationSent(!!data?.some(row => row.verification_requested));
       const next = profilesForUser(user);
       for (const row of data ?? []) {
         if (row.role !== "performer" && row.role !== "client") continue;
@@ -579,6 +577,7 @@ function AccountScreen({
       setProfileError(error.message);
     } else {
       setProfileError(null);
+      verification.refresh();
       notifyProfileUpdated();
     }
   };
@@ -750,6 +749,7 @@ function AccountScreen({
         <ProfileCard
           key={role}
           role={role}
+          verified={verification.record?.value?.status==="approved"}
           profile={profiles[role]}
           onSave={(next) => void saveProfile(role, next)}
         />
@@ -956,40 +956,9 @@ function AccountScreen({
         </div>
         <p className="mt-1 text-[11.5px] leading-relaxed text-[#77746d]">
           Бейдж «Проверен» получают только профили, которые мы проверили вручную.
-          Пока проверка не пройдена, бейдж не показывается.
+          Если вы измените имя, телефон или добавите второй профиль, понадобится повторная проверка.
         </p>
-        {verificationError && <p role="alert" className="text-xs text-red-700">{verificationError}</p>}
-        {email ? (
-          verificationSent ? (
-            <p className="mt-2 rounded-xl bg-[#e6efe9] px-3 py-2 text-[11.5px] font-semibold text-[#1f4d36]">
-              Заявка отправлена — мы свяжемся с вами по e-mail.
-            </p>
-          ) : (
-            <button
-              type="button"
-              disabled={verifying}
-              onClick={async () => {
-                setVerifying(true);
-                setVerificationError("");
-                try {
-                  if (!supabase) throw new Error();
-                  const { error } = await supabase.rpc("request_verification");
-                  if (error?.message.includes("profile_required")) {
-                    setVerificationError("Сначала заполните и сохраните профиль.");
-                    return;
-                  }
-                  if (error) throw error;
-                  setVerificationSent(true);
-                } catch { setVerificationError("Не удалось отправить заявку. Попробуйте ещё раз."); }
-                finally { setVerifying(false); }
-              }}
-              className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3.5 text-[11.5px] font-semibold text-[#1f4d36]"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              {verifying ? "Отправляем…" : "Запросить проверку"}
-            </button>
-          )
-        ) : (
+        {userId ? <VerificationForm key={userId} state={verification}/> : (
           <p className="mt-2 text-[11.5px] text-[#8a877f]">
             Войдите, чтобы запросить проверку.
           </p>

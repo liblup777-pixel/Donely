@@ -24,6 +24,7 @@ import {
   type MessageRow,
 } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import { Verified } from "./verification";
 import { ChatDeal } from "./chat-deal";
 import { Avatar, ChatProfile, type Peer } from "./chat-profile";
 import type { ChatTarget } from "@/lib/chat";
@@ -604,7 +605,7 @@ export function ChatsScreen({
                   </button>
                   <button className="min-w-0 flex-1 text-left" onClick={() => { setCursor(null); setJump(null); setActiveId(chat.id); }}>
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[12.5px] font-bold">{chat.name}</span>
+                      <span className="truncate text-[12.5px] font-bold">{chat.name} {chat.peer?.verified && <Verified/>}</span>
                       <span className="flex-none text-[10.5px] text-[#a3a099]">
                         {chat.time}
                       </span>
@@ -646,7 +647,7 @@ export function ChatsScreen({
                   <button className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => openProfile(activeChat.id)}>
                     <Avatar person={activeChat} />
                     <span className="min-w-0">
-                      <span className="block truncate font-bold">{activeChat.name}</span>
+                      <span className="block truncate font-bold">{activeChat.name} {activeChat.peer?.verified && <Verified/>}</span>
                       <span className="block truncate text-xs text-stone-600">{activeChat.subject}</span>
                       <span className="text-xs text-[#1f4d36]">Открыть профиль →</span>
                     </span>
@@ -728,7 +729,7 @@ export function ChatsScreen({
                       >
                         {!message.out && <button className="flex items-center gap-2 text-left text-xs font-bold text-[#1f4d36]" onClick={() => openProfile(activeChat.id)}>
                           <Avatar person={activeChat} small />
-                          {activeChat.name}
+                          {activeChat.name} {activeChat.peer?.verified && <Verified/>}
                         </button>}
                         <span>{translate(message.text)}</span>
                         {message.attachment && <button className="block break-all underline" onClick={() => void download(message.attachment!)}>

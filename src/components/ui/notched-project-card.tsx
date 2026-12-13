@@ -27,7 +27,7 @@ export interface NotchedProjectCardProps {
   /** a pill at the top-left of the cover, e.g. "Аренда" */
   badge?: string;
   /** verified provider badge with a check mark */
-  verified?: boolean;
+  verifiedAuthor?: string | null;
   /** rating shown at the top-right of the cover */
   rating?: string;
   /** price shown at the bottom-left of the cover */
@@ -58,7 +58,7 @@ export function NotchedProjectCard({
   photos,
   imageAlt = "",
   badge,
-  verified = false,
+  verifiedAuthor,
   rating,
   price,
   tags = [],
@@ -156,11 +156,11 @@ export function NotchedProjectCard({
           )}
 
           <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-            {verified ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-[#1f4d36]">
+            {verifiedAuthor ? (
+              <span aria-label={"Проверен · "+verifiedAuthor} className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-[#1f4d36]">
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-3 w-3"
+                  className="h-3 w-3 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2.4}
@@ -170,7 +170,7 @@ export function NotchedProjectCard({
                 >
                   <path d="m20 6-11 11-5-5" />
                 </svg>
-                Проверен
+                <span className="truncate">{verifiedAuthor}</span>
               </span>
             ) : badge ? (
               <span className="rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36]">

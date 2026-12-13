@@ -12,6 +12,7 @@ export const supabase = isSupabaseConfigured
   : null;
 
 export interface ListingRow {
+  verified_author?:string | null;
   id: string;
   owner_id: string | null;
   kind: "estate" | "auto" | "goods" | "service";

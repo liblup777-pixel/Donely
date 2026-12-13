@@ -32,6 +32,7 @@ import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { trackListingView } from "@/lib/listing-events";
 import type { ChatTarget } from "@/lib/chat";
+import { Verified, useVerifiedAuthor } from "./verification";
 import { PhotoViewer } from "./ui/photo-viewer";
 import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
@@ -54,6 +55,7 @@ const listingThemes = [
 ];
 
 interface Listing {
+  verifiedAuthor?:string | null;
   id?: string;
   badge: string;
   price: string;
@@ -83,6 +85,7 @@ function ListingCard({
       description={listing.meta}
       price={listing.price}
       badge={listing.badge}
+      verifiedAuthor={listing.verifiedAuthor}
       tags={listing.tags}
       surface="#f2f2ef"
       ariaLabel={`Открыть ${listing.name}`}
@@ -129,9 +132,10 @@ function ListingDetail({
   const [lightbox, setLightbox] = useState(false);
   const info = listingInsights(listing, isEstate, index);
   const theme = listingThemes[index % listingThemes.length];
+  const author = useVerifiedAuthor(listing.id);
   const seller = {
-    initials: "ВЫ",
-    name: "Автор объявления",
+    initials: author?.slice(0,1).toUpperCase() || "АО",
+    name: author || "Автор объявления",
     meta: `Частное лицо · ${city}`,
   };
 
@@ -292,7 +296,7 @@ function ListingDetail({
                 {seller.initials}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-bold">{seller.name}</span>
+                <span className="block text-[14px] font-bold">{seller.name} {author && <Verified/>}</span>
                 <span className="mt-0.5 text-[11.5px] text-[#77746d]">
                   {seller.meta}
                 </span>
@@ -401,6 +405,7 @@ export function MarketplaceScreen({
       : "Цена по запросу";
     return {
       id: row.id,
+      verifiedAuthor: row.verified_author,
       ownerId: row.owner_id,
       description: row.description,
       badge: row.deal === "rent" ? "Аренда" : "Продажа",

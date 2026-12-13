@@ -46,6 +46,10 @@ function keyFor({
     feature: feature === "all" ? undefined : feature,
   });
 }
+window.addEventListener("storage", event => {
+  if (event.key === "donely:verification") invalidateFeed();
+});
+
 const empty: Page = { rows: [], more: false };
 
 export function useListingFeed(filters: Filters) {
@@ -100,7 +104,7 @@ export function useListingFeed(filters: Filters) {
     const timer = window.setTimeout(
       async () => {
         const reply = await supabase
-          ?.rpc("feed_page", {
+          ?.rpc("listing_cards", {
             filters: JSON.parse(key),
             cursor_at: after?.created_at ?? null,
             cursor_id: after?.id ?? null,

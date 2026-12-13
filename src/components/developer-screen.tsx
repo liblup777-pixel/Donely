@@ -1,3 +1,4 @@
+import { VerificationQueue } from "./verification-queue";
 import { useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -111,6 +112,17 @@ function Chart({ series }: { series: Day[] }) {
 type Health = { online: number; connections: number; capacity: number; active: number; errors: number };
 
 function Dashboard() {
+  const [showQueue,setShowQueue]=useState(window.location.hash==="#verification");
+  useEffect(()=>{
+    const sync=()=>setShowQueue(window.location.hash==="#verification");
+    window.addEventListener("hashchange",sync);
+    return ()=>window.removeEventListener("hashchange",sync);
+  },[]);
+  const switchSection=(queue:boolean)=>{
+    window.history.replaceState(window.history.state,"",window.location.pathname+(queue?"#verification":""));
+    setShowQueue(queue);
+  };
+  const [pending,setPending]=useState<number>();
   const [health,setHealth] = useState<Health | null>(null);
   const [days,setDays] = useState(30);
   const [page,setPage] = useState(0);
@@ -120,6 +132,9 @@ function Dashboard() {
     let active = true;
     const load = () => {
       if (!supabase) return;
+      supabase.rpc("pending_verifications").then(({data})=>{
+        if(active && typeof data==="number")setPending(data);
+      });
       supabase.rpc("developer_health").then(({data,error})=>{
         if (active) setHealth(error || !data ? null : data);
       });
@@ -137,7 +152,13 @@ function Dashboard() {
   if (report==="error") return <button className="underline" onClick={()=>setRefresh(n=>n+1)}>Не удалось загрузить данные. Повторить</button>;
   if (!report) return <p role="status">Загружаем статистику…</p>;
   const r = report;
+  const tabs=<nav className="flex flex-wrap gap-1 rounded-2xl bg-white p-2" aria-label="Разделы разработчика">
+    <button className={toggle} aria-pressed={!showQueue} onClick={()=>switchSection(false)}>Статистика</button>
+    <button className={toggle} aria-pressed={showQueue} onClick={()=>switchSection(true)}>Верификация{pending? " · "+pending : ""}</button>
+  </nav>;
+  if(showQueue)return <>{tabs}<VerificationQueue onCount={setPending}/></>;
   return <>
+    {tabs}
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="text-3xl font-bold tracking-tight">Обзор Donely</h1>
         <p className="mt-1 text-xs text-stone-500">Обновлено в {r.asOf.slice(11,16)} UTC · Дни считаются по UTC</p>

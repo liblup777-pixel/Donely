@@ -24,6 +24,7 @@ import {
   type MessageRow,
 } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import { ChatDeal } from "./chat-deal";
 import { Avatar, ChatProfile, type Peer } from "./chat-profile";
 import type { ChatTarget } from "@/lib/chat";
 
@@ -42,6 +43,7 @@ interface Message {
 
 interface Chat {
   id: string;
+  updated: string;
   listingId: string | null;
   peerKey: string;
   name: string;
@@ -193,6 +195,15 @@ export function ChatsScreen({
   const syncTimer = useRef<number | null>(null);
   const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
   const [profileId, setProfileId] = useState<string | null>(null);
+  function openProfile(id: string) {
+    window.history.pushState({ ...window.history.state, chatProfile: true }, "");
+    setProfileId(id);
+  }
+  useEffect(() => {
+    const back = () => setProfileId(null);
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
   const [listingFilter, setListingFilter] = useState<string | null>(null);
   const [peers, setPeers] = useState<Peer[]>([]);
   const [jump, setJump] = useState<{ messageId?: string } | null>(null);
@@ -277,6 +288,7 @@ export function ChatsScreen({
         const isOwner = chat.owner_id === userId;
         return {
           id: chat.id,
+          updated: chat.updated_at,
           listingId: chat.listing_id,
           peerKey: counterpart + (isOwner ? "performer" : "client"),
           name: counterpart ? "Пользователь " + counterpart.slice(0, 5).toUpperCase() : "Пользователь Donely",
@@ -469,7 +481,7 @@ export function ChatsScreen({
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
-      {profile && <ChatProfile person={profile} close={() => setProfileId(null)} />}
+      {profile && <ChatProfile person={profile} close={() => window.history.state?.chatProfile ? window.history.back() : setProfileId(null)} />}
       <div className="mx-auto w-full max-w-5xl px-4 pt-4">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -591,7 +603,7 @@ export function ChatsScreen({
                   {chat.unread > 0 && (
                     <span className="absolute left-[5px] top-[19px] h-1.5 w-1.5 rounded-full bg-[#1f4d36]" />
                   )}
-                  <button className="self-start" aria-label={"Профиль: " + chat.name} onClick={() => setProfileId(chat.id)}>
+                  <button className="self-start" aria-label={"Профиль: " + chat.name} onClick={() => openProfile(chat.id)}>
                     <Avatar person={chat} />
                   </button>
                   <button className="min-w-0 flex-1 text-left" onClick={() => { setJump(null); setActiveId(chat.id); }}>
@@ -635,7 +647,7 @@ export function ChatsScreen({
             ) : (
               <>
                 <header className="flex flex-wrap items-start justify-between gap-3 px-4 pb-3 pt-4">
-                  <button className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => setProfileId(activeChat.id)}>
+                  <button className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => openProfile(activeChat.id)}>
                     <Avatar person={activeChat} />
                     <span className="min-w-0">
                       <span className="block truncate font-bold">{activeChat.name}</span>
@@ -696,6 +708,7 @@ export function ChatsScreen({
                   </div>
                 </div>
 
+                {userId && activeChat.listingId && <ChatDeal key={activeChat.id} room={activeChat.id} user={userId} updated={activeChat.updated} />}
                 <div ref={thread} onScroll={({currentTarget: el}) => {
                   atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
                 }} className="flex max-h-[50dvh] flex-1 flex-col gap-3 overflow-y-auto bg-[#fcfbf9] p-4">
@@ -714,7 +727,7 @@ export function ChatsScreen({
                             : "self-start bg-[#f2f1ec] text-[#26241f]"
                         )}
                       >
-                        {!message.out && <button className="flex items-center gap-2 text-left text-xs font-bold text-[#1f4d36]" onClick={() => setProfileId(activeChat.id)}>
+                        {!message.out && <button className="flex items-center gap-2 text-left text-xs font-bold text-[#1f4d36]" onClick={() => openProfile(activeChat.id)}>
                           <Avatar person={activeChat} small />
                           {activeChat.name}
                         </button>}

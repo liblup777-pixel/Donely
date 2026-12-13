@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, Star, X } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Star, ImageIcon, CircleCheck } from "lucide-react";
 import { locationLabel } from "@/lib/locations";
 import { supabase } from "@/lib/supabase";
 
@@ -26,34 +26,17 @@ export function Avatar({ person, small }: { person: Person; small?: boolean }) {
   );
 }
 
-type Listing = { id: string; title: string };
-type Review = { rating: number; body: string; listing_id: string };
-type Details = { listings: Listing[]; reviews: Review[] };
-
-async function details(id: string): Promise<Details> {
-  if (!supabase) throw new Error();
-  const { data: listings, error } = await supabase.from("listings").select("id,title")
-    .eq("owner_id", id).order("created_at", { ascending: false });
-  if (error) throw error;
-  const reviews: Review[] = [];
-  if (listings.length) {
-    const ids = listings.map(l => l.id);
-    for (;;) {
-      const result = await supabase.from("reviews").select("rating,body,listing_id")
-        .in("listing_id", ids).order("created_at", { ascending: false }).order("listing_id").order("author_id")
-        .range(reviews.length, reviews.length + 499);
-      if (result.error) throw result.error;
-      reviews.push(...result.data);
-      if (result.data.length < 500) break;
-    }
-  }
-  return { listings, reviews };
-}
+type Listing = { id: string; title: string; price: number | null; photo: string | null; city: string; kind: string };
+type Review = { rating: number; body: string; title: string; date: string };
+type Details = { listings: Listing[]; reviews: Review[]; deals: { kind: string; month: string }[] };
+const categories: Record<string,string> = { service: "Услуги", estate: "Недвижимость", auto: "Авто", goods: "Товары", product: "Товары" };
+const month = (value: string) => new Date(value.slice(0,7) + "-01T12:00Z").toLocaleDateString("ru-RU", {month:"long",year:"numeric"});
 
 export function ChatProfile({ person, close }: { person: Person; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [data, setData] = useState<Details | "error" | null>(null);
   const [retry, setRetry] = useState(0);
+  const id = person.peer?.peer;
   const p = person.peer;
   useEffect(() => {
     const el = dialog.current!;
@@ -63,46 +46,80 @@ export function ChatProfile({ person, close }: { person: Person; close: () => vo
     return () => { el.close(); document.body.style.overflow = previous; };
   }, []);
   useEffect(() => {
-    if (!p) return;
+    if (!id || !supabase) return;
     let active = true;
     setData(null);
-    details(p.peer).then(result => { if (active) setData(result); })
-      .catch(() => { if (active) setData("error"); });
+    supabase.rpc("peer_portfolio", {person:id}).then(({data,error}) => {
+      if (active) setData(error || !data ? "error" : data);
+    });
     return () => { active = false; };
-  }, [p, retry]);
+  }, [id, retry]);
 
   return (
     <dialog ref={dialog} aria-label="Профиль собеседника" onCancel={close}
-      onClick={e => { if (e.target === e.currentTarget) close(); }}
-      className="m-auto max-h-[88dvh] w-[min(92vw,440px)] overflow-y-auto overscroll-contain rounded-3xl bg-white p-0 text-sm text-[#26241f] shadow-xl backdrop:bg-black/40">
-      <div className="space-y-5 p-5 [overflow-wrap:anywhere]">
-        <div className="flex items-center gap-3">
-          <Avatar person={person} />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-bold">{person.name} {p?.verified && <BadgeCheck aria-label="Профиль подтверждён" className="inline size-5 text-green-800" />}</h2>
-            <p className="text-xs text-stone-500">{[p?.city && locationLabel(p.city), p?.joined && "На Donely с " + p.joined.slice(0,4)].filter(Boolean).join(" · ")}</p>
-          </div>
-          <button onClick={close} aria-label="Закрыть профиль" className="rounded-full bg-stone-100 p-2"><X size={20} /></button>
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-[#f3f3ef] p-0 text-sm text-[#20241f] [overflow-wrap:anywhere] backdrop:bg-white">
+      <header className="sticky top-0 z-10 border-b bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+          <button onClick={close} aria-label="Закрыть профиль" className="flex items-center gap-2 rounded-full bg-[#edf4ef] px-4 py-3 font-semibold text-[#1f4d36]"><ArrowLeft size={17}/>К чатам</button>
+          <span className="font-bold">Профиль собеседника</span>
         </div>
-        {p?.headline && <p className="font-semibold">{p.headline}</p>}
-        {p?.about && <p className="whitespace-pre-line">{p.about}</p>}
-        {!p ? <p>Профиль недоступен</p> : !data ? <p>Загружаем отзывы…</p> : data === "error" ?
-          <button className="underline" onClick={() => setRetry(n => n + 1)}>Не удалось загрузить отзывы и объявления. Повторить</button> : <>
-          <div className="rounded-2xl bg-[#edf4ef] p-4 text-[#1f4d36]">
-            <h3 className="font-bold">Отзывы по объявлениям · {data.reviews.length}</h3>
-            {data.reviews.length ? <div className="mt-1 flex items-center gap-1 text-xl font-bold">
-              <Star size={18} fill="currentColor" />
-              {(data.reviews.reduce((sum,r) => sum + r.rating, 0) / data.reviews.length).toFixed(1)} / 5
-            </div> : <p>Пока нет отзывов</p>}
+      </header>
+      <div className="mx-auto max-w-5xl space-y-5 px-4 pb-24 pt-5">
+        <section className="rounded-3xl bg-[#193f30] p-5 text-white sm:p-8">
+          <div className="flex items-center gap-4">
+            <div className="[&>span]:size-20 [&>span]:text-xl sm:[&>span]:size-24"><Avatar person={person} /></div>
+            <div>
+              <h1 className="text-xl font-bold sm:text-3xl">{person.name} {p?.verified && <BadgeCheck aria-label="Профиль подтверждён" className="inline size-5" />}</h1>
+              {p?.headline && <p className="mt-1">{p.headline}</p>}
+              <p className="mt-1 text-xs text-white/75">{[p?.city && locationLabel(p.city), p?.joined && "На Donely с " + p.joined.slice(0,4)].filter(Boolean).join(" · ")}</p>
+            </div>
           </div>
-          {data.reviews.slice(0, 3).map((review, i) => <div key={i}>
-            <p className="text-xs text-stone-500">★ {review.rating} · {data.listings.find(l => l.id === review.listing_id)?.title}</p>
-            <p>{review.body}</p>
-          </div>)}
-          <div>
-            <h3 className="font-bold">Объявления · {data.listings.length}</h3>
-            {data.listings.map(l => <a key={l.id} className="block border-b py-3 text-[#1f4d36]" target="_blank" rel="noopener noreferrer"
-              href={"/?listing=" + encodeURIComponent(l.id)}>{l.title} ↗</a>)}
+          {p?.about && <p className="mt-5 max-w-2xl whitespace-pre-line">{p.about}</p>}
+          {data && data !== "error" && <div className="mt-5 grid grid-cols-3 gap-1 border-t border-white/20 pt-4 text-center">
+            {([["listings","Объявления"],["reviews","Отзывы"],["deals","Сделки"]] as const).map(([key,title]) =>
+              <button key={key} className="rounded-xl py-1 text-xs hover:bg-white/10 sm:text-sm" onClick={() => dialog.current?.querySelector("#peer-"+key)?.scrollIntoView({block:"start"})}>
+                <span className="block text-2xl font-bold">{data[key].length}</span>{title}
+              </button>)}
+          </div>}
+        </section>
+        {!id ? <p>Профиль недоступен</p> : !data ? <p>Загружаем профиль…</p> : data === "error" ?
+          <button className="underline" onClick={() => setRetry(n => n + 1)}>Не удалось загрузить профиль. Повторить</button> : <>
+          <section id="peer-listings" className="scroll-mt-24">
+            <h2 className="mb-3 text-xl font-bold">Объявления · {data.listings.length}</h2>
+            {!data.listings.length && <p>Пока нет объявлений</p>}
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+              {data.listings.map(l => <a key={l.id} className="overflow-hidden rounded-2xl bg-white transition hover:shadow-md" target="_blank" rel="noopener noreferrer"
+                href={"/?listing=" + encodeURIComponent(l.id)}>
+                <div className="grid aspect-[4/3] place-items-center bg-[#e1ebe4] text-[#44634f]">
+                  {l.photo ? <img loading="lazy" referrerPolicy="no-referrer" alt="" className="aspect-[4/3] w-full object-cover" src={l.photo}/> : <ImageIcon size={34}/>}
+                </div>
+                <div className="space-y-1 p-3">
+                  <p className="text-xs text-stone-500">{categories[l.kind]} · {locationLabel(l.city)}</p>
+                  <h3 className="line-clamp-2 font-semibold">{l.title} ↗</h3>
+                  <p className="font-bold text-[#1f4d36]">{l.price == null ? "По договорённости" : "€" + l.price.toLocaleString("ru-RU")}</p>
+                </div>
+              </a>)}
+            </div>
+          </section>
+          <div className="grid items-start gap-4 md:grid-cols-[3fr_2fr]">
+            <section id="peer-reviews" className="scroll-mt-24 rounded-3xl bg-white p-5">
+              <h2 className="flex flex-wrap items-center justify-between gap-2 text-lg font-bold">Отзывы · {data.reviews.length}
+                {!!data.reviews.length && <span className="flex items-center gap-1 text-[#1f4d36]"><Star size={16} fill="currentColor" />
+                  {(data.reviews.reduce((sum,r) => sum + r.rating, 0) / data.reviews.length).toFixed(1)} / 5</span>}
+              </h2>
+              {!data.reviews.length && <p className="mt-3 text-stone-500">Пока нет отзывов</p>}
+              {data.reviews.map((r,i) => <article key={i} className="mt-4 border-t pt-4">
+                <p className="text-xs text-stone-500"><b className="text-[#1f4d36]">★ {r.rating}</b> · {r.title} · {month(r.date)}</p>
+                <p className="mt-2 whitespace-pre-line">{r.body}</p>
+              </article>)}
+            </section>
+            <section id="peer-deals" className="scroll-mt-24 rounded-3xl bg-white p-5">
+              <h2 className="text-lg font-bold">Завершённые сделки · {data.deals.length}</h2>
+              <p className="mt-2 text-xs text-stone-500">{data.deals.length ? "Подтверждены обоими участниками" : "Пока нет подтверждённых сделок"}</p>
+              {data.deals.map((d,i) => <div key={i} className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+                <CircleCheck size={17} className="text-[#1f4d36]"/>{categories[d.kind] || "Сделка"}<span className="ml-auto text-xs text-stone-500">{month(d.month)}</span>
+              </div>)}
+            </section>
           </div>
         </>}
       </div>

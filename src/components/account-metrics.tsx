@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { IncomeEditor, useIncome } from "./income";
 import { cn } from "@/lib/utils";
 
 
@@ -75,9 +76,9 @@ export interface ListingMetrics {
   ratings: { rating: number; votes: number }[];
 }
 
-type Metrics = { comparison: Comparison; fill: Fill; peak: Peak; trend: Trend; ratings: Ratings };
+type Metrics = { comparison: Comparison; views: Trend; fill: Fill; peak: Peak; trend: Trend; ratings: Ratings };
 
-function buildMetrics(data: ListingMetrics, count: number): Metrics {
+function buildMetrics(data: ListingMetrics, count: number, comparison: Comparison): Metrics {
   const dates = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - 6 + i);
@@ -94,11 +95,11 @@ function buildMetrics(data: ListingMetrics, count: number): Metrics {
   const hours = Array<number>(24).fill(0);
   for (const row of data.hours) hours[row.hour] = row.views;
   return {
-    comparison: {
+    comparison,
+    views: {
       title: "Просмотры объявлений", icon: Eye,
-      currentLabel: "За 7 дней", previousLabel: "Предыдущие 7",
-      current: series("views"), previous: series("views", 7),
-      labels: dates, pointLabel: i => dates[i], format: v => v.toLocaleString("ru-RU"),
+      value: String(sum(series("views"))), caption: "за 7 дней", series: series("views"), labels: dates,
+      delta: sum(series("views", 7)) ? Math.round((sum(series("views")) / sum(series("views", 7)) - 1) * 100) : null,
     },
     fill: {
       title: "Лимит объявлений", icon: Gauge,
@@ -234,9 +235,9 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
   const step = data.labels.length > 14 ? 5 : data.labels.length > 8 ? 2 : 1;
 
   return (
-    <MetricCard title={data.title} icon={data.icon} dark className="md:row-span-2" onOpen={onOpen}>
-      <div className="flex items-start justify-between gap-3 px-4 pt-4">
-        <div className="flex gap-6">
+    <MetricCard title={data.title} icon={data.icon} dark className="md:col-span-2 md:row-span-2" onOpen={onOpen}>
+      <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
+        <div className="flex flex-wrap gap-4">
           <div>
             <div className="flex items-center gap-1.5 text-[12px] text-white/60">
               <i className="h-2 w-2 rounded-full bg-white" />
@@ -256,7 +257,10 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
             </div>
           </div>
         </div>
-        {totalPrev > 0 && <Delta value={delta} dark />}
+        {totalPrev > 0 && hover === null && <Delta value={delta} dark />}
+      </div>
+      <div className="px-4 pt-3 text-xs text-white/75">
+        {expanded ? "Суммы за день можно менять ниже" : <span className="inline-block rounded-full bg-white/15 px-3 py-2 font-semibold text-white">+ Внести доход</span>}
       </div>
 
       <div
@@ -267,6 +271,7 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
             : "h-[190px] sm:h-[230px] md:h-auto md:min-h-[230px] md:flex-1"
         )}
         onMouseLeave={() => setHover(null)}
+        onBlur={() => setHover(null)}
       >
         {data.current.map((value, i) => {
           const back = Math.max(value, data.previous[i]);
@@ -278,14 +283,14 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
               aria-label={`${data.pointLabel(i)}: ${data.format(value)}`}
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
-              onClick={() => setHover(hover === i ? null : i)}
+              onClick={() => setHover(hover === i || !expanded ? null : i)}
               className="relative flex h-full flex-1 items-end outline-none"
             >
               <motion.span
                 initial={{ scaleY: 0 }}
                 animate={{ scaleY: 1 }}
                 transition={{ duration: 0.6, delay: i * 0.015, ease: [0.22, 1, 0.36, 1] }}
-                style={{ height: `${(back / max) * 100}%` }}
+                style={{ height: back ? `${(back / max) * 100}%` : "3px" }}
                 className={cn(
                   "relative block w-full origin-bottom rounded-t-[3px] transition-opacity",
                   "bg-gradient-to-b from-white/[0.22] to-white/[0.08]",
@@ -297,7 +302,7 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
                   className="absolute inset-x-0 bottom-0 rounded-t-[3px] bg-white/[0.12]"
                 />
                 <span
-                  style={{ height: `${(value / (back || 1)) * 100}%` }}
+                  style={{ display: value ? "block" : "none", height: `${(value / (back || 1)) * 100}%` }}
                   className="absolute inset-x-0 bottom-0 rounded-t-[3px] border-t border-white/90 bg-gradient-to-b from-white/75 to-white/25"
                 />
               </motion.span>
@@ -417,7 +422,7 @@ function PeakChart({ data, onOpen }: { data: Peak; onOpen?: () => void }) {
 function TrendChart({ data, onOpen }: { data: Trend; onOpen?: () => void }) {
   const gradientId = `trend-${useId().replace(/:/g, "")}`;
   const w = 300;
-  const h = 84;
+  const h = onOpen ? 54 : 84;
   const max = Math.max(...data.series);
   const min = Math.min(...data.series);
   const pts = data.series.map((v, i) => [
@@ -430,7 +435,7 @@ function TrendChart({ data, onOpen }: { data: Trend; onOpen?: () => void }) {
 
   return (
     <MetricCard title={data.title} icon={data.icon} onOpen={onOpen}>
-      <div className="flex items-start justify-between gap-3 px-4 pt-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
         <div>
           <div className="text-[22px] font-semibold tabular-nums tracking-tight">{data.value}</div>
           <div className="text-[12.5px] text-[#8a877f]">{data.caption}</div>
@@ -438,7 +443,7 @@ function TrendChart({ data, onOpen }: { data: Trend; onOpen?: () => void }) {
         {data.delta !== null && <Delta value={data.delta} />}
       </div>
       <div className="relative mt-auto px-0 pt-3">
-        <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-[84px] w-full overflow-visible">
+        <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ height: h }} className="block w-full overflow-visible">
           <defs>
             <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="#1f4d36" stopOpacity="0.22" />
@@ -469,7 +474,7 @@ function TrendChart({ data, onOpen }: { data: Trend; onOpen?: () => void }) {
           style={{ left: `${(lx / w) * 100}%`, top: `${12 + ly}px` }}
         />
         <div className="flex justify-between px-3 pb-2.5 pt-1.5">
-          {data.labels.map((label) => (
+          {data.labels.filter((_, i) => !onOpen || i % 2 === 0).map((label) => (
             <span key={label} className="text-[10px] text-[#a3a099]">
               {label}
             </span>
@@ -555,8 +560,8 @@ function metricDetails(
         )}`,
       },
       {
-        label: "В среднем",
-        value: (cur / m.comparison.current.length).toLocaleString("ru-RU", {maximumFractionDigits: 1}),
+        label: "Среднее за день",
+        value: m.comparison.format(Math.round(cur / new Date().getDate())),
       },
     ];
   }
@@ -595,15 +600,16 @@ function metricDetails(
     ];
   }
 
-  if (key === "trend") {
-    const max = Math.max(...m.trend.series);
-    const avg = sum(m.trend.series) / m.trend.series.length;
-    const best = m.trend.series.indexOf(max);
+  if (key === "trend" || key === "views") {
+    const trend = m[key];
+    const max = Math.max(...trend.series);
+    const avg = sum(trend.series) / trend.series.length;
+    const best = trend.series.indexOf(max);
     return [
-      { label: "Значение", value: m.trend.value },
-      { label: "Изменение", value: m.trend.delta === null ? "—" : `${m.trend.delta >= 0 ? "+" : ""}${m.trend.delta}%` },
+      { label: "Значение", value: trend.value },
+      { label: "Изменение", value: trend.delta === null ? "—" : `${trend.delta >= 0 ? "+" : ""}${trend.delta}%` },
       { label: "В среднем", value: avg.toFixed(1).replace(".", ",") },
-      { label: "Лучший день", value: !max ? "—" : `${m.trend.labels[best]} · ${max}` },
+      { label: "Лучший день", value: !max ? "—" : `${trend.labels[best]} · ${max}` },
     ];
   }
 
@@ -618,10 +624,12 @@ function metricDetails(
 }
 
 function MetricDetail({
+  income,
   m,
   metricKey,
   onClose,
 }: {
+  income: ReturnType<typeof useIncome>;
   m: Metrics;
   metricKey: MetricKey;
   onClose: () => void;
@@ -661,7 +669,11 @@ function MetricDetail({
           </button>
         </div>
 
-        {metricKey === "comparison" && <ComparisonChart data={m.comparison} expanded />}
+        {metricKey === "comparison" && <>
+          <ComparisonChart data={m.comparison} expanded />
+          <IncomeEditor income={income}/>
+        </>}
+        {metricKey === "views" && <TrendChart data={m.views} />}
         {metricKey === "fill" && <FillChart data={m.fill} />}
         {metricKey === "peak" && <PeakChart data={m.peak} />}
         {metricKey === "trend" && <TrendChart data={m.trend} />}
@@ -693,20 +705,30 @@ function MetricDetail({
   );
 }
 
-function AccountMetrics({ data, count }: { data: ListingMetrics; count: number }) {
-  const m = buildMetrics(data, count);
+function AccountMetrics({ data, count, owner, performer }: {
+  data: ListingMetrics; count: number; owner: string; performer: boolean;
+}) {
+  const income = useIncome(owner, performer);
+  const m = buildMetrics(data, count, income.chart);
   const [selected, setSelected] = useState<MetricKey | null>(null);
 
   return (
-    <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-      <ComparisonChart data={m.comparison} onOpen={() => setSelected("comparison")} />
+    <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+      {performer && (income.status === "ready" ?
+        <ComparisonChart data={m.comparison} onOpen={() => setSelected("comparison")} /> :
+        <div className="rounded-2xl bg-[#1f4d36] p-5 text-white md:col-span-2 md:row-span-2">
+          {income.status === "loading" ? "Загрузка доходов…" :
+            <button onClick={income.reload}>Не удалось загрузить доходы. Повторить</button>}
+        </div>)}
+      <div className="grid gap-3 min-[450px]:grid-cols-2 md:contents">
+        <TrendChart data={m.views} onOpen={() => setSelected("views")} />
+        <TrendChart data={m.trend} onOpen={() => setSelected("trend")} />
+      </div>
       <FillChart data={m.fill} onOpen={() => setSelected("fill")} />
       <PeakChart data={m.peak} onOpen={() => setSelected("peak")} />
-      <TrendChart data={m.trend} onOpen={() => setSelected("trend")} />
       <RatingsChart data={m.ratings} onOpen={() => setSelected("ratings")} />
-
       {selected && (
-        <MetricDetail m={m} metricKey={selected} onClose={() => setSelected(null)} />
+        <MetricDetail income={income} m={m} metricKey={selected} onClose={() => setSelected(null)} />
       )}
     </div>
   );

@@ -24,6 +24,7 @@ import {
   type MessageRow,
 } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import { Avatar, ChatProfile, type Peer } from "./chat-profile";
 import type { ChatTarget } from "@/lib/chat";
 
 type ChatStatus = "open" | "pending" | "closed";
@@ -41,7 +42,8 @@ interface Message {
 
 interface Chat {
   id: string;
-  initials: string;
+  listingId: string | null;
+  peerKey: string;
   name: string;
   service: string;
   city: string;
@@ -190,9 +192,40 @@ export function ChatsScreen({
   const [syncTick, setSyncTick] = useState(0);
   const syncTimer = useRef<number | null>(null);
   const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
-  useEffect(() => { setChats([]); setActiveId(null); }, [userId]);
+  const [profileId, setProfileId] = useState<string | null>(null);
+  const [listingFilter, setListingFilter] = useState<string | null>(null);
+  const [peers, setPeers] = useState<Peer[]>([]);
+  const [jump, setJump] = useState<{ messageId?: string } | null>(null);
+  const thread = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setChats([]); setActiveId(null); setProfileId(null); setPeers([]);
+    setListingFilter(null); setJump(null);
+  }, [userId]);
 
-  const activeChat = chats.find((chat) => chat.id === activeId) ?? null;
+  const peerKey = chats.map(c => c.id).sort().join("|");
+  useEffect(() => {
+    if (!supabase || !userId || !peerKey) return;
+    let active = true;
+    const client = supabase;
+    const refresh = () => {
+      client.rpc("chat_peers").then(({data}) => {
+        if (active && data) setPeers(data);
+      });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener("focus", refresh); };
+  }, [peerKey, userId]);
+
+  const conversations = useMemo(() => {
+    const byId = new Map(peers.map(p => [p.peer + p.peer_role, p]));
+    return chats.map(chat => {
+      const peer = byId.get(chat.peerKey);
+      return { ...chat, peer, name: peer?.name?.trim() || chat.name };
+    });
+  }, [chats, peers]);
+  const activeChat = conversations.find(chat => chat.id === activeId);
+  const profile = conversations.find(chat => chat.id === profileId);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase || !userId) return;
@@ -223,27 +256,6 @@ export function ChatsScreen({
 
       if (chatError) throw chatError;
       const rows = (chatRows as ChatRow[] | null) ?? [];
-      const otherIds = [
-        ...new Set(
-          rows
-            .flatMap((chat) => [chat.owner_id, chat.peer_id])
-            .filter((id): id is string => Boolean(id) && id !== userId)
-        ),
-      ];
-      const nameById = new Map<string, string>();
-      if (otherIds.length > 0) {
-        const { data: profiles } = await client
-          .from("profiles")
-          .select("owner_id, name")
-          .in("owner_id", otherIds);
-        for (const profile of profiles ?? []) {
-          if (profile.owner_id && profile.name) {
-            nameById.set(profile.owner_id, profile.name);
-          }
-        }
-      }
-      if (cancelled) return;
-
       const byChat = new Map<string, Message[]>();
       (messageRows as MessageRow[] | null)?.forEach((message) => {
         const list = byChat.get(message.chat_id) ?? [];
@@ -265,10 +277,9 @@ export function ChatsScreen({
         const isOwner = chat.owner_id === userId;
         return {
           id: chat.id,
-          initials: chat.initials,
-          name: isOwner
-            ? chat.name
-            : nameById.get(counterpart ?? "") ?? "Пользователь Donely",
+          listingId: chat.listing_id,
+          peerKey: counterpart + (isOwner ? "performer" : "client"),
+          name: counterpart ? "Пользователь " + counterpart.slice(0, 5).toUpperCase() : "Пользователь Donely",
           service: chat.service,
           city: chat.city,
           status: chat.status as ChatStatus,
@@ -317,12 +328,36 @@ export function ChatsScreen({
   }, []);
 
   useEffect(() => {
-    if (!openTarget) return;
-    setActiveId(openTarget.chatId);
+    if (!openTarget || !userId) return;
+    setProfileId(null);
+    setQuery("");
+    setStatusFilter("all");
+    setListingFilter("listingId" in openTarget ? openTarget.listingId : null);
+    setActiveId("chatId" in openTarget ? openTarget.chatId : null);
+    setJump("chatId" in openTarget ? openTarget : null);
     setSyncTick(tick => tick + 1);
     onOpenTargetHandled?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openTarget?.nonce]);
+  }, [openTarget?.nonce, userId]);
+
+  const atBottom = useRef(true);
+  const latest = activeChat?.messages[activeChat.messages.length - 1];
+  useEffect(() => {
+    const el = thread.current;
+    if (el && (atBottom.current || latest?.out)) el.scrollTop = el.scrollHeight;
+  }, [latest?.id, latest?.out]);
+
+  const room = activeChat?.id;
+  useEffect(() => {
+    const el = thread.current;
+    if (!room || !el) return;
+    const target = Array.from(el.children).find(child => child.id === jump?.messageId);
+    if (target) target.scrollIntoView({ block: "center" });
+    else {
+      el.scrollTop = el.scrollHeight;
+      el.parentElement?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [room, jump]);
 
   const counts = useMemo(() => {
     const result = { all: chats.length, open: 0, pending: 0, closed: 0 };
@@ -334,19 +369,21 @@ export function ChatsScreen({
 
   const visible = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return chats.filter((chat) => {
+    return conversations.filter((chat) => {
+      if (listingFilter && chat.listingId !== listingFilter) return false;
       if (statusFilter !== "all" && chat.status !== statusFilter) return false;
       if (!normalized) return true;
       return `${chat.name} ${chat.service} ${chat.subject} ${chat.last}`
         .toLowerCase()
         .includes(normalized);
     });
-  }, [chats, query, statusFilter]);
+  }, [conversations, listingFilter, query, statusFilter]);
 
+  const selected = chats.find(chat => chat.id === activeId);
   useEffect(() => {
-    if (!activeChat || !userId || !supabase || !activeChat.unread) return;
+    if (profileId || !selected || !userId || !supabase || !selected.unread) return;
     const client = supabase;
-    const ids = activeChat.messages.filter(m => m.canRead && !m.out && !m.read).map(m => m.id);
+    const ids = selected.messages.filter(m => m.canRead && !m.out && !m.read).map(m => m.id);
     let stopped = false;
     let busy = false;
     const mark = async () => {
@@ -354,7 +391,7 @@ export function ChatsScreen({
       busy = true;
       for (let i = 0; i < ids.length && !stopped; i += 100) {
         const { error } = await client.from("messages").update({ read: true })
-          .eq("chat_id", activeChat.id).neq("sender_id", userId)
+          .eq("chat_id", selected.id).neq("sender_id", userId)
           .eq("read", false).in("id", ids.slice(i, i + 100));
         if (error) { busy = false; return; }
       }
@@ -368,7 +405,7 @@ export function ChatsScreen({
       window.removeEventListener("focus", mark);
       document.removeEventListener("visibilitychange", mark);
     };
-  }, [activeChat, userId]);
+  }, [selected, userId, profileId]);
 
   const send = async () => {
     const text = draft.trim();
@@ -432,6 +469,7 @@ export function ChatsScreen({
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
+      {profile && <ChatProfile person={profile} close={() => setProfileId(null)} />}
       <div className="mx-auto w-full max-w-5xl px-4 pt-4">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -528,22 +566,23 @@ export function ChatsScreen({
               ))}
             </div>
 
+            {listingFilter && <button className="w-full bg-[#edf4ef] p-3 text-xs" onClick={() => setListingFilter(null)}>
+              Чаты по объявлению · Показать все ×
+            </button>}
             <div className="max-h-[452px] overflow-y-auto">
               {loadFailed && <button className="p-3 text-sm text-red-700" onClick={() => setSyncTick(t => t + 1)}>
                 Не удалось обновить чаты. Повторить
               </button>}
               {!loadFailed && visible.length === 0 && (
                 <div className="px-4 py-8 text-center text-xs leading-relaxed text-[#8a877f]">
-                  {chats.length === 0
+                  {listingFilter ? "По этому объявлению пока нет подходящих диалогов." : chats.length === 0
                     ? "Пока нет диалогов. Напишите исполнителю из поиска или объявления — переписка появится здесь."
                     : "Ничего не нашлось"}
                 </div>
               )}
               {visible.map((chat) => (
-                <button
+                <div
                   key={chat.id}
-                  type="button"
-                  onClick={() => setActiveId(chat.id)}
                   className={cn(
                     "relative flex w-full gap-2.5 border-b border-[#f0eee9] bg-white px-3 py-3 pl-3.5 text-left last:border-b-0 hover:bg-[#f8f7f3]",
                     chat.id === activeId && "bg-[#f2f1ec] shadow-[inset_3px_0_0_#1f4d36]"
@@ -552,12 +591,12 @@ export function ChatsScreen({
                   {chat.unread > 0 && (
                     <span className="absolute left-[5px] top-[19px] h-1.5 w-1.5 rounded-full bg-[#1f4d36]" />
                   )}
-                  <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#e6efe9] text-[11px] font-bold text-[#1f4d36]">
-                    {chat.initials}
-                  </span>
-                  <span className="min-w-0 flex-1">
+                  <button className="self-start" aria-label={"Профиль: " + chat.name} onClick={() => setProfileId(chat.id)}>
+                    <Avatar person={chat} />
+                  </button>
+                  <button className="min-w-0 flex-1 text-left" onClick={() => { setJump(null); setActiveId(chat.id); }}>
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="text-[12.5px] font-bold">{chat.name}</span>
+                      <span className="truncate text-[12.5px] font-bold">{chat.name}</span>
                       <span className="flex-none text-[10.5px] text-[#a3a099]">
                         {chat.time}
                       </span>
@@ -577,8 +616,8 @@ export function ChatsScreen({
                         </span>
                       )}
                     </span>
-                  </span>
-                </button>
+                  </button>
+                </div>
               ))}
             </div>
           </aside>
@@ -596,15 +635,14 @@ export function ChatsScreen({
             ) : (
               <>
                 <header className="flex flex-wrap items-start justify-between gap-3 px-4 pb-3 pt-4">
-                  <div>
-                    <h2 className="text-[19px] font-bold leading-tight tracking-[-0.025em]">
-                      {activeChat.subject}
-                    </h2>
-                    <p className="mt-1 text-[11.5px] text-[#8a877f]">
-                      {activeChat.name} · {activeChat.service} ·{" "}
-                      {activeChat.city}
-                    </p>
-                  </div>
+                  <button className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => setProfileId(activeChat.id)}>
+                    <Avatar person={activeChat} />
+                    <span className="min-w-0">
+                      <span className="block truncate font-bold">{activeChat.name}</span>
+                      <span className="block truncate text-xs text-stone-600">{activeChat.subject}</span>
+                      <span className="text-xs text-[#1f4d36]">Открыть профиль →</span>
+                    </span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setActiveId(null)}
@@ -658,29 +696,34 @@ export function ChatsScreen({
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-[#fcfbf9] p-4">
+                <div ref={thread} onScroll={({currentTarget: el}) => {
+                  atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+                }} className="flex max-h-[50dvh] flex-1 flex-col gap-3 overflow-y-auto bg-[#fcfbf9] p-4">
                   {activeChat.messages.map((message) => {
                     const isTranslated =
                       lang !== "ru" && Boolean(translations[message.text]);
                     return (
                       <div
                         key={message.id}
+                        id={message.id}
                         className={cn(
-                          "flex min-w-0 max-w-[84%] flex-col gap-1.5 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug",
+                          message.id === jump?.messageId && "ring-2 ring-[#80ad94]",
+                          "flex shrink-0 [overflow-wrap:anywhere] min-w-0 max-w-[84%] flex-col gap-1.5 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug",
                           message.out
                             ? "self-end bg-[#1f4d36] text-white"
                             : "self-start bg-[#f2f1ec] text-[#26241f]"
                         )}
                       >
+                        {!message.out && <button className="flex items-center gap-2 text-left text-xs font-bold text-[#1f4d36]" onClick={() => setProfileId(activeChat.id)}>
+                          <Avatar person={activeChat} small />
+                          {activeChat.name}
+                        </button>}
                         <span>{translate(message.text)}</span>
                         {message.attachment && <button className="block break-all underline" onClick={() => void download(message.attachment!)}>
                           Скачать · {message.attachment.name}
                         </button>}
                         <span className="flex items-center gap-1 text-[10px] opacity-60">
-                          {message.out
-                            ? "Вы"
-                            : activeChat.name.split(" ")[0]}{" "}
-                          · {message.time}
+                          {message.out && "Вы · "} {message.time}
                           {isTranslated && (
                             <span className="text-[9px] font-bold tracking-wide">
                               ИИ

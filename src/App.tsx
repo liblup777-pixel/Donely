@@ -99,7 +99,7 @@ export default function App() {
   }, [tab]);
 
   const go = (next: Tab) => {
-    if (linked || linkError) history.replaceState(history.state, "", "/");
+    if (linked || linkError || new URLSearchParams(location.search).has("notifications")) history.replaceState(history.state, "", "/");
     setLinkError("");
     setLinked(null);
     if (next === "chats") setRole("client");
@@ -201,8 +201,8 @@ export default function App() {
       {notificationsOpen && (
         <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#f2f2ef]">
           <NotificationsScreen
-            onOpenChat={chatId => {
-              setChatRequest({ chatId, nonce: Date.now() });
+            onOpenChat={target => {
+              setChatRequest({ ...target, nonce: Date.now() });
               go("chats");
             }}
             onClose={() => {

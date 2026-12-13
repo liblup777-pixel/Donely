@@ -1,8 +1,8 @@
 import { supabase } from "@/lib/supabase";
 
-export interface ChatTarget {
-  chatId: string;
-}
+export type ChatTarget =
+  | { chatId: string; messageId?: string }
+  | { listingId: string };
 
 export async function startChat(listingId: string, text: string): Promise<ChatTarget> {
   if (!supabase) throw new Error("Нет подключения к Donely.");

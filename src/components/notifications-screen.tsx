@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import type { ChatTarget } from "@/lib/chat";
 import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,8 @@ type NotificationKind =
 
 interface NotificationRow {
   chat_id: string | null;
+  message_id: string | null;
+  listing_id: string | null;
   id: string;
   kind: string;
   title: string;
@@ -42,7 +45,7 @@ interface NotificationRow {
 }
 
 interface AppNotification {
-  chatId: string | null;
+  target?: ChatTarget;
   id: string;
   kind: NotificationKind;
   title: string;
@@ -125,7 +128,7 @@ function timeLabel(iso: string) {
 }
 
 interface NotificationsScreenProps {
-  onOpenChat: (chatId: string) => void;
+  onOpenChat: (target: ChatTarget) => void;
   onClose: () => void;
 }
 
@@ -156,7 +159,9 @@ export function NotificationsScreen({ onClose, onOpenChat }: NotificationsScreen
           const kind = normalizedKind(row.kind);
           return {
             id: row.id,
-            chatId: row.chat_id,
+            target: row.chat_id
+              ? { chatId: row.chat_id, messageId: row.message_id ?? undefined }
+              : kind === "contact" && row.listing_id ? { listingId: row.listing_id } : undefined,
             kind,
             title: row.title,
             text: row.body,
@@ -308,10 +313,18 @@ export function NotificationsScreen({ onClose, onOpenChat }: NotificationsScreen
               const Icon = meta.icon;
               return (
                 <article
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.currentTarget.click();
+                    }
+                  }}
                   key={item.id}
                   onClick={() => {
                     markRead(item.id);
-                    if (item.kind === "message" && item.chatId) onOpenChat(item.chatId);
+                    if (item.target) onOpenChat(item.target);
                   }}
                   className={cn(
                     "flex cursor-pointer gap-3 rounded-2xl border p-3.5 transition",
@@ -353,6 +366,9 @@ export function NotificationsScreen({ onClose, onOpenChat }: NotificationsScreen
                       </p>
                     )}
 
+                    {item.target && <p className="mt-2 text-xs font-bold text-[#1f4d36]">
+                      {"chatId" in item.target ? "Открыть переписку →" : "Чаты по объявлению →"}
+                    </p>}
                     <div className="mt-2 flex items-center gap-2 border-t border-[#efede8] pt-2">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f1efe9] text-[9.5px] font-bold text-[#6b6861]">
                         {item.kind === "system" ? (

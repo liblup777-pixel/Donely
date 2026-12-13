@@ -1,3 +1,5 @@
+import { cities } from "@/lib/locations";
+
 export interface ProviderReview {
   name: string;
   date: string;
@@ -37,14 +39,7 @@ export interface Provider {
 
 export const districts = [
   { value: "all", label: "Вся локация" },
-  { value: "limassol", label: "Лимассол" },
-  { value: "paphos", label: "Пафос" },
-  { value: "larnaca", label: "Ларнака" },
-  { value: "nicosia", label: "Никосия" },
-  { value: "kyrenia", label: "Кирения" },
-  { value: "famagusta", label: "Фамагуста" },
-  { value: "istanbul", label: "Стамбул" },
-  { value: "antalya", label: "Анталия" },
+  ...cities,
 ];
 
 export const prices = [

@@ -26,6 +26,7 @@ export function LocationSelect({ value, onChange, className }: LocationSelectPro
         onChange={(event) => onChange(event.target.value)}
         className="h-8 max-w-[118px] cursor-pointer appearance-none rounded-full bg-transparent pr-4 text-xs font-semibold outline-none"
       >
+        <option value="all">Вся локация</option>
         {regions.map((region) => (
           <optgroup key={region.id} label={region.label}>
             {region.cities.map((city) => (

@@ -4,6 +4,7 @@ import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 
 interface ServiceCardProps extends React.HTMLAttributes<HTMLDivElement> {
   imageUrl: string;
+  photos?: string[];
   service: string;
   person: string;
   meta: string;
@@ -12,7 +13,7 @@ interface ServiceCardProps extends React.HTMLAttributes<HTMLDivElement> {
   themeColor: string;
   verified?: boolean;
   tags?: string[];
-  onOpen?: () => void;
+  onOpen?: (photo: number) => void;
 }
 
 const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
@@ -20,6 +21,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
     {
       className,
       imageUrl,
+      photos,
       service,
       person,
       meta,
@@ -43,6 +45,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
         <NotchedProjectCard
           onClick={onOpen}
           image={imageUrl}
+          photos={photos}
           imageAlt={`${service} — ${person}`}
           title={service}
           description={person}

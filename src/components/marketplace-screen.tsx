@@ -1,5 +1,6 @@
 "use client";
 
+import { ListingOverlay, useListingSelection } from "@/components/ui/listing-overlay";
 import { BrandLogo } from "@/components/ui/brand";
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
@@ -29,8 +30,9 @@ import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { trackListingContact, trackListingView } from "@/lib/listing-events";
 import { startChat, type ChatTarget } from "@/lib/chat";
+import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
-import { defaultLocation } from "@/lib/locations";
+import { defaultLocation, locationLabel } from "@/lib/locations";
 import {
   cyprusUserCoords,
   cyprusUserLabel,
@@ -66,12 +68,13 @@ function ListingCard({
   onOpen,
 }: {
   listing: Listing;
-  onOpen: (listing: Listing) => void;
+  onOpen: (listing: Listing, photo: number) => void;
 }) {
   return (
     <NotchedProjectCard
-      onClick={() => onOpen(listing)}
+      onClick={photo => onOpen(listing, photo)}
       image={listing.image}
+      photos={listing.photos}
       imageAlt={listing.name}
       title={listing.name}
       description={listing.meta}
@@ -99,12 +102,14 @@ function ListingDetail({
   listing,
   index,
   isEstate,
+  initialPhoto,
   onBack,
   onSend,
 }: {
   listing: Listing;
   index: number;
   isEstate: boolean;
+  initialPhoto: number;
   onBack: () => void;
   onSend: (text: string) => Promise<void>;
 }) {
@@ -113,7 +118,11 @@ function ListingDetail({
     listing.photos && listing.photos.length > 0
       ? listing.photos
       : [listing.image];
-  const [photoIndex, setPhotoIndex] = useState(0);
+  const [currentPhoto, setPhotoIndex] = useState(initialPhoto);
+  const photoIndex = currentPhoto < photos.length ? currentPhoto : 0;
+  const swipe = usePhotoSwipe(photos.length, step => {
+    setPhotoIndex((photoIndex + step + photos.length) % photos.length);
+  });
   const [lightbox, setLightbox] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -125,10 +134,6 @@ function ListingDetail({
     name: "Автор объявления",
     meta: `Частное лицо · ${city}`,
   };
-
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, []);
 
   useEffect(() => {
     if (listing.id) void trackListingView(listing.id);
@@ -176,7 +181,8 @@ function ListingDetail({
 
       <div className="mx-auto w-full max-w-xl md:max-w-3xl md:px-4 lg:max-w-5xl xl:max-w-6xl">
         <div
-          className="relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
+          {...swipe}
+          className="[touch-action:pan-y_pinch-zoom] relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
           style={{ "--theme-color": theme } as CSSProperties}
           onClick={() => setLightbox(true)}
         >
@@ -275,12 +281,12 @@ function ListingDetail({
               coords={info.coords}
               themeColor={theme}
               distance={0}
-              from={cyprusUserCoords}
+              from={info.cityCenter ? null : cyprusUserCoords}
               label={info.mapLabel}
             />
             <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
               <span>
-                Вы здесь · {cyprusUserLabel} → {listing.meta}
+                {info.cityCenter ? city : `Вы здесь · ${cyprusUserLabel} → ${listing.meta}`}
               </span>
               <a
                 href={info.routeUrl}
@@ -381,7 +387,8 @@ function ListingDetail({
 
       {lightbox && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
+          {...swipe}
+          className="[touch-action:pan-y_pinch-zoom] fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
           onClick={() => setLightbox(false)}
         >
           <button
@@ -456,10 +463,10 @@ export function MarketplaceScreen({
   onOpenCabinet,
   onOpenChat,
 }: MarketplaceScreenProps) {
-  const [location, setLocation] = useState(defaultLocation);
+  const [location, setLocation] = useState("all");
   const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">("rent");
   const [autoTab, setAutoTab] = useState<"rent" | "buy" | "sell">("rent");
-  const [selected, setSelected] = useState<Listing | null>(null);
+  const { selected, initialPhoto, openListing, closeListing } = useListingSelection<Listing>();
   const [dbListings, setDbListings] = useState<Listing[]>([]);
   const [syncTick, setSyncTick] = useState(0);
   const [authOpen, setAuthOpen] = useState(false);
@@ -534,7 +541,7 @@ export function MarketplaceScreen({
             badge: row.deal === "rent" ? "Аренда" : "Продажа",
             price,
             name: row.title,
-            meta: row.address ? `${row.city} · ${row.address}` : row.city,
+            meta: [locationLabel(row.city), row.address].filter(Boolean).join(" · "),
             tags: tags.slice(0, 3),
             photos,
             image:
@@ -572,69 +579,20 @@ export function MarketplaceScreen({
     (listing) => listing.ownerId && listing.ownerId === user?.id
   );
 
-  const listings =
-    (isEstate ? estateTab : autoTab) === "sell" ? [] : dbListings;
-
-  if (selected) {
-    return (
-      <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#f2f2ef]">
-        <ErrorBoundary
-          key={selected.name}
-          fallback={
-            <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
-              <div className="text-lg font-bold">Не удалось показать объявление</div>
-              <p className="max-w-sm text-sm text-muted-foreground">
-                Попробуйте открыть его ещё раз — остальные разделы работают.
-              </p>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="mt-2 h-10 rounded-xl bg-[#1f4d36] px-5 text-sm font-semibold text-white"
-              >
-                Назад к объявлениям
-              </button>
-            </div>
-          }
-        >
-          <ListingDetail
-            listing={selected}
-            index={Math.max(0, listings.indexOf(selected))}
-            isEstate={isEstate}
-            onBack={() => setSelected(null)}
-            onSend={async (text) => {
-              if (!user) {
-                setSelected(null);
-                setAuthOpen(true);
-                return;
-              }
-              const chatId = await startChat({
-                userId: user.id,
-                peerId: selected.ownerId ?? null,
-                listingId: selected.id ?? null,
-                listingTitle: selected.name,
-                peerName: "Автор объявления",
-                message: text,
-                city: selected.meta.split(" · ")[0],
-              });
-              onOpenChat?.({ chatId, name: "Автор объявления", service: selected.name, message: text });
-            }}
-          />
-        </ErrorBoundary>
-      </div>
-    );
-  }
+  const listings = dbListings.filter(listing =>
+    activeTab !== "sell" && (location === "all" || listing.meta.split(" · ")[0] === locationLabel(location))
+  );
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
       <div className="mx-auto w-full max-w-xl px-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl pt-3.5">
-        <header className="flex items-center justify-between gap-2">
+        <header className="flex flex-wrap items-center justify-between gap-2">
           <BrandLogo />
           <div className="flex items-center gap-1.5">
             <LanguageSelect compact />
             <LocationSelect
               value={location}
               onChange={setLocation}
-              className="hidden min-[380px]:inline-flex"
             />
             <button
               type="button"
@@ -721,7 +679,7 @@ export function MarketplaceScreen({
           <>
             <SellListingForm
               key={location}
-              defaultCity={location}
+              defaultCity={location === "all" ? defaultLocation : location}
               onPublished={() => setSyncTick((t) => t + 1)}
             />
             {myListings.length > 0 && (
@@ -735,9 +693,9 @@ export function MarketplaceScreen({
                 <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   {myListings.map((listing, index) => (
                     <ListingCard
-                      key={`${listing.name}-${index}`}
+                      key={listing.id ?? `${listing.name}-${index}`}
                       listing={listing}
-                      onOpen={setSelected}
+                      onOpen={openListing}
                     />
                   ))}
                 </div>
@@ -769,7 +727,7 @@ export function MarketplaceScreen({
           <>
             <SellCarForm
               key={location}
-              defaultCity={location}
+              defaultCity={location === "all" ? defaultLocation : location}
               onPublished={() => setSyncTick((t) => t + 1)}
             />
             {myListings.length > 0 && (
@@ -783,9 +741,9 @@ export function MarketplaceScreen({
                 <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   {myListings.map((listing, index) => (
                     <ListingCard
-                      key={`${listing.name}-${index}`}
+                      key={listing.id ?? `${listing.name}-${index}`}
                       listing={listing}
-                      onOpen={setSelected}
+                      onOpen={openListing}
                     />
                   ))}
                 </div>
@@ -812,9 +770,9 @@ export function MarketplaceScreen({
             <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
               {listings.map((listing) => (
                 <ListingCard
-                  key={listing.name}
+                  key={listing.id ?? listing.name}
                   listing={listing}
-                  onOpen={setSelected}
+                  onOpen={openListing}
                 />
               ))}
             </div>
@@ -822,6 +780,53 @@ export function MarketplaceScreen({
         )}
       </div>
 
+      {selected && (
+        <ListingOverlay title={selected.name} onClose={closeListing}>
+          <ErrorBoundary
+            key={selected.name}
+            fallback={
+              <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
+                <div className="text-lg font-bold">Не удалось показать объявление</div>
+                <p className="max-w-sm text-sm text-muted-foreground">
+                  Попробуйте открыть его ещё раз — остальные разделы работают.
+                </p>
+                <button
+                  type="button"
+                  onClick={closeListing}
+                  className="mt-2 h-10 rounded-xl bg-[#1f4d36] px-5 text-sm font-semibold text-white"
+                >
+                  Назад к объявлениям
+                </button>
+              </div>
+            }
+          >
+            <ListingDetail
+              listing={selected}
+              initialPhoto={initialPhoto}
+              index={Math.max(0, listings.indexOf(selected))}
+              isEstate={isEstate}
+              onBack={closeListing}
+              onSend={async (text) => {
+                if (!user) {
+                  closeListing();
+                  setAuthOpen(true);
+                  return;
+                }
+                const chatId = await startChat({
+                  userId: user.id,
+                  peerId: selected.ownerId ?? null,
+                  listingId: selected.id ?? null,
+                  listingTitle: selected.name,
+                  peerName: "Автор объявления",
+                  message: text,
+                  city: selected.meta.split(" · ")[0],
+                });
+                onOpenChat?.({ chatId, name: "Автор объявления", service: selected.name, message: text });
+              }}
+            />
+          </ErrorBoundary>
+        </ListingOverlay>
+      )}
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </div>
   );

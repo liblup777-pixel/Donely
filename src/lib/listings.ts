@@ -1,3 +1,4 @@
+import { findCity } from "@/lib/locations";
 import type { DetailReview } from "@/components/ui/listing-sections";
 
 /* Mock insights for real-estate and auto listings on Cyprus:
@@ -34,13 +35,13 @@ const places: Record<string, Place> = {
   "Протарас": { coords: [35.0125, 34.0583], sea: "300 м", near: "Фиг-Три-Бэй, набережная" },
 };
 
-const cities: Record<string, { coords: [number, number]; airport: number }> = {
-  Лимассол: { coords: [34.6823, 33.0464], airport: 60 },
-  Пафос: { coords: [34.7754, 32.4245], airport: 15 },
-  Никосия: { coords: [35.1725, 33.3617], airport: 50 },
-  Ларнака: { coords: [34.9167, 33.6297], airport: 5 },
-  "Айя-Напа": { coords: [34.9887, 34.0012], airport: 45 },
-  Протарас: { coords: [35.0125, 34.0583], airport: 55 },
+const airports: Record<string, number> = {
+  Лимассол: 60, Пафос: 15, Никосия: 50, Ларнака: 5, "Айя-Напа": 45, Протарас: 55,
+};
+
+const resorts: Record<string, [number, number]> = {
+  "Айя-Напа": [34.9887, 34.0012],
+  Протарас: [35.0125, 34.0583],
 };
 
 function distanceKm([lat1, lon1]: [number, number], [lat2, lon2]: [number, number]) {
@@ -89,9 +90,10 @@ const autoReviews: DetailReview[] = [
 
 export function listingInsights(listing: ListingLike, isEstate: boolean, index: number) {
   const [city, area] = listing.meta.split(" · ");
-  const cityInfo = cities[city] ?? cities["Лимассол"];
+  const location = findCity(city);
+  const cityCenter = Boolean(location && !places[listing.meta]);
   const place = places[listing.meta] ?? {
-    coords: cityInfo.coords,
+    coords: location?.coords ?? resorts[city] ?? cyprusUserCoords,
     sea: "—",
     near: "центр города",
   };
@@ -127,7 +129,7 @@ export function listingInsights(listing: ListingLike, isEstate: boolean, index: 
       ]
     : [
         [isRent ? "Место выдачи" : "Осмотр", listing.meta],
-        ["До аэропорта", `${cityInfo.airport} км`],
+        ...(airports[city] ? [["До аэропорта", `${airports[city]} км`] as [string, string]] : []),
         [isRent ? "Доставка" : "Тест-драйв", isRent ? "бесплатно по городу" : "по записи"],
         ["Рядом", place.near],
       ];
@@ -143,8 +145,11 @@ export function listingInsights(listing: ListingLike, isEstate: boolean, index: 
     unit,
     marketHint: isEstate ? "по похожим объектам в районе" : "по похожим авто",
     areaRows,
-    mapLabel: `${roadKm.toLocaleString("ru-RU")} км · ~${formatDuration(minutes)} на машине`,
-    routeUrl: `https://www.google.com/maps/dir/?api=1&origin=${cyprusUserCoords.join(",")}&destination=${place.coords.join(",")}`,
+    cityCenter,
+    mapLabel: cityCenter ? "Центр города" : `${roadKm.toLocaleString("ru-RU")} км · ~${formatDuration(minutes)} на машине`,
+    routeUrl: cityCenter
+      ? `https://www.google.com/maps/dir/?api=1&destination=${place.coords.join(",")}`
+      : `https://www.google.com/maps/dir/?api=1&origin=${cyprusUserCoords.join(",")}&destination=${place.coords.join(",")}`,
     reviews,
     rating,
     reviewsCount,

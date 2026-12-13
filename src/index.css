@@ -83,3 +83,21 @@
     }
   }
 }
+
+html:has(.listing-overlay[open]) {
+  overflow: hidden;
+}
+
+.listing-overlay::backdrop {
+  background: rgb(20 30 25 / 25%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .listing-overlay[open] {
+    animation: enter-listing 290ms cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes enter-listing {
+    from { opacity: 0; transform: scale(.82); border-radius: 32px; }
+    to { opacity: 1; transform: scale(1); border-radius: 0; }
+  }
+}

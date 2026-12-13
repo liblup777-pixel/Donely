@@ -30,7 +30,13 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof Search }> = [
 ];
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("search");
+  const [tab, setTab] = useState<Tab>(() => {
+    if (window.location.pathname === "/cabinet") return "cabinet";
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    return params.has("access_token") || params.get("error_code") === "otp_expired"
+      ? "cabinet"
+      : "search";
+  });
   const [role, setRole] = useState<AccountRole>("performer");
   const [navHidden, setNavHidden] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);

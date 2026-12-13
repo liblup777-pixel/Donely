@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 
+import { districts } from "@/lib/providers";
 import { cn } from "@/lib/utils";
 
 export interface ServiceFilterState {
@@ -31,15 +32,6 @@ const priceRanges = [
   { min: 25, max: 45, label: "€25–45" },
   { min: 45, max: 70, label: "€45–70" },
   { min: 70, max: null, label: "от €70" },
-];
-
-const districts = [
-  { value: "all", label: "Все районы" },
-  { value: "hamovniki", label: "Хамовники" },
-  { value: "arbat", label: "Арбат" },
-  { value: "presnya", label: "Пресня" },
-  { value: "zamoskvorechye", label: "Замоскворечье" },
-  { value: "basmanny", label: "Басманный" },
 ];
 
 const serviceTags = [

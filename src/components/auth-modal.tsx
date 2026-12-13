@@ -46,6 +46,7 @@ export function AuthModal({
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
+  const requestId = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -53,6 +54,11 @@ export function AuthModal({
     setMode(initialMode);
     setState("idle");
     setError(null);
+    return () => { requestId.current++; };
+  }, [open, initialMode]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -64,18 +70,23 @@ export function AuthModal({
       document.body.classList.remove("overflow-hidden");
       window.clearTimeout(timer);
     };
-  }, [open, onClose, initialMode]);
+  }, [open, onClose]);
 
   const submit = async () => {
     if (state === "sending") return;
     const value = email.trim();
-    if (!value.includes("@") || value.length < 5) {
+    if (!value || !inputRef.current?.validity.valid || !value.split("@")[1]?.includes(".")) {
       setError("Введите корректный e-mail.");
       return;
     }
     setError(null);
     setState("sending");
-    const result = await signInWithEmail(value);
+    const request = ++requestId.current;
+    setEmail(value);
+    const result = await signInWithEmail(value).catch(() => ({
+      ok: false, error: "Не удалось отправить письмо.",
+    }));
+    if (request !== requestId.current) return;
     if (result.ok) {
       setState("sent");
     } else {
@@ -135,13 +146,11 @@ export function AuthModal({
                     <Check className="h-6 w-6" strokeWidth={2.4} />
                   </div>
                   <h3 className="mt-3 text-[19px] font-bold tracking-tight">
-                    {mode === "signup" ? "Аккаунт создан" : "Письмо отправлено"}
+                    Проверьте почту
                   </h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-[#6b6861]">
-                    Открыли ссылку на{" "}
-                    <span className="font-semibold text-[#2b2925]">{email}</span>
-                    ? Нажмите кнопку в письме — и вы в аккаунте. Письмо может
-                    прийти через минуту; загляните в «Спам», если не видно.
+                    <span className="block break-all font-semibold text-[#2b2925]">{email}</span>
+                    Запрос принят. Для входа откройте ссылку в письме. Если письма нет, проверьте адрес и папку «Спам».
                   </p>
                   <button
                     type="button"
@@ -182,6 +191,7 @@ export function AuthModal({
                     <Mail className="h-4 w-4 shrink-0 text-[#8a877f]" />
                     <input
                       ref={inputRef}
+                      disabled={state === "sending"}
                       type="email"
                       inputMode="email"
                       autoComplete="email"

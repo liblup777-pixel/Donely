@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowUpRight, Star } from "lucide-react";
 
+import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,12 +15,13 @@ import { cn } from "@/lib/utils";
  */
 export interface NotchedProjectCardProps {
   href?: string;
-  onClick?: () => void;
+  onClick?: (photo: number) => void;
   title: string;
   description?: string;
   meta?: string;
   /** cover photograph */
   image: string;
+  photos?: string[];
   imageAlt?: string;
   /** a pill at the top-left of the cover, e.g. "Аренда" */
   badge?: string;
@@ -52,6 +54,7 @@ export function NotchedProjectCard({
   description,
   meta,
   image,
+  photos,
   imageAlt = "",
   badge,
   verified = false,
@@ -67,12 +70,47 @@ export function NotchedProjectCard({
   ariaLabel,
   className,
 }: NotchedProjectCardProps) {
+  const [preview, setPreview] = React.useState<number | null>(null);
+  const count = photos?.length ?? 0;
+  const index = preview === null || preview >= count ? 0 : preview;
+
+  function previewPhoto(event: React.PointerEvent<HTMLElement>) {
+    if (event.pointerType === "touch") return;
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    if (!width) return;
+    const position = Math.floor(((event.clientX - left) / width) * count);
+    setPreview(Math.max(0, Math.min(count - 1, position)));
+  }
+
+  const swipe = usePhotoSwipe(count, step => {
+    setPreview((index + step + count) % count);
+  });
+
+  const hoverProps = count > 1 ? {
+    ...swipe,
+    onPointerEnter: previewPhoto,
+    onPointerMove: previewPhoto,
+    onPointerLeave: (event: React.PointerEvent<HTMLElement>) => {
+      if (event.pointerType !== "touch") setPreview(null);
+    },
+  } : {};
+
+  // Warm only the neighboring images while the pointer is over this card.
+  React.useEffect(() => {
+    if (preview === null || !photos) return;
+    for (const neighbor of [index - 1, index + 1]) {
+      const url = photos[neighbor];
+      if (url && !url.startsWith("data:")) new Image().src = url;
+    }
+  }, [photos, index, preview]);
+
   const tone = monochrome
     ? "grayscale transition-[filter,scale] duration-500 group-hover:grayscale-0 group-focus-visible:grayscale-0"
     : "transition-[scale] duration-500";
 
   const rootClassName = cn(
     "group notch-card flex w-full flex-col rounded-[22px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[#1f4d36]/40 focus-visible:ring-offset-4 focus-visible:ring-offset-background",
+    count > 1 && "[touch-action:pan-y_pinch-zoom]",
     className,
   );
 
@@ -81,7 +119,12 @@ export function NotchedProjectCard({
       <div className="relative">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] bg-[#e9e8e4]">
           <img
-            src={image}
+            src={photos?.[index] || image}
+            onError={event => {
+              if (event.currentTarget.getAttribute("src") !== image) {
+                event.currentTarget.src = image;
+              }
+            }}
             alt={screen ? "" : imageAlt || title}
             className={cn(
               "absolute inset-0 h-full w-full object-cover",
@@ -145,6 +188,23 @@ export function NotchedProjectCard({
             aria-hidden
             className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent"
           />
+
+          {count > 1 && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-1 left-3 right-[var(--notch-block)] flex gap-0.5"
+            >
+              {photos?.map((_, position) => (
+                <span
+                  key={position}
+                  className={cn(
+                    "h-[3px] flex-1 rounded-full shadow-sm",
+                    position === index ? "bg-white" : "bg-white/40"
+                  )}
+                />
+              ))}
+            </span>
+          )}
 
           {price && (
             <span className="absolute bottom-3 left-3 rounded-lg border border-white/25 bg-white/95 px-2 py-1 text-[11px] font-bold text-[#1f4d36] shadow-sm">
@@ -234,7 +294,11 @@ export function NotchedProjectCard({
     return (
       <button
         type="button"
-        onClick={onClick}
+        {...hoverProps}
+        onClick={event => {
+          event.currentTarget.focus({ preventScroll: true });
+          onClick(index);
+        }}
         aria-label={ariaLabel || `Открыть ${title}`}
         className={rootClassName}
       >
@@ -244,7 +308,7 @@ export function NotchedProjectCard({
   }
 
   return (
-    <a href={href || "#"} aria-label={ariaLabel} className={rootClassName}>
+    <a {...hoverProps} href={href || "#"} aria-label={ariaLabel} className={rootClassName}>
       {content}
     </a>
   );

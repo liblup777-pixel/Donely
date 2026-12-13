@@ -19,7 +19,8 @@ import {
 
 import { locationLabel, regions } from "@/lib/locations";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
+import { saveListing, contactChannelsFor } from "@/lib/save-listing";
+import { supabase, type ListingRow } from "@/lib/supabase";
 import { uploadPhotos } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,8 @@ type ChannelId = (typeof contactChannels)[number]["id"];
 interface SellCarFormProps {
   defaultCity: string;
   onPublished?: () => void;
+  listing?: ListingRow;
+  onCancel?: () => void;
 }
 
 const inputClass =
@@ -79,29 +82,29 @@ function Field({
 export function SellCarForm({
   defaultCity,
   onPublished,
+  listing,
+  onCancel,
 }: SellCarFormProps) {
   const { user } = useAuth();
-  const [make, setMake] = useState("");
-  const [model, setModel] = useState("");
-  const [year, setYear] = useState("");
-  const [bodyType, setBodyType] = useState(bodyTypes[0]);
-  const [gearbox, setGearbox] = useState(gearboxes[0]);
-  const [fuel, setFuel] = useState(fuels[0]);
-  const [mileage, setMileage] = useState("");
-  const [price, setPrice] = useState("");
+  const details = listing?.details;
+  const [make, setMake] = useState(String(details?.make ?? ""));
+  const [model, setModel] = useState(String(details?.model ?? ""));
+  const [year, setYear] = useState(String(details?.year ?? ""));
+  const [bodyType, setBodyType] = useState(String(details?.bodyType ?? bodyTypes[0]));
+  const [gearbox, setGearbox] = useState(String(details?.gearbox ?? gearboxes[0]));
+  const [fuel, setFuel] = useState(String(details?.fuel ?? fuels[0]));
+  const [mileage, setMileage] = useState(String(details?.mileage ?? ""));
+  const [price, setPrice] = useState(String(listing?.price ?? ""));
   const [city, setCity] = useState(defaultCity);
-  const [address, setAddress] = useState("");
-  const [owners, setOwners] = useState("1");
-  const [description, setDescription] = useState("");
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [channels, setChannels] = useState<Record<ChannelId, boolean>>({
-    phone: true,
-    whatsapp: true,
-    telegram: false,
-    email: false,
-  });
-  const [phone, setPhone] = useState("+357 ");
-  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState(String(listing?.address ?? ""));
+  const [owners, setOwners] = useState(String(details?.owners ?? "1"));
+  const [description, setDescription] = useState(String(listing?.description ?? ""));
+  const [photos, setPhotos] = useState<string[]>(listing?.photos ?? []);
+  const [channels, setChannels] = useState<Record<ChannelId, boolean>>(
+    () => contactChannelsFor(listing)
+  );
+  const [phone, setPhone] = useState(String(listing?.contacts?.phone ?? "+357 "));
+  const [email, setEmail] = useState(String(listing?.contacts?.email ?? ""));
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -132,7 +135,7 @@ export function SellCarForm({
     if (!model.trim()) next.push("Укажите модель");
     if (!year.trim()) next.push("Укажите год выпуска");
     if (!mileage.trim()) next.push("Укажите пробег");
-    if (!price.trim()) next.push("Укажите цену");
+    if (!(Number(price.replace(/\s/g, "")) > 0)) next.push("Укажите цену");
     if (!address.trim()) next.push("Укажите район или адрес осмотра");
     if (!description.trim()) next.push("Добавьте описание автомобиля");
     if (photos.length === 0) next.push("Добавьте хотя бы одно фото");
@@ -149,14 +152,14 @@ export function SellCarForm({
     if (next.length > 0) return;
     if (uploading) return;
 
-    if (supabase) {
+    if (supabase || listing) {
       setSaving(true);
-      const { error } = await supabase.from("listings").insert({
+      const { error } = await saveListing({
         owner_id: user?.id ?? null,
         kind: "auto",
         deal: "sell",
         title: `${make.trim()} ${model.trim()}`.trim(),
-        city: locationLabel(city),
+        city: listing && city === defaultCity ? listing.city : locationLabel(city),
         address: address.trim(),
         price: Number(price.replace(/\s/g, "")) || null,
         description: description.trim(),
@@ -178,7 +181,7 @@ export function SellCarForm({
           phone,
           email,
         },
-      });
+      }, listing);
       setSaving(false);
       if (error) {
         const friendly = error.message.includes("listing_limit")
@@ -191,6 +194,7 @@ export function SellCarForm({
       }
     }
     onPublished?.();
+    if (listing) return;
     setSubmitted(true);
   };
 
@@ -241,8 +245,13 @@ export function SellCarForm({
 
   return (
     <div className="mt-4 max-w-2xl rounded-2xl border border-[#eae8e3] bg-white p-4">
+      {onCancel && (
+        <button type="button" disabled={saving} onClick={onCancel} className="float-right rounded-lg px-3 py-1 text-sm font-semibold text-[#1f4d36]">
+          Отмена
+        </button>
+      )}
       <h3 className="text-base font-bold tracking-tight">
-        Продать автомобиль
+        {listing ? "Редактировать автомобиль" : "Продать автомобиль"}
       </h3>
       <p className="mt-1 text-[12.5px] leading-relaxed text-[#77746d]">
         Подробное объявление повышает доверие покупателей и ускоряет продажу.
@@ -349,6 +358,9 @@ export function SellCarForm({
               onChange={(event) => setCity(event.target.value)}
               className={cn(inputClass, "pl-8")}
             >
+              {listing && !regions.some(region => region.cities.some(item => item.value === defaultCity)) && (
+                <option value={defaultCity}>{listing.city}</option>
+              )}
               {regions.map((region) => (
                 <optgroup key={region.id} label={region.label}>
                   {region.cities.map((item) => (
@@ -528,10 +540,10 @@ export function SellCarForm({
       <button
         type="button"
         onClick={submit}
-        disabled={saving}
+        disabled={saving || uploading}
         className="mt-4 h-11 w-full rounded-xl bg-[#1f4d36] text-[13.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
       >
-        {saving ? "Сохраняем…" : "Разместить автомобиль"}
+        {saving ? "Сохраняем…" : listing ? "Сохранить изменения" : "Разместить автомобиль"}
       </button>
       <p className="mt-2 text-center text-[10.5px] leading-relaxed text-[#8a877f]">
         Размещая объявление, вы подтверждаете, что автомобиль принадлежит вам

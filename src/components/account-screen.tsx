@@ -23,9 +23,10 @@ import {
 
 import { AuthModal } from "@/components/auth-modal";
 import { LanguageSelect } from "@/components/ui/language-select";
+import { MyListings, type OwnedListing } from "@/components/my-listings";
 import { ListingForm } from "@/components/listing-form";
 import { useAuth } from "@/lib/auth";
-import { regions } from "@/lib/locations";
+import { findCity, locationLabel, regions } from "@/lib/locations";
 import { supabase } from "@/lib/supabase";
 import { notifyProfileUpdated, useProfileAvatar } from "@/lib/use-profile-avatar";
 import { cn } from "@/lib/utils";
@@ -113,14 +114,6 @@ function plural(value: number, one: string, few: string, many: string) {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20))
     return `${value} ${few}`;
   return `${value} ${many}`;
-}
-
-function cityLabel(value: string) {
-  for (const region of regions) {
-    const city = region.cities.find((item) => item.value === value);
-    if (city) return city.label;
-  }
-  return value;
 }
 
 function initialsOf(name: string) {
@@ -380,7 +373,7 @@ function ProfileCard({
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#77746d]">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3 w-3" />
-              {cityLabel(profile.city)}
+              {locationLabel(profile.city)}
             </span>
             {profile.phone && (
               <span className="inline-flex items-center gap-1">
@@ -429,26 +422,24 @@ function AccountScreen({
   onOpenNotifications,
   onOpenLegal,
 }: AccountScreenProps) {
+  const [linkExpired] = useState(() =>
+    new URLSearchParams(window.location.hash.slice(1)).get("error_code") === "otp_expired"
+  );
   const [showForm, setShowForm] = useState(false);
   const [postKind, setPostKind] = useState<"service" | "product" | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [listingsCount, setListingsCount] = useState(0);
-  const [myPhotosCount, setMyPhotosCount] = useState(0);
-  const [totalViews, setTotalViews] = useState(0);
-  const [totalContacts, setTotalContacts] = useState(0);
-  const [myListings, setMyListings] = useState<
-    Array<{
-      id: string;
-      title: string;
-      kind: string;
-      views: number;
-      contacts: number;
-    }>
-  >([]);
+  const [myListings, setMyListings] = useState<OwnedListing[]>([]);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [statsTick, setStatsTick] = useState(0);
   const { email, signOut, ready, user } = useAuth();
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
   const userId = user?.id ?? null;
+  const owned = myListings.filter(item => item.owner_id === userId);
+  const listingsCount = owned.length;
+  const myPhotosCount = owned.reduce((sum, item) => sum + (item.photos?.length ?? 0), 0);
+  const totalViews = owned.reduce((sum, item) => sum + item.views, 0);
+  const totalContacts = owned.reduce((sum, item) => sum + item.responses, 0);
+  const refreshListings = () => setStatsTick(tick => tick + 1);
   const [profiles, setProfiles] = useState<Record<AccountRole, Profile>>(
     profilesForUser(null)
   );
@@ -486,7 +477,7 @@ function AccountScreen({
         next[row.role as AccountRole] = {
           name: row.name ?? "",
           headline: row.headline ?? "",
-          city: row.city || "limassol",
+          city: findCity(row.city ?? "")?.value ?? (row.city || "limassol"),
           about: row.about ?? "",
           phone: row.phone ?? "",
           photos: Array.isArray(row.photos) ? row.photos : [],
@@ -503,19 +494,16 @@ function AccountScreen({
 
   useEffect(() => {
     if (!userId || !supabase) {
-      setListingsCount(0);
-      setMyPhotosCount(0);
-      setTotalViews(0);
-      setTotalContacts(0);
       setMyListings([]);
       return;
     }
+    setLoadState("loading");
     let active = true;
     (async () => {
       const [listingsRes, eventsRes] = await Promise.all([
         supabase
           .from("listings")
-          .select("id, title, kind, photos")
+          .select("*")
           .eq("owner_id", userId)
           .order("created_at", { ascending: false }),
         supabase
@@ -525,6 +513,10 @@ function AccountScreen({
       ]);
       if (!active) return;
 
+      if (listingsRes.error) {
+        setLoadState("error");
+        return;
+      }
       const events = eventsRes.data ?? [];
       const views = new Map<string, number>();
       const contacts = new Map<string, number>();
@@ -536,25 +528,12 @@ function AccountScreen({
       }
 
       const rows = listingsRes.data ?? [];
-      setListingsCount(rows.length);
-      setMyPhotosCount(
-        rows.reduce(
-          (total, row) =>
-            total + (Array.isArray(row.photos) ? row.photos.length : 0),
-          0
-        )
-      );
-      setTotalViews(events.filter((event) => event.kind === "view").length);
-      setTotalContacts(events.filter((event) => event.kind === "contact").length);
-      setMyListings(
-        rows.map((row) => ({
-          id: row.id,
-          title: row.title,
-          kind: row.kind,
-          views: views.get(row.id) ?? 0,
-          contacts: contacts.get(row.id) ?? 0,
-        }))
-      );
+      setMyListings(rows.map(row => ({
+        ...row,
+        views: views.get(row.id) ?? 0,
+        responses: contacts.get(row.id) ?? 0,
+      })));
+      setLoadState("ready");
     })();
     return () => {
       active = false;
@@ -597,7 +576,7 @@ function AccountScreen({
       <ListingForm
         onClose={() => setShowForm(false)}
         initialKind={postKind ?? "service"}
-        onPublished={() => setStatsTick((tick) => tick + 1)}
+        onPublished={refreshListings}
       />
     );
   }
@@ -676,6 +655,63 @@ function AccountScreen({
           ))}
         </div>
 
+        {userId && loadState === "ready" ? (
+          <MyListings key={userId} items={owned} ownerId={userId} refresh={refreshListings} />
+        ) : (
+          <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">
+            <h2 className="mb-3 text-base font-bold tracking-tight">Мои объявления</h2>
+            {!ready ? (
+              <p role="status" className="text-sm">Проверяем вход…</p>
+            ) : !userId ? (
+              <div className="flex items-center gap-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f2f2ef] text-[#8a877f]">
+                  <Mail className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13.5px] font-semibold">
+                    {ready ? "Войдите или зарегистрируйтесь" : "Проверяем вход…"}
+                  </div>
+                  <div className="mt-0.5 text-[11.5px] text-[#77746d]">
+                    {linkExpired
+                      ? "Ссылка недействительна или устарела. Запросите новую."
+                      : "Войдите с почтой, с которой вы публиковали объявления."}
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("login");
+                      setAuthOpen(true);
+                    }}
+                    className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#1f4d36] px-3 text-[11.5px] font-bold text-white"
+                  >
+                    <LogIn className="h-3 w-3" />
+                    Войти
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("signup");
+                      setAuthOpen(true);
+                    }}
+                    className="inline-flex h-8 items-center justify-center rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[11.5px] font-bold text-[#1f4d36]"
+                  >
+                    Регистрация
+                  </button>
+                </div>
+              </div>
+            ) : loadState === "loading" ? (
+              <p role="status" className="text-sm">Загрузка объявлений…</p>
+            ) : (
+              <div role="alert" className="text-sm">
+                Не удалось загрузить объявления.
+                <button onClick={refreshListings} className="ml-2 font-semibold text-[#1f4d36]">Обновить</button>
+              </div>
+            )}
+            </section>
+        )}
+
         {profileError && (
           <p
             data-profile-error
@@ -730,37 +766,6 @@ function AccountScreen({
               </div>
             </div>
           </div>
-          {myListings.length > 0 && (
-            <div className="mt-3 border-t border-[#f0eeea] pt-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#a3a099]">
-                По объявлениям
-              </div>
-              <ul className="mt-1.5 grid gap-1">
-                {myListings.slice(0, 8).map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex items-center gap-2 rounded-lg px-1 py-1"
-                  >
-                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">
-                      {item.title}
-                    </span>
-                    <span
-                      className="shrink-0 text-[11px] text-[#8a877f]"
-                      title="Просмотры"
-                    >
-                      👁 {item.views}
-                    </span>
-                    <span
-                      className="shrink-0 text-[11px] text-[#8a877f]"
-                      title="Нажатия «Написать»"
-                    >
-                      ✉ {item.contacts}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
           <ul className="mt-2.5 grid gap-1.5 text-[11.5px] text-[#77746d]">
             <li className="flex items-center gap-1.5">
               <Check className="h-3 w-3 text-[#1f4d36]" />
@@ -777,8 +782,8 @@ function AccountScreen({
           </ul>
         </section>
 
-        <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">
-          {email ? (
+        {email && (
+          <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">
             <div className="flex items-center gap-3">
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#e6efe9] text-[13px] font-bold text-[#1f4d36]">
                 {email.slice(0, 1).toUpperCase()}
@@ -801,45 +806,8 @@ function AccountScreen({
                 Выйти
               </button>
             </div>
-          ) : (
-            <div className="flex items-center gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f2f2ef] text-[#8a877f]">
-                <Mail className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-semibold">
-                  {ready ? "Войдите или зарегистрируйтесь" : "Проверяем вход…"}
-                </div>
-                <div className="mt-0.5 text-[11.5px] text-[#77746d]">
-                  Заявки и переписка сохранятся на всех устройствах
-                </div>
-              </div>
-              <div className="flex shrink-0 flex-col gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode("login");
-                    setAuthOpen(true);
-                  }}
-                  className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#1f4d36] px-3 text-[11.5px] font-bold text-white"
-                >
-                  <LogIn className="h-3 w-3" />
-                  Войти
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode("signup");
-                    setAuthOpen(true);
-                  }}
-                  className="inline-flex h-8 items-center justify-center rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[11.5px] font-bold text-[#1f4d36]"
-                >
-                  Регистрация
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
+          </section>
+        )}
 
         <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">

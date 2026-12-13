@@ -1,5 +1,6 @@
 "use client";
 
+import { ListingOverlay, useListingSelection } from "@/components/ui/listing-overlay";
 import { BrandLogo } from "@/components/ui/brand";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -43,7 +44,7 @@ import { TariffScreen } from "@/components/tariff-screen";
 import { LanguageSelect } from "@/components/ui/language-select";
 import { districts, prices } from "@/lib/providers";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
-import { defaultLocation, locationLabel } from "@/lib/locations";
+import { citySearchText, defaultLocation, locationLabel } from "@/lib/locations";
 import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
 import { startChat, type ChatTarget } from "@/lib/chat";
@@ -307,13 +308,12 @@ function ServiceSearch({
 }: ServiceSearchProps = {}) {
   const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
   const [query, setQuery] = useState("");
-  const [location, setLocation] = useState(defaultLocation);
   const [filters, setFilters] = useState<ServiceFilterState>({
     ...defaultFilters,
     district: defaultLocation,
   });
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { selected: selectedId, initialPhoto, openListing, closeListing } = useListingSelection<string>();
   const [tariffOpen, setTariffOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [serviceListings, setServiceListings] = useState<ServiceListing[]>([]);
@@ -345,7 +345,7 @@ function ServiceSearch({
               ? `€${row.price.toLocaleString("ru-RU")}`
               : "Цена по договорённости",
             priceValue: row.price,
-            city: row.city,
+            city: locationLabel(row.city),
             category: (details.category as string) ?? "",
             description: row.description ?? "",
             photos,
@@ -375,7 +375,6 @@ function ServiceSearch({
     setFilters((prev) => ({ ...prev, ...patch }));
 
   const changeLocation = (value: string) => {
-    setLocation(value);
     updateFilters({ district: value });
   };
 
@@ -398,7 +397,7 @@ function ServiceSearch({
         return false;
       }
       if (!normalized) return true;
-      return `${item.title} ${item.city} ${item.category} ${item.description}`
+      return `${item.title} ${citySearchText(item.city)} ${item.category} ${item.description}`
         .toLowerCase()
         .includes(normalized);
     });
@@ -418,7 +417,7 @@ function ServiceSearch({
         <BrandLogo />
         <div className="flex items-center gap-1.5 sm:gap-2">
           <LanguageSelect compact />
-          <LocationSelect value={location} onChange={changeLocation} />
+          <LocationSelect value={filters.district} onChange={changeLocation} />
           <button
             type="button"
             onClick={() => setTariffOpen(true)}
@@ -540,6 +539,7 @@ function ServiceSearch({
             <ServiceCard
               key={item.id}
               imageUrl={item.image}
+              photos={item.photos}
               service={item.title}
               person={item.category || "Частный специалист"}
               meta={item.city}
@@ -547,7 +547,7 @@ function ServiceSearch({
               rating=""
               themeColor="150 42% 26%"
               tags={[item.category, item.unit].filter(Boolean) as string[]}
-              onOpen={() => setSelectedId(item.id)}
+              onOpen={photo => openListing(item.id, photo)}
             />
           ))}
         </div>
@@ -577,7 +577,7 @@ function ServiceSearch({
       )}
 
       {selected && (
-        <>
+        <ListingOverlay title={selected.title} onClose={closeListing}>
           <GoodsDetail
             item={{
               id: selected.id,
@@ -593,7 +593,8 @@ function ServiceSearch({
               unit: selected.unit,
             }}
             index={0}
-            onBack={() => setSelectedId(null)}
+            initialPhoto={initialPhoto}
+            onBack={closeListing}
             onWrite={(item) => {
               if (!user) {
                 setAuthOpen(true);
@@ -620,7 +621,7 @@ function ServiceSearch({
             }}
           />
           <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
-        </>
+        </ListingOverlay>
       )}
 
       <TariffScreen open={tariffOpen} onClose={() => setTariffOpen(false)} />

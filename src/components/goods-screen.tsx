@@ -1,5 +1,6 @@
 "use client";
 
+import { ListingOverlay, useListingSelection } from "@/components/ui/listing-overlay";
 import { BrandLogo } from "@/components/ui/brand";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
@@ -13,6 +14,10 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
+import { findCity, locationLabel, citySearchText } from "@/lib/locations";
+import { LocationSelect } from "@/components/ui/location-select";
+import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
+import { ServiceMap } from "@/components/ui/service-map";
 import { AuthModal } from "@/components/auth-modal";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { ReportButton } from "@/components/ui/report-button";
@@ -53,21 +58,27 @@ function priceLabel(row: ListingRow) {
 function GoodsDetail({
   item,
   index,
+  initialPhoto,
   onBack,
   onWrite,
 }: {
   item: GoodsItem;
   index: number;
+  initialPhoto: number;
   onBack: () => void;
   onWrite: (item: GoodsItem) => void;
 }) {
   const photos = item.photos.length > 0 ? item.photos : [item.image];
-  const [photoIndex, setPhotoIndex] = useState(0);
+  const [currentPhoto, setPhotoIndex] = useState(initialPhoto);
+  const photoIndex = currentPhoto < photos.length ? currentPhoto : 0;
+  const swipe = usePhotoSwipe(photos.length, step => {
+    setPhotoIndex((photoIndex + step + photos.length) % photos.length);
+  });
   const [lightbox, setLightbox] = useState(false);
   const theme = themes[index % themes.length];
+  const city = findCity(item.city);
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
     void trackListingView(item.id);
   }, [item.id]);
 
@@ -91,7 +102,8 @@ function GoodsDetail({
 
       <div className="mx-auto w-full max-w-xl md:max-w-3xl md:px-4 lg:max-w-5xl xl:max-w-6xl">
         <div
-          className="relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
+          {...swipe}
+          className="[touch-action:pan-y_pinch-zoom] relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden text-white md:mt-4 md:aspect-[16/7] md:rounded-2xl lg:aspect-[16/6]"
           style={{ "--theme-color": theme } as CSSProperties}
           onClick={() => setLightbox(true)}
         >
@@ -165,6 +177,13 @@ function GoodsDetail({
           </p>
         </section>
 
+        {city && (
+          <section className="mt-4">
+            <h2 className="mb-2 text-[15px] font-bold tracking-tight">На карте · {city.label}</h2>
+            <ServiceMap coords={city.coords} from={null} themeColor={theme} distance={0} label="Центр города" />
+          </section>
+        )}
+
         <button
           type="button"
           onClick={() => {
@@ -183,7 +202,8 @@ function GoodsDetail({
 
       {lightbox && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
+          {...swipe}
+          className="[touch-action:pan-y_pinch-zoom] fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
           onClick={() => setLightbox(false)}
         >
           <button
@@ -254,8 +274,9 @@ function GoodsScreen({
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
   const [items, setItems] = useState<GoodsItem[]>([]);
   const [query, setQuery] = useState("");
+  const [location, setLocation] = useState("all");
   const [filter, setFilter] = useState<"all" | GoodsKind>("all");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { selected: selectedId, initialPhoto, openListing, closeListing } = useListingSelection<string>();
   const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
@@ -279,7 +300,7 @@ function GoodsScreen({
             kind: row.kind === "service" ? "service" : "goods",
             title: row.title,
             price: priceLabel(row),
-            city: row.city,
+            city: locationLabel(row.city),
             category: details.category ?? "",
             description: row.description ?? "",
             photos,
@@ -307,52 +328,16 @@ function GoodsScreen({
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return items.filter((item) => {
+      if (location !== "all" && item.city !== locationLabel(location)) return false;
       if (filter !== "all" && item.kind !== filter) return false;
       if (!normalized) return true;
-      return `${item.title} ${item.city} ${item.category} ${item.description}`
+      return `${item.title} ${citySearchText(item.city)} ${item.category} ${item.description}`
         .toLowerCase()
         .includes(normalized);
     });
-  }, [items, filter, query]);
+  }, [items, filter, query, location]);
 
   const selected = items.find((item) => item.id === selectedId);
-
-  if (selected) {
-    return (
-      <>
-        <GoodsDetail
-          item={selected}
-          index={items.findIndex((item) => item.id === selected.id)}
-          onBack={() => setSelectedId(null)}
-          onWrite={(item) => {
-            if (!user) {
-              setAuthOpen(true);
-              return;
-            }
-            void (async () => {
-              const message = `Здравствуйте! Интересует: ${item.title}`;
-              const chatId = await startChat({
-                userId: user.id,
-                peerId: item.ownerId,
-                listingId: item.id,
-                listingTitle: item.title,
-                peerName: "Автор объявления",
-                message,
-                city: item.city,
-              });
-              onOpenChat({
-                chatId,
-                name: "Автор объявления",
-                service: item.title,
-                message,
-              });
-            })();
-          }}
-        />
-        <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
-      </>
-    );
-  }
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 pb-24 pt-3.5 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
@@ -403,6 +388,7 @@ function GoodsScreen({
       </div>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <LocationSelect value={location} onChange={setLocation} className="self-start" />
         <label className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a3a099]" />
           <input
@@ -450,8 +436,9 @@ function GoodsScreen({
           {filtered.map((item) => (
             <NotchedProjectCard
               key={item.id}
-              onClick={() => setSelectedId(item.id)}
+              onClick={photo => openListing(item.id, photo)}
               image={item.image}
+              photos={item.photos}
               imageAlt={item.title}
               title={item.title}
               description={item.category || item.city}
@@ -485,6 +472,41 @@ function GoodsScreen({
             Выложить объявление
           </button>
         </div>
+      )}
+      {selected && (
+        <ListingOverlay title={selected.title} onClose={closeListing}>
+          <GoodsDetail
+            item={selected}
+            index={items.findIndex((item) => item.id === selected.id)}
+            initialPhoto={initialPhoto}
+            onBack={closeListing}
+            onWrite={(item) => {
+              if (!user) {
+                setAuthOpen(true);
+                return;
+              }
+              void (async () => {
+                const message = `Здравствуйте! Интересует: ${item.title}`;
+                const chatId = await startChat({
+                  userId: user.id,
+                  peerId: item.ownerId,
+                  listingId: item.id,
+                  listingTitle: item.title,
+                  peerName: "Автор объявления",
+                  message,
+                  city: item.city,
+                });
+                onOpenChat({
+                  chatId,
+                  name: "Автор объявления",
+                  service: item.title,
+                  message,
+                });
+              })();
+            }}
+          />
+          <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+        </ListingOverlay>
       )}
     </div>
   );

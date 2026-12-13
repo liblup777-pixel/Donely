@@ -68,6 +68,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!error) return { ok: true };
 
     const message = error.message.toLowerCase();
+    if (error.code === "email_address_not_authorized" || message.includes("email address not authorized")) {
+      return { ok: false, error: "Почтовый сервис пока не разрешает отправку на этот адрес." };
+    }
+    if (error.code === "over_email_send_rate_limit") {
+      return { ok: false, error: "Лимит отправки писем исчерпан. Попробуйте позже." };
+    }
     if (message.includes("rate limit") || message.includes("too many")) {
       return {
         ok: false,

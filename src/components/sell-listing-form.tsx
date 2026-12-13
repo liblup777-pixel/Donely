@@ -23,7 +23,8 @@ import {
 
 import { locationLabel, regions } from "@/lib/locations";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
+import { saveListing, contactChannelsFor } from "@/lib/save-listing";
+import { supabase, type ListingRow } from "@/lib/supabase";
 import { uploadPhotos } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,8 @@ type ChannelId = (typeof contactChannels)[number]["id"];
 interface SellListingFormProps {
   defaultCity: string;
   onPublished?: () => void;
+  listing?: ListingRow;
+  onCancel?: () => void;
 }
 
 function Field({
@@ -77,26 +80,28 @@ const inputClass =
 export function SellListingForm({
   defaultCity,
   onPublished,
+  listing,
+  onCancel,
 }: SellListingFormProps) {
   const { user } = useAuth();
-  const [propertyType, setPropertyType] = useState<PropertyType>("apartment");
-  const [rooms, setRooms] = useState("2");
-  const [area, setArea] = useState("");
-  const [landArea, setLandArea] = useState("");
+  const details = listing?.details;
+  const [propertyType, setPropertyType] = useState<PropertyType>(
+    propertyTypes.find((type) => type.id === details?.propertyType)?.id ?? "apartment"
+  );
+  const [rooms, setRooms] = useState(String(details?.rooms ?? "2"));
+  const [area, setArea] = useState(String(details?.area ?? ""));
+  const [landArea, setLandArea] = useState(String(details?.landArea ?? ""));
   const [city, setCity] = useState(defaultCity);
-  const [address, setAddress] = useState("");
-  const [price, setPrice] = useState("");
-  const [owners, setOwners] = useState("1");
-  const [description, setDescription] = useState("");
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [channels, setChannels] = useState<Record<ChannelId, boolean>>({
-    phone: true,
-    whatsapp: true,
-    telegram: false,
-    email: false,
-  });
-  const [phone, setPhone] = useState("+357 ");
-  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState(String(listing?.address ?? ""));
+  const [price, setPrice] = useState(String(listing?.price ?? ""));
+  const [owners, setOwners] = useState(String(details?.owners ?? "1"));
+  const [description, setDescription] = useState(String(listing?.description ?? ""));
+  const [photos, setPhotos] = useState<string[]>(listing?.photos ?? []);
+  const [channels, setChannels] = useState<Record<ChannelId, boolean>>(
+    () => contactChannelsFor(listing)
+  );
+  const [phone, setPhone] = useState(String(listing?.contacts?.phone ?? "+357 "));
+  const [email, setEmail] = useState(String(listing?.contacts?.email ?? ""));
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -126,7 +131,7 @@ export function SellListingForm({
   const validate = () => {
     const next: string[] = [];
     if (!area.trim()) next.push("Укажите площадь объекта");
-    if (!price.trim()) next.push("Укажите цену");
+    if (!(Number(price.replace(/\s/g, "")) > 0)) next.push("Укажите цену");
     if (!address.trim()) next.push("Укажите район или адрес");
     if (!description.trim()) next.push("Добавьте описание объекта");
     if (photos.length === 0) next.push("Добавьте хотя бы одно фото");
@@ -152,14 +157,14 @@ export function SellListingForm({
           ? `Студия · ${typeLabel.toLowerCase()}`
           : `${rooms}-комн. ${typeLabel.toLowerCase()}`;
 
-    if (supabase) {
+    if (supabase || listing) {
       setSaving(true);
-      const { error } = await supabase.from("listings").insert({
+      const { error } = await saveListing({
         owner_id: user?.id ?? null,
         kind: "estate",
         deal: "sell",
         title,
-        city: locationLabel(city),
+        city: listing && city === defaultCity ? listing.city : locationLabel(city),
         address: address.trim(),
         price: Number(price.replace(/\s/g, "")) || null,
         description: description.trim(),
@@ -178,7 +183,7 @@ export function SellListingForm({
           phone,
           email,
         },
-      });
+      }, listing);
       setSaving(false);
       if (error) {
         const friendly = error.message.includes("listing_limit")
@@ -191,6 +196,7 @@ export function SellListingForm({
       }
     }
     onPublished?.();
+    if (listing) return;
     setSubmitted(true);
   };
 
@@ -238,7 +244,12 @@ export function SellListingForm({
 
   return (
     <div className="mt-4 max-w-2xl rounded-2xl border border-[#eae8e3] bg-white p-4">
-      <h3 className="text-base font-bold tracking-tight">Разместить объект</h3>
+      {onCancel && (
+        <button type="button" disabled={saving} onClick={onCancel} className="float-right rounded-lg px-3 py-1 text-sm font-semibold text-[#1f4d36]">
+          Отмена
+        </button>
+      )}
+      <h3 className="text-base font-bold tracking-tight">{listing ? "Редактировать объект" : "Разместить объект"}</h3>
       <p className="mt-1 text-[12.5px] leading-relaxed text-[#77746d]">
         Бесплатная оценка и размещение. Чем подробнее описание, тем быстрее
         найдётся покупатель.
@@ -325,6 +336,9 @@ export function SellListingForm({
               onChange={(event) => setCity(event.target.value)}
               className={cn(inputClass, "pl-8")}
             >
+              {listing && !regions.some(region => region.cities.some(item => item.value === defaultCity)) && (
+                <option value={defaultCity}>{listing.city}</option>
+              )}
               {regions.map((region) => (
                 <optgroup key={region.id} label={region.label}>
                   {region.cities.map((item) => (
@@ -509,10 +523,10 @@ export function SellListingForm({
       <button
         type="button"
         onClick={submit}
-        disabled={saving}
+        disabled={saving || uploading}
         className="mt-4 h-11 w-full rounded-xl bg-[#1f4d36] text-[13.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
       >
-        {saving ? "Сохраняем…" : "Разместить объект"}
+        {saving ? "Сохраняем…" : listing ? "Сохранить изменения" : "Разместить объект"}
       </button>
       <p className="mt-2 text-center text-[10.5px] leading-relaxed text-[#8a877f]">
         Размещая объект, вы подтверждаете, что являетесь собственником или

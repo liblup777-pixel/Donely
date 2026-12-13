@@ -13,7 +13,7 @@ interface ServiceMapProps {
   distance: number;
   online?: boolean;
   /** Where the user is. Defaults to the customer location from mock data. */
-  from?: [number, number];
+  from?: [number, number] | null;
   /** Overrides the distance pill text. */
   label?: string;
 }
@@ -64,20 +64,22 @@ function ServiceMap({
         iconAnchor: [13, 13],
       });
 
-      L.marker(from, { icon: youIcon, interactive: false }).addTo(map);
       L.marker(coords, { icon: providerIcon, interactive: false }).addTo(map);
-
-      L.polyline([from, coords], {
-        color: "#1c1917",
-        weight: 2,
-        opacity: 0.55,
-        dashArray: "6 6",
-      }).addTo(map);
-
-      map.fitBounds(L.latLngBounds([from, coords]), {
-        padding: [42, 42],
-        maxZoom: 15,
-      });
+      if (from) {
+        L.marker(from, { icon: youIcon, interactive: false }).addTo(map);
+        L.polyline([from, coords], {
+          color: "#1c1917",
+          weight: 2,
+          opacity: 0.55,
+          dashArray: "6 6",
+        }).addTo(map);
+        map.fitBounds(L.latLngBounds([from, coords]), {
+          padding: [42, 42],
+          maxZoom: 15,
+        });
+      } else {
+        map.setView(coords, 13);
+      }
 
       timer = setTimeout(() => map?.invalidateSize(), 60);
     } catch (error) {
@@ -112,7 +114,7 @@ function ServiceMap({
         </div>
       ) : null}
       <div className="pointer-events-none absolute left-2.5 top-2.5 z-[500] flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-xs font-semibold shadow">
-        <span className="h-2 w-2 rounded-full bg-blue-600" />
+        <span className="h-2 w-2 rounded-full " style={{ backgroundColor: from ? "#2563eb" : `hsl(${themeColor})` }} />
         {chip}
       </div>
     </div>

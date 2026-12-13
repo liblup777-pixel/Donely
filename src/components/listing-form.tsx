@@ -15,8 +15,10 @@ import {
   X,
 } from "lucide-react";
 
+import { locationLabel, regions } from "@/lib/locations";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
+import { saveListing } from "@/lib/save-listing";
+import { supabase, type ListingRow } from "@/lib/supabase";
 import { uploadPhotos } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
@@ -40,17 +42,6 @@ const productCategories = [
   "Спорт и отдых",
   "Автотовары",
   "Другое",
-];
-
-const cities = [
-  "Лимассол",
-  "Пафос",
-  "Ларнака",
-  "Никосия",
-  "Стамбул",
-  "Анталия",
-  "Кирения",
-  "Фамагуста",
 ];
 
 const serviceUnits = [
@@ -176,28 +167,31 @@ export function ListingForm({
   onClose,
   initialKind = "service",
   onPublished,
+  listing,
 }: {
   onClose: () => void;
   initialKind?: "service" | "product";
   onPublished?: () => void;
+  listing?: ListingRow;
 }) {
   const { user } = useAuth();
+  const details = listing?.details;
   const photoInput = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<"service" | "product">(initialKind);
   const [saving, setSaving] = useState(false);
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [category, setCategory] = useState("");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
-  const [unit, setUnit] = useState(serviceUnits[0]);
-  const [negotiable, setNegotiable] = useState(false);
-  const [city, setCity] = useState("");
-  const [district, setDistrict] = useState("");
-  const [phone, setPhone] = useState("");
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([
-    "Выезд к клиенту",
-  ]);
+  const [photos, setPhotos] = useState<string[]>(listing?.photos ?? []);
+  const [category, setCategory] = useState(String(details?.category ?? ""));
+  const [title, setTitle] = useState(String(listing?.title ?? ""));
+  const [description, setDescription] = useState(String(listing?.description ?? ""));
+  const [price, setPrice] = useState(String(listing?.price ?? ""));
+  const [unit, setUnit] = useState(String(details?.unit ?? (kind === "service" ? serviceUnits[0] : productUnits[0])));
+  const [negotiable, setNegotiable] = useState(details?.negotiable === true);
+  const [city, setCity] = useState(locationLabel(listing?.city ?? ""));
+  const [district, setDistrict] = useState(String(listing?.address ?? ""));
+  const [phone, setPhone] = useState(String(listing?.contacts?.phone ?? ""));
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>(
+    Array.isArray(details?.features) ? details.features : listing ? [] : ["Выезд к клиенту"]
+  );
 
   const units = kind === "service" ? serviceUnits : productUnits;
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -238,7 +232,7 @@ export function ListingForm({
     if (title.trim().length < 5) next.title = "Название — минимум 5 символов";
     if (description.trim().length < 20)
       next.description = "Описание — минимум 20 символов";
-    if (!price || Number(price) <= 0) next.price = "Укажите цену больше нуля";
+    if (!Number.isFinite(Number(price)) || Number(price) <= 0) next.price = "Укажите цену больше нуля";
     if (!city) next.city = "Выберите город";
     if (phone.replace(/\D/g, "").length < 8)
       next.phone = "Укажите телефон для связи";
@@ -259,20 +253,22 @@ export function ListingForm({
     setErrors((prev) => ({ ...prev, form: "" }));
 
     setSaving(true);
-    const { count } = await supabase
-      .from("listings")
-      .select("id", { count: "exact", head: true })
-      .eq("owner_id", user.id);
-    if ((count ?? 0) >= 20) {
-      setSaving(false);
-      setErrors((prev) => ({
-        ...prev,
-        form: "Достигнут лимит Business — 20 объявлений. Удалите лишние, чтобы добавить новое.",
-      }));
-      return;
+    if (!listing) {
+      const { count } = await supabase
+        .from("listings")
+        .select("id", { count: "exact", head: true })
+        .eq("owner_id", user.id);
+      if ((count ?? 0) >= 20) {
+        setSaving(false);
+        setErrors((prev) => ({
+          ...prev,
+          form: "Достигнут лимит Business — 20 объявлений. Удалите лишние, чтобы добавить новое.",
+        }));
+        return;
+      }
     }
 
-    const { error } = await supabase.from("listings").insert({
+    const { error } = await saveListing({
       owner_id: user.id,
       kind: kind === "service" ? "service" : "goods",
       deal: "sell",
@@ -289,7 +285,7 @@ export function ListingForm({
         negotiable,
       },
       contacts: { phone },
-    });
+    }, listing);
     setSaving(false);
     if (error) {
       const friendly = error.message.includes("listing_limit")
@@ -301,6 +297,7 @@ export function ListingForm({
       return;
     }
     onPublished?.();
+    if (listing) return;
     setPublished(true);
   };
 
@@ -360,20 +357,21 @@ export function ListingForm({
         <button
           type="button"
           onClick={onClose}
+          disabled={saving}
           aria-label="Назад"
           className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] border border-[#e0ded8] bg-white"
         >
           <ArrowLeft className="h-[18px] w-[18px]" />
         </button>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[15px] font-bold">Новое объявление</div>
+          <div className="truncate text-[15px] font-bold">{listing ? "Редактирование объявления" : "Новое объявление"}</div>
           <div className="truncate text-[11px] text-[#8a877f]">
-            {kind === "service" ? "Услуга" : "Товар"} · публикация за пару минут
+            {kind === "service" ? "Услуга" : "Товар"}{!listing && " · публикация за пару минут"}
           </div>
         </div>
-        <span className="hidden rounded-full bg-[#e6efe9] px-2.5 py-1 text-[11px] font-bold text-[#1f4d36] sm:inline">
+        {!listing && <span className="hidden rounded-full bg-[#e6efe9] px-2.5 py-1 text-[11px] font-bold text-[#1f4d36] sm:inline">
           Черновик
-        </span>
+        </span>}
       </header>
 
       <div className="flex-1 overflow-y-auto">
@@ -381,13 +379,13 @@ export function ListingForm({
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
             <div>
               <h1 className="text-[28px] font-bold leading-none tracking-[-0.04em] sm:text-[32px]">
-                Разместите объявление
+                {listing ? "Редактировать" : "Разместите объявление"}
               </h1>
               <p className="mt-2 text-[13px] text-[#77746d]">
                 Чем подробнее описание, тем больше откликов.
               </p>
             </div>
-            <div className="flex rounded-xl bg-[#e9e8e4] p-1">
+            {!listing && <div className="flex rounded-xl bg-[#e9e8e4] p-1">
               {(
                 [
                   ["service", "Услуга"],
@@ -413,7 +411,7 @@ export function ListingForm({
                   {label}
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
 
           {Object.values(errors).some(Boolean) && (
@@ -626,10 +624,12 @@ export function ListingForm({
                       )}
                     >
                       <option value="">Выберите город</option>
-                      {cities.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
+                      {regions.map(region => (
+                        <optgroup key={region.id} label={region.label}>
+                          {region.cities.map(item => (
+                            <option key={item.value} value={item.label}>{item.label}</option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a877f]" />
@@ -717,10 +717,11 @@ export function ListingForm({
           <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={saveDraft}
+            onClick={listing ? onClose : saveDraft}
+            disabled={saving}
             className="h-11 rounded-xl border border-[#dcd9d3] bg-white px-4 text-[13px] font-semibold text-[#171717]"
           >
-            {draftSaved ? "Черновик сохранён" : "Сохранить черновик"}
+            {listing ? "Отмена" : draftSaved ? "Черновик сохранён" : "Сохранить черновик"}
           </button>
           <button
             type="button"
@@ -728,7 +729,7 @@ export function ListingForm({
             disabled={saving || uploading}
             className="h-11 flex-1 rounded-xl bg-[#1f4d36] text-[14px] font-semibold text-white shadow-[0_10px_20px_-12px_rgba(31,77,54,0.9)] transition hover:bg-[#173a29] disabled:opacity-60"
           >
-            {saving ? "Публикуем…" : uploading ? "Загружаем фото…" : "Опубликовать объявление"}
+            {saving ? "Сохраняем…" : uploading ? "Загружаем фото…" : listing ? "Сохранить изменения" : "Опубликовать объявление"}
           </button>
           </div>
         </div>

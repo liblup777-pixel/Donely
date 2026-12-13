@@ -440,6 +440,16 @@ function AccountScreen({
   const { email, signOut, ready, user } = useAuth();
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
   const userId = user?.id ?? null;
+  const [developerId, setDeveloperId] = useState<string | null>(null);
+  useEffect(() => {
+    setDeveloperId(null);
+    if (!userId || !supabase) return;
+    let active = true;
+    supabase.rpc("is_developer").then(({data}) => {
+      if (active && data === true) setDeveloperId(userId);
+    });
+    return () => { active = false; };
+  }, [userId]);
   const owned = myListings.filter(item => item.owner_id === userId);
   const listingsCount = owned.length;
   const myPhotosCount = owned.reduce((sum, item) => sum + (item.photos?.length ?? 0), 0);
@@ -634,6 +644,12 @@ function AccountScreen({
           </button>
         </div>
 
+        {userId && developerId === userId && (
+          <a href="/developer" target="_blank" rel="noopener noreferrer"
+            className="mt-4 flex items-center justify-between rounded-2xl border border-[#bfd4c8] bg-[#edf4ef] px-4 py-3 text-sm font-bold text-[#204c39]">
+            Кабинет разработчика <span aria-hidden="true">↗</span>
+          </a>
+        )}
         <div className="segments mt-4 inline-flex gap-1 rounded-xl bg-[#e9e8e4] p-1">
           {(
             [

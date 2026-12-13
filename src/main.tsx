@@ -8,13 +8,17 @@ import { installErrorMonitoring } from "@/lib/monitoring";
 import "./index.css";
 
 installErrorMonitoring();
-countActivity("visit");
+const developer = location.pathname.replace(/\/$/, "") === "/developer";
+const DeveloperScreen = React.lazy(() => import("./components/developer-screen"));
+if (!developer) countActivity("visit");
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <LanguageProvider>
       <AuthProvider>
-        <App />
+        {developer ?
+          <React.Suspense fallback={<p>Загрузка…</p>}><DeveloperScreen /></React.Suspense>
+          : <App />}
       </AuthProvider>
     </LanguageProvider>
   </React.StrictMode>

@@ -1,7 +1,7 @@
 import { standalone } from "./lib/home-login";
 import { supabase, type ListingRow } from "@/lib/supabase";
 import { countActivity } from "@/lib/activity";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Building2,
   Car,
@@ -57,7 +57,37 @@ export default function App() {
   useEffect(() => { countActivity(tab); }, [tab]);
   const [role, setRole] = useState<AccountRole>("performer");
   const [navHidden, setNavHidden] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(() => new URLSearchParams(location.search).has("notifications"));
+  const [notificationsOpen, setNotificationsOpen] = useState(() => location.pathname==="/notifications" || new URLSearchParams(location.search).has("notifications"));
+  const [pushTarget,setPushTarget]=useState<{id:string|null;at:number}|null>(null);
+  const inbox=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    if(!("serviceWorker" in navigator))return;
+    const receive=(event:MessageEvent)=>{
+      const data=event.data;
+      if(data?.type!=="DONELY_NOTIFICATIONS")return;
+      setPushTarget(prev=>prev?.at===data.at?prev:{id:data.id,at:data.at});
+      setNotificationsOpen(true);
+      setNavHidden(true);
+      if(inbox.current)inbox.current.scrollTop=0;
+      event.ports[0]?.postMessage("opened");
+    };
+    navigator.serviceWorker.addEventListener("message",receive);
+    navigator.serviceWorker.controller?.postMessage({type:"DONELY_READY"});
+    return ()=>navigator.serviceWorker.removeEventListener("message",receive);
+  },[]);
+  useLayoutEffect(()=>{
+    const dialog=inbox.current;
+    if(!notificationsOpen||!dialog)return;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[notificationsOpen]);
+  const closeInbox=()=>{
+    if(location.pathname==="/notifications" || new URLSearchParams(location.search).has("notifications"))
+      history.replaceState(history.state,"","/");
+    setPushTarget(null);
+    setNotificationsOpen(false);
+    setNavHidden(false);
+  };
   const [legalDoc, setLegalDoc] = useState<"terms" | "privacy" | "cookies" | null>(
     null
   );
@@ -99,12 +129,13 @@ export default function App() {
   }, [tab]);
 
   const go = (next: Tab) => {
-    if (linked || linkError || new URLSearchParams(location.search).has("notifications")) history.replaceState(history.state, "", "/");
+    if (linked || linkError || location.pathname==="/notifications" || new URLSearchParams(location.search).has("notifications")) history.replaceState(history.state, "", "/");
     setLinkError("");
     setLinked(null);
     if (next === "chats") setRole("client");
     if (next !== "chats") setChatRequest(null);
     setTab(next);
+    setPushTarget(null);
     setNotificationsOpen(false);
     setNavHidden(false);
     if (next === "search") window.scrollTo({ top: 0, behavior: "smooth" });
@@ -137,6 +168,7 @@ export default function App() {
 
       {tab === "chats" && (
         <ChatsScreen
+          covered={notificationsOpen}
           onClose={() => go("search")}
           onOpenCabinet={() => go("cabinet")}
           openTarget={chatRequest}
@@ -199,18 +231,16 @@ export default function App() {
       )}
 
       {notificationsOpen && (
-        <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#f2f2ef]">
-          <NotificationsScreen
+        <dialog ref={inbox} aria-label="Уведомления" onCancel={e=>{e.preventDefault();closeInbox();}}
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 bg-[#f2f2ef] p-0 pt-[var(--edge-top)]">
+          <NotificationsScreen key={pushTarget?.at} highlight={pushTarget?.id}
             onOpenChat={target => {
               setChatRequest({ ...target, nonce: Date.now() });
               go("chats");
             }}
-            onClose={() => {
-              setNotificationsOpen(false);
-              setNavHidden(false);
-            }}
+            onClose={closeInbox}
           />
-        </div>
+        </dialog>
       )}
 
       <nav

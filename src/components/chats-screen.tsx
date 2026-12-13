@@ -160,6 +160,7 @@ function timeFromIso(iso: string) {
 }
 
 interface ChatsScreenProps {
+  covered?: boolean;
   onClose: () => void;
   onOpenCabinet?: () => void;
   openTarget?: (ChatTarget & { nonce: number }) | null;
@@ -167,6 +168,7 @@ interface ChatsScreenProps {
 }
 
 export function ChatsScreen({
+  covered,
   onClose,
   onOpenCabinet,
   openTarget,
@@ -389,7 +391,7 @@ export function ChatsScreen({
 
   const selected = chats.find(chat => chat.id === activeId);
   useEffect(() => {
-    if (profileId || !selected || !userId || !supabase || !selected.unread) return;
+    if (covered || profileId || !selected || !userId || !supabase || !selected.unread) return;
     const client = supabase;
     const ids = selected.messages.filter(m => m.canRead && !m.out && !m.read).map(m => m.id);
     if (!ids.length) return;
@@ -414,7 +416,7 @@ export function ChatsScreen({
       window.removeEventListener("focus", mark);
       document.removeEventListener("visibilitychange", mark);
     };
-  }, [selected, userId, profileId]);
+  }, [selected, userId, profileId, covered]);
 
   const send = async () => {
     const text = draft.trim();

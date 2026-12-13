@@ -1,7 +1,7 @@
 "use client";
 
 import { clearHomeLogin, initialSession, prepareHomeLogin, standalone } from "./home-login";
-import { unsubscribe } from "./device";
+import { syncPush, supportsPush, unsubscribe } from "./device";
 
 import {
   createContext,
@@ -97,6 +97,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", pulse);
     };
+  },[session?.user.id]);
+
+  useEffect(() => {
+    if (!session?.user.id || !supportsPush || Notification.permission !== "granted") return;
+    let active=true;
+    const sync=()=>{if(active)void syncPush().catch(()=>{});};
+    void navigator.serviceWorker.ready.then(sync).catch(()=>{});
+    window.addEventListener("online",sync);
+    return ()=>{active=false;window.removeEventListener("online",sync);};
   },[session?.user.id]);
 
   const signInWithEmail = useCallback(async (email: string) => {

@@ -128,11 +128,12 @@ function timeLabel(iso: string) {
 }
 
 interface NotificationsScreenProps {
+  highlight?: string | null;
   onOpenChat: (target: ChatTarget) => void;
   onClose: () => void;
 }
 
-export function NotificationsScreen({ onClose, onOpenChat }: NotificationsScreenProps) {
+export function NotificationsScreen({ onClose, onOpenChat, highlight }: NotificationsScreenProps) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [items, setItems] = useState<AppNotification[]>([]);
@@ -154,8 +155,14 @@ export function NotificationsScreen({ onClose, onOpenChat }: NotificationsScreen
         .order("created_at", { ascending: false })
         .limit(100);
       if (cancelled || error || !data) return;
+      const rows = data as NotificationRow[];
+      if(highlight && !rows.some(row=>row.id===highlight)){
+        const extra=await client.from("notifications").select("*").eq("owner_id",userId).eq("id",highlight).maybeSingle();
+        if(cancelled)return;
+        if(extra.data)rows.unshift(extra.data);
+      }
       setItems(
-        (data as NotificationRow[]).map((row) => {
+        rows.map((row) => {
           const kind = normalizedKind(row.kind);
           return {
             id: row.id,
@@ -198,10 +205,11 @@ export function NotificationsScreen({ onClose, onOpenChat }: NotificationsScreen
       cancelled = true;
       void client.removeChannel(channel);
     };
-  }, [userId]);
+  }, [userId,highlight]);
 
   const unreadCount = items.filter((item) => item.unread).length;
-  const visible = filter === "unread" ? items.filter((item) => item.unread) : items;
+  const matching = filter === "unread" ? items.filter((item) => item.unread) : items;
+  const visible = highlight ? [...matching].sort((a,b)=>Number(b.id===highlight)-Number(a.id===highlight)) : matching;
 
   const markAllRead = () => {
     setItems((prev) => prev.map((item) => ({ ...item, unread: false })));
@@ -328,6 +336,7 @@ export function NotificationsScreen({ onClose, onOpenChat }: NotificationsScreen
                   }}
                   className={cn(
                     "flex cursor-pointer gap-3 rounded-2xl border p-3.5 transition",
+                    item.id===highlight && "ring-2 ring-[#1f4d36]",
                     item.unread
                       ? "border-[#cfe0d5] bg-white shadow-[0_10px_24px_-22px_rgba(31,77,54,0.7)]"
                       : "border-[#eae8e3] bg-[#fbfaf7]"

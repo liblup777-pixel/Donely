@@ -9,7 +9,6 @@ import {
   Building2,
   LogIn,
   MapPin,
-  MessageSquare,
   Navigation,
 } from "lucide-react";
 
@@ -21,6 +20,7 @@ import {
 import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { LanguageSelect } from "@/components/ui/language-select";
+import { ListingMessage } from "./listing-message";
 import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
 import { SellCarForm } from "@/components/sell-car-form";
@@ -29,8 +29,8 @@ import { SellListingForm } from "@/components/sell-listing-form";
 import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
-import { trackListingContact, trackListingView } from "@/lib/listing-events";
-import { startChat, type ChatTarget } from "@/lib/chat";
+import { trackListingView } from "@/lib/listing-events";
+import type { ChatTarget } from "@/lib/chat";
 import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation, locationLabel } from "@/lib/locations";
@@ -105,14 +105,14 @@ function ListingDetail({
   isEstate,
   initialPhoto,
   onBack,
-  onSend,
+  onOpenChat,
 }: {
   listing: Listing;
   index: number;
   isEstate: boolean;
   initialPhoto: number;
   onBack: () => void;
-  onSend: (text: string) => Promise<void>;
+  onOpenChat?: (target: ChatTarget) => void;
 }) {
   const [city] = listing.meta.split(" · ");
   const photos =
@@ -125,9 +125,6 @@ function ListingDetail({
     setPhotoIndex((photoIndex + step + photos.length) % photos.length);
   });
   const [lightbox, setLightbox] = useState(false);
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [message, setMessage] = useState("");
-  const [toast, setToast] = useState<string | null>(null);
   const info = listingInsights(listing, isEstate, index);
   const theme = listingThemes[index % listingThemes.length];
   const seller = {
@@ -139,19 +136,6 @@ function ListingDetail({
   useEffect(() => {
     if (listing.id) void trackListingView(listing.id);
   }, [listing.id]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 2200);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  const sendMessage = () => {
-    const text = message.trim();
-    if (!text) return;
-    setComposerOpen(false);
-    void onSend(text).then(() => { setMessage(""); setToast("Сообщение отправлено"); }).catch(() => setToast("Не удалось отправить сообщение"));
-  };
 
   const description =
     listing.description?.trim() || "Описание не указано.";
@@ -327,64 +311,9 @@ function ListingDetail({
 
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e7e5e4] bg-white">
         <div className="mx-auto flex w-full max-w-xl gap-2 px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
-          <button
-            type="button"
-            onClick={() => {
-              setComposerOpen(true);
-              if (listing.id) void trackListingContact(listing.id);
-            }}
-            className="flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-[11px] bg-[#1f4d36] text-sm font-semibold text-white"
-          >
-            <MessageSquare className="h-4 w-4" />
-            Написать
-          </button>
+          {listing.id && <ListingMessage id={listing.id} owner={listing.ownerId} title={listing.name} onOpenChat={onOpenChat}/>}
         </div>
       </div>
-
-      {composerOpen && (
-        <div
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/35"
-          onClick={() => setComposerOpen(false)}
-        >
-          <div
-            className="w-full max-w-lg rounded-t-2xl bg-white p-4"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <b className="text-sm">Сообщение</b>
-              <button
-                type="button"
-                onClick={() => setComposerOpen(false)}
-                aria-label="Закрыть"
-                className="text-xl leading-none text-[#77746d]"
-              >
-                ×
-              </button>
-            </div>
-            <div className="mt-1 text-xs text-[#77746d]">
-              {seller.name} · {listing.name}
-            </div>
-            <textarea
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              rows={4}
-              placeholder={
-                isEstate
-                  ? "Здравствуйте! Хочу посмотреть объект. Когда удобно?"
-                  : "Здравствуйте! Хочу арендовать автомобиль. Какие условия?"
-              }
-              className="mt-3 w-full resize-none rounded-xl border border-[#e2dfd8] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1f4d36]"
-            />
-            <button
-              type="button"
-              onClick={sendMessage}
-              className="mt-2.5 w-full rounded-xl bg-[#1f4d36] px-4 py-2.5 text-sm font-semibold text-white"
-            >
-              Отправить
-            </button>
-          </div>
-        </div>
-      )}
 
       {lightbox && (
         <div
@@ -442,11 +371,7 @@ function ListingDetail({
         </div>
       )}
 
-      {toast && (
-        <div className="fixed bottom-20 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-[#171717] px-3.5 py-2 text-xs text-white">
-          {toast}
-        </div>
-      )}
+
     </div>
   );
 }
@@ -810,23 +735,7 @@ export function MarketplaceScreen({
               index={Math.max(0, listings.indexOf(selected))}
               isEstate={isEstate}
               onBack={closeListing}
-              onSend={async (text) => {
-                if (!user) {
-                  closeListing();
-                  setAuthOpen(true);
-                  return;
-                }
-                const chatId = await startChat({
-                  userId: user.id,
-                  peerId: selected.ownerId ?? null,
-                  listingId: selected.id ?? null,
-                  listingTitle: selected.name,
-                  peerName: "Автор объявления",
-                  message: text,
-                  city: selected.meta.split(" · ")[0],
-                });
-                onOpenChat?.({ chatId, name: "Автор объявления", service: selected.name, message: text });
-              }}
+              onOpenChat={onOpenChat}
             />
           </ErrorBoundary>
         </ListingOverlay>

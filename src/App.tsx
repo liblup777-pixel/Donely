@@ -208,6 +208,10 @@ export default function App() {
       {notificationsOpen && (
         <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#f2f2ef]">
           <NotificationsScreen
+            onOpenChat={chatId => {
+              setChatRequest({ chatId, nonce: Date.now() });
+              go("chats");
+            }}
             onClose={() => {
               setNotificationsOpen(false);
               setNavHidden(false);

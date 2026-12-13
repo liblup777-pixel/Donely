@@ -3,46 +3,22 @@ import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUp,
-  CalendarCheck,
   Clock3,
   Eye,
   Gauge,
   Maximize2,
   Star,
-  TrendingUp,
-  Wallet,
+  MessageSquare,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { AccountRole } from "@/components/account-screen";
+
 
 /* ------------------------------------------------------------------ */
 /* data                                                                */
 /* ------------------------------------------------------------------ */
-
-// Deterministic pseudo-noise so the mock data is stable between renders.
-function wave(n: number, seed: number, base: number, amp: number, trend = 0) {
-  return Array.from({ length: n }, (_, i) => {
-    const v =
-      base +
-      amp * Math.sin(i * 0.55 + seed) * 0.6 +
-      amp * Math.sin(i * 1.7 + seed * 2.3) * 0.4 +
-      trend * i;
-    return Math.max(base * 0.25, v);
-  });
-}
-
-// Rescale a series so that it sums to `total`, keeping whole numbers.
-function toTotal(series: number[], total: number) {
-  const sum = series.reduce((a, b) => a + b, 0);
-  const out = series.map((v) => Math.round((v / sum) * total));
-  out[out.length - 1] += total - out.reduce((a, b) => a + b, 0);
-  return out;
-}
-
-const MONTHS = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 
 type Comparison = {
   title: string;
@@ -70,7 +46,7 @@ type Fill = {
 type Peak = {
   title: string;
   icon: LucideIcon;
-  hours: number[]; // 24 values, share of bookings
+  hours: number[]; // 24 values, views by hour
   caption: string;
 };
 
@@ -79,7 +55,7 @@ type Trend = {
   icon: LucideIcon;
   value: string;
   caption: string;
-  delta: number;
+  delta: number | null;
   series: number[];
   labels: string[];
 };
@@ -92,107 +68,58 @@ type Ratings = {
   split: [number, number, number, number, number]; // 5★ → 1★
 };
 
-const euro = (v: number) => `€${v.toLocaleString("ru-RU")}`;
-const rub = (v: number) => `€${v.toLocaleString("ru-RU")}`;
+export interface ListingMetrics {
+  totals: { listing_id: string; views: number; contacts: number }[];
+  days: { days_ago: number; views: number; contacts: number }[];
+  hours: { hour: number; views: number }[];
+  ratings: { rating: number; votes: number }[];
+}
 
-const hoursPerformer = [0, 0, 0, 0, 0, 0, 1, 2, 4, 6, 7, 6, 5, 4, 5, 6, 8, 10, 12, 11, 7, 4, 2, 0];
-const hoursClient = [0, 0, 0, 0, 0, 0, 0, 1, 3, 4, 5, 6, 8, 6, 4, 4, 5, 7, 9, 10, 8, 5, 3, 1];
+type Metrics = { comparison: Comparison; fill: Fill; peak: Peak; trend: Trend; ratings: Ratings };
 
-const metrics: Record<
-  AccountRole,
-  { comparison: Comparison; fill: Fill; peak: Peak; trend: Trend; ratings: Ratings }
-> = {
-  performer: {
+function buildMetrics(data: ListingMetrics, count: number): Metrics {
+  const dates = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date();
+    date.setDate(date.getDate() - 6 + i);
+    return date.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
+  });
+  const series = (field: "views" | "contacts", offset = 0) =>
+    dates.map((_, i) => data.days.find(day => day.days_ago === offset + 6 - i)?.[field] ?? 0);
+  const contacts = series("contacts");
+  const sum = (arr: number[]) => arr.reduce((a,b) => a+b, 0);
+  const previous = sum(series("contacts", 7));
+  const split: Ratings["split"] = [0,0,0,0,0];
+  for (const { rating, votes } of data.ratings) split[5-rating] = votes;
+  const votes = sum(split);
+  const hours = Array<number>(24).fill(0);
+  for (const row of data.hours) hours[row.hour] = row.views;
+  return {
     comparison: {
-      title: "Доход",
-      icon: TrendingUp,
-      currentLabel: "Ноябрь",
-      previousLabel: "Октябрь",
-      current: toTotal(wave(30, 1.2, 40, 14, 0.6), 1240),
-      previous: toTotal(wave(30, 1.9, 38, 12, 0.3), 1148),
-      labels: Array.from({ length: 30 }, (_, i) => String(i + 1)),
-      pointLabel: (i) => `${i + 1} ноября`,
-      format: euro,
+      title: "Просмотры объявлений", icon: Eye,
+      currentLabel: "За 7 дней", previousLabel: "Предыдущие 7",
+      current: series("views"), previous: series("views", 7),
+      labels: dates, pointLabel: i => dates[i], format: v => v.toLocaleString("ru-RU"),
     },
     fill: {
-      title: "Загрузка недели",
-      icon: Gauge,
-      usedLabel: "Занято",
-      used: 31,
-      totalLabel: "Рабочих часов",
-      total: 40,
-      format: (v) => `${v} ч`,
-      suffix: "занято",
+      title: "Лимит объявлений", icon: Gauge,
+      usedLabel: "Опубликовано", used: count, totalLabel: "Всего мест", total: 20,
+      format: String, suffix: "занято",
     },
     peak: {
-      title: "Пиковые часы",
-      icon: Clock3,
-      hours: hoursPerformer,
-      caption: "записей приходится на этот интервал",
+      title: "Пиковые часы", icon: Clock3, hours,
+      caption: "просмотров за всё время",
     },
     trend: {
-      title: "Просмотры профиля",
-      icon: Eye,
-      value: "1 284",
-      caption: "за 7 дней",
-      delta: 12,
-      series: [132, 148, 141, 166, 189, 214, 294],
-      labels: ["пн", "вт", "ср", "чт", "пт", "сб", "вс"],
+      title: "Нажатия «Написать»", icon: MessageSquare, value: String(sum(contacts)),
+      caption: "за 7 дней", series: contacts, labels: dates,
+      delta: previous ? Math.round((sum(contacts) - previous) * 100 / previous) : null,
     },
     ratings: {
-      title: "Рейтинг",
-      avg: 4.9,
-      count: 128,
-      caption: "отзывов",
-      split: [112, 12, 3, 1, 0],
+      title: "Рейтинг объявлений", split, count: votes, caption: "оценок",
+      avg: votes ? sum(split.map((n,i) => n * (5-i))) / votes : 0,
     },
-  },
-  client: {
-    comparison: {
-      title: "Траты на услуги",
-      icon: Wallet,
-      currentLabel: "2026",
-      previousLabel: "2025",
-      current: toTotal(wave(12, 0.4, 4000, 1800, 120), 48200),
-      previous: toTotal(wave(12, 2.1, 3400, 1400, 60), 39800),
-      labels: MONTHS,
-      pointLabel: (i) => `${MONTHS[i]} 2026`,
-      format: rub,
-    },
-    fill: {
-      title: "Бюджет на декабрь",
-      icon: Wallet,
-      usedLabel: "Потрачено",
-      used: 6400,
-      totalLabel: "Лимит",
-      total: 10000,
-      format: rub,
-      suffix: "потрачено",
-    },
-    peak: {
-      title: "Когда вы бронируете",
-      icon: Clock3,
-      hours: hoursClient,
-      caption: "бронирований — в это время",
-    },
-    trend: {
-      title: "Завершённые заказы",
-      icon: CalendarCheck,
-      value: "12",
-      caption: "за 6 месяцев",
-      delta: 33,
-      series: [1, 2, 1, 2, 3, 3],
-      labels: ["июл", "авг", "сен", "окт", "ноя", "дек"],
-    },
-    ratings: {
-      title: "Мои отзывы",
-      avg: 4.8,
-      count: 8,
-      caption: "оценок мастерам",
-      split: [6, 2, 0, 0, 0],
-    },
-  },
-};
+  };
+}
 
 /* ------------------------------------------------------------------ */
 /* shell                                                               */
@@ -299,8 +226,8 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
   const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
   const totalCur = sum(data.current);
   const totalPrev = sum(data.previous);
-  const max = Math.max(...data.current, ...data.previous);
-  const delta = ((totalCur - totalPrev) / totalPrev) * 100;
+  const max = Math.max(1, ...data.current, ...data.previous);
+  const delta = totalPrev ? ((totalCur - totalPrev) / totalPrev) * 100 : 0;
 
   const cur = hover === null ? totalCur : data.current[hover];
   const prev = hover === null ? totalPrev : data.previous[hover];
@@ -329,7 +256,7 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
             </div>
           </div>
         </div>
-        <Delta value={delta} dark />
+        {totalPrev > 0 && <Delta value={delta} dark />}
       </div>
 
       <div
@@ -366,11 +293,11 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
                 )}
               >
                 <span
-                  style={{ height: `${(data.previous[i] / back) * 100}%` }}
+                  style={{ height: `${(data.previous[i] / (back || 1)) * 100}%` }}
                   className="absolute inset-x-0 bottom-0 rounded-t-[3px] bg-white/[0.12]"
                 />
                 <span
-                  style={{ height: `${(value / back) * 100}%` }}
+                  style={{ height: `${(value / (back || 1)) * 100}%` }}
                   className="absolute inset-x-0 bottom-0 rounded-t-[3px] border-t border-white/90 bg-gradient-to-b from-white/75 to-white/25"
                 />
               </motion.span>
@@ -449,17 +376,17 @@ function PeakChart({ data, onOpen }: { data: Peak; onOpen?: () => void }) {
   for (let h = 0; h < 23; h++) {
     if (data.hours[h] + data.hours[h + 1] > data.hours[start] + data.hours[start + 1]) start = h;
   }
-  const share = Math.round(((data.hours[start] + data.hours[start + 1]) / total) * 100);
+  const share = Math.round(((data.hours[start] + data.hours[start + 1]) / (total || 1)) * 100);
   const pad = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
   return (
     <MetricCard title={data.title} icon={data.icon} onOpen={onOpen}>
       <div className="px-4 pt-4">
         <div className="text-[17px] font-semibold tabular-nums tracking-tight">
-          {pad(start)} – {pad(start + 2)}
+          {total ? `${pad(start)} – ${pad(start + 2)}` : "Пока нет просмотров"}
         </div>
         <div className="mt-0.5 text-[12.5px] text-[#8a877f]">
-          ~{share}% {data.caption}
+          {total ? `≈ ${share}% ${data.caption}` : "Здесь появятся часы активности"}
         </div>
       </div>
       <div className="mt-auto flex h-[92px] items-end gap-[3px] px-3 pb-0 pt-4 [mask-image:linear-gradient(to_bottom,#000_60%,transparent)]">
@@ -468,11 +395,11 @@ function PeakChart({ data, onOpen }: { data: Peak; onOpen?: () => void }) {
           return (
             <motion.span
               key={h}
-              title={`${pad(h)} — ${Math.round((value / total) * 100)}%`}
+              title={`${pad(h)} — ${Math.round((value / (total || 1)) * 100)}%`}
               initial={{ scaleY: 0 }}
               animate={{ scaleY: 1 }}
               transition={{ duration: 0.5, delay: h * 0.02, ease: [0.22, 1, 0.36, 1] }}
-              style={{ height: `${Math.max(4, (value / max) * 100)}%` }}
+              style={{ height: `${value ? Math.max(4, (value / max) * 100) : 0}%` }}
               className={cn(
                 "flex-1 origin-bottom rounded-t-[2px]",
                 peak
@@ -508,7 +435,7 @@ function TrendChart({ data, onOpen }: { data: Trend; onOpen?: () => void }) {
           <div className="text-[22px] font-semibold tabular-nums tracking-tight">{data.value}</div>
           <div className="text-[12.5px] text-[#8a877f]">{data.caption}</div>
         </div>
-        <Delta value={data.delta} />
+        {data.delta !== null && <Delta value={data.delta} />}
       </div>
       <div className="relative mt-auto px-0 pt-3">
         <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-[84px] w-full overflow-visible">
@@ -560,7 +487,7 @@ function RatingsChart({ data, onOpen }: { data: Ratings; onOpen?: () => void }) 
       <div className="flex flex-1 items-center gap-5 p-4">
         <div className="shrink-0">
           <div className="text-[34px] font-semibold leading-none tabular-nums tracking-tight">
-            {data.avg.toFixed(1).replace(".", ",")}
+            {data.count ? data.avg.toFixed(1).replace(".", ",") : "—"}
           </div>
           <div className="mt-1.5 flex gap-0.5">
             {Array.from({ length: 5 }, (_, i) => (
@@ -600,10 +527,10 @@ function RatingsChart({ data, onOpen }: { data: Ratings; onOpen?: () => void }) 
 
 /* ------------------------------------------------------------------ */
 
-type MetricKey = keyof (typeof metrics)["performer"];
+type MetricKey = keyof Metrics;
 
 function metricDetails(
-  m: (typeof metrics)[AccountRole],
+  m: Metrics,
   key: MetricKey
 ): Array<{ label: string; value: string }> {
   const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
@@ -612,7 +539,7 @@ function metricDetails(
   if (key === "comparison") {
     const cur = sum(m.comparison.current);
     const prev = sum(m.comparison.previous);
-    const delta = ((cur - prev) / prev) * 100;
+    const delta = prev ? ((cur - prev) / prev) * 100 : 0;
     let best = 0;
     m.comparison.current.forEach((v, i) => {
       if (v > m.comparison.current[best]) best = i;
@@ -620,16 +547,16 @@ function metricDetails(
     return [
       { label: m.comparison.currentLabel, value: m.comparison.format(cur) },
       { label: m.comparison.previousLabel, value: m.comparison.format(prev) },
-      { label: "Изменение", value: `${delta >= 0 ? "+" : ""}${pct(delta)}` },
+      { label: "Изменение", value: !prev ? "—" : `${delta >= 0 ? "+" : ""}${pct(delta)}` },
       {
         label: "Лучший период",
-        value: `${m.comparison.pointLabel(best)} · ${m.comparison.format(
+        value: !cur ? "—" : `${m.comparison.pointLabel(best)} · ${m.comparison.format(
           m.comparison.current[best]
         )}`,
       },
       {
         label: "В среднем",
-        value: m.comparison.format(Math.round(cur / m.comparison.current.length)),
+        value: (cur / m.comparison.current.length).toLocaleString("ru-RU", {maximumFractionDigits: 1}),
       },
     ];
   }
@@ -646,11 +573,12 @@ function metricDetails(
 
   if (key === "peak") {
     const total = sum(m.peak.hours);
+    if (!total) return [{label:"Просмотры", value:"0"}];
     const max = Math.max(...m.peak.hours);
     const top = m.peak.hours
       .map((v, h) => ({ v, h }))
       .sort((a, b) => b.v - a.v)
-      .slice(0, 3);
+      .filter(x => x.v > 0).slice(0, 3);
     const pad = (h: number) => `${String(h).padStart(2, "0")}:00`;
     return [
       { label: "Всего", value: `${total}` },
@@ -673,12 +601,13 @@ function metricDetails(
     const best = m.trend.series.indexOf(max);
     return [
       { label: "Значение", value: m.trend.value },
-      { label: "Изменение", value: `${m.trend.delta >= 0 ? "+" : ""}${m.trend.delta}%` },
+      { label: "Изменение", value: m.trend.delta === null ? "—" : `${m.trend.delta >= 0 ? "+" : ""}${m.trend.delta}%` },
       { label: "В среднем", value: avg.toFixed(1).replace(".", ",") },
-      { label: "Лучший день", value: `${m.trend.labels[best]} · ${max}` },
+      { label: "Лучший день", value: !max ? "—" : `${m.trend.labels[best]} · ${max}` },
     ];
   }
 
+  if (!m.ratings.count) return [{label:"Всего оценок", value:"0"}];
   const five = m.ratings.split[0];
   return [
     { label: "Средняя оценка", value: m.ratings.avg.toFixed(1).replace(".", ",") },
@@ -693,7 +622,7 @@ function MetricDetail({
   metricKey,
   onClose,
 }: {
-  m: (typeof metrics)[AccountRole];
+  m: Metrics;
   metricKey: MetricKey;
   onClose: () => void;
 }) {
@@ -764,21 +693,14 @@ function MetricDetail({
   );
 }
 
-function AccountMetrics({ role }: { role: AccountRole }) {
-  const m = metrics[role];
+function AccountMetrics({ data, count }: { data: ListingMetrics; count: number }) {
+  const m = buildMetrics(data, count);
   const [selected, setSelected] = useState<MetricKey | null>(null);
 
   return (
-    <div key={role} className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-      {role === "performer" && (
-        <>
-          <ComparisonChart
-            data={m.comparison}
-            onOpen={() => setSelected("comparison")}
-          />
-          <FillChart data={m.fill} onOpen={() => setSelected("fill")} />
-        </>
-      )}
+    <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <ComparisonChart data={m.comparison} onOpen={() => setSelected("comparison")} />
+      <FillChart data={m.fill} onOpen={() => setSelected("fill")} />
       <PeakChart data={m.peak} onOpen={() => setSelected("peak")} />
       <TrendChart data={m.trend} onOpen={() => setSelected("trend")} />
       <RatingsChart data={m.ratings} onOpen={() => setSelected("ratings")} />

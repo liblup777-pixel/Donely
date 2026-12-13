@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountMetrics, type ListingMetrics } from "./account-metrics";
 import { DeviceSettings } from "./device-settings";
 
 import { BrandLogo } from "@/components/ui/brand";
@@ -433,6 +434,7 @@ function AccountScreen({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [myListings, setMyListings] = useState<OwnedListing[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [metrics, setMetrics] = useState<ListingMetrics | null>(null);
   const [statsTick, setStatsTick] = useState(0);
   const { email, signOut, ready, user } = useAuth();
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
@@ -502,6 +504,7 @@ function AccountScreen({
 
   useEffect(() => {
     if (!userId || !supabase) {
+      setMetrics(null);
       setMyListings([]);
       return;
     }
@@ -514,10 +517,7 @@ function AccountScreen({
           .select("*")
           .eq("owner_id", userId)
           .order("created_at", { ascending: false }),
-        supabase
-          .from("listing_events")
-          .select("listing_id, kind")
-          .eq("owner_id", userId),
+        supabase.rpc("my_listing_metrics", { zone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" }),
       ]);
       if (!active) return;
 
@@ -525,21 +525,14 @@ function AccountScreen({
         setLoadState("error");
         return;
       }
-      const events = eventsRes.data ?? [];
-      const views = new Map<string, number>();
-      const contacts = new Map<string, number>();
-      for (const event of events) {
-        const target =
-          event.kind === "view" ? views : event.kind === "contact" ? contacts : null;
-        if (!target) continue;
-        target.set(event.listing_id, (target.get(event.listing_id) ?? 0) + 1);
-      }
-
+      const report: ListingMetrics | null = eventsRes.error ? null : eventsRes.data;
+      setMetrics(report);
+      const totals = new Map(report?.totals.map(row => [row.listing_id, row]));
       const rows = listingsRes.data ?? [];
       setMyListings(rows.map(row => ({
         ...row,
-        views: views.get(row.id) ?? 0,
-        responses: contacts.get(row.id) ?? 0,
+        views: totals.get(row.id)?.views ?? 0,
+        responses: totals.get(row.id)?.contacts ?? 0,
       })));
       setLoadState("ready");
     })();
@@ -663,6 +656,14 @@ function AccountScreen({
           ))}
         </div>
 
+        {userId && loadState === "ready" && (
+          <section aria-label="Метрика" className="mt-5">
+            <h2 className="text-lg font-bold tracking-tight">Метрика</h2>
+            {metrics ? <AccountMetrics key={"metrics"+userId} data={metrics} count={listingsCount} /> :
+              <button onClick={refreshListings} className="text-sm text-red-700">Не удалось загрузить метрику. Повторить</button>}
+          </section>
+        )}
+
         {userId && loadState === "ready" ? (
           <MyListings key={userId} items={owned} ownerId={userId} refresh={refreshListings} />
         ) : (
@@ -758,13 +759,13 @@ function AccountScreen({
             <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">
               <div className="text-[11px] text-[#8a877f]">Просмотры</div>
               <div className="mt-0.5 text-lg font-bold leading-none">
-                {totalViews}
+                {metrics ? totalViews : "—"}
               </div>
             </div>
             <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">
               <div className="text-[11px] text-[#8a877f]">Контакты</div>
               <div className="mt-0.5 text-lg font-bold leading-none">
-                {totalContacts}
+                {metrics ? totalContacts : "—"}
               </div>
             </div>
             <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">

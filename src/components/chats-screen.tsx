@@ -172,6 +172,7 @@ export function ChatsScreen({
   const [lang, setLang] = useState<Lang>("ru");
   const [attachOpen, setAttachOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [failure, setFailure] = useState("");
   const [sending, setSending] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -279,10 +280,11 @@ export function ChatsScreen({
           messages,
         } satisfies Chat;
       });
+      setLoadFailed(false);
       setChats(mapped);
     };
 
-    load().catch(() => { if (!cancelled) setFailure("Не удалось обновить чат"); });
+    load().catch(() => { if (!cancelled) setLoadFailed(true); });
     return () => {
       cancelled = true;
     };
@@ -316,12 +318,8 @@ export function ChatsScreen({
 
   useEffect(() => {
     if (!openTarget) return;
-    if (openTarget.chatId) {
-      setActiveId(openTarget.chatId);
-      setSyncTick((tick) => tick + 1);
-      onOpenTargetHandled?.();
-      return;
-    }
+    setActiveId(openTarget.chatId);
+    setSyncTick(tick => tick + 1);
     onOpenTargetHandled?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openTarget?.nonce]);
@@ -531,7 +529,10 @@ export function ChatsScreen({
             </div>
 
             <div className="max-h-[452px] overflow-y-auto">
-              {visible.length === 0 && (
+              {loadFailed && <button className="p-3 text-sm text-red-700" onClick={() => setSyncTick(t => t + 1)}>
+                Не удалось обновить чаты. Повторить
+              </button>}
+              {!loadFailed && visible.length === 0 && (
                 <div className="px-4 py-8 text-center text-xs leading-relaxed text-[#8a877f]">
                   {chats.length === 0
                     ? "Пока нет диалогов. Напишите исполнителю из поиска или объявления — переписка появится здесь."

@@ -37,7 +37,6 @@ import {
   type ServiceFilterState,
 } from "@/components/ui/service-filters";
 import { AppleSelect, PriceSelect } from "@/components/ui/filter-select";
-import { AuthModal } from "@/components/auth-modal";
 import { GoodsDetail } from "@/components/goods-screen";
 import { LocationSelect } from "@/components/ui/location-select";
 import { TariffScreen } from "@/components/tariff-screen";
@@ -45,9 +44,8 @@ import { LanguageSelect } from "@/components/ui/language-select";
 import { districts, prices } from "@/lib/providers";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { citySearchText, defaultLocation, locationLabel } from "@/lib/locations";
-import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
-import { startChat, type ChatTarget } from "@/lib/chat";
+import type { ChatTarget } from "@/lib/chat";
 
 const popular: Action[] = [
   {
@@ -315,9 +313,7 @@ function ServiceSearch({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { selected: selectedId, initialPhoto, openListing, closeListing } = useListingSelection<string>();
   const [tariffOpen, setTariffOpen] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
   const [serviceListings, setServiceListings] = useState<ServiceListing[]>([]);
-  const { user } = useAuth();
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -595,32 +591,8 @@ function ServiceSearch({
             index={0}
             initialPhoto={initialPhoto}
             onBack={closeListing}
-            onWrite={(item) => {
-              if (!user) {
-                setAuthOpen(true);
-                return;
-              }
-              void (async () => {
-                const message = `Здравствуйте! Интересует: ${item.title}`;
-                const chatId = await startChat({
-                  userId: user.id,
-                  peerId: item.ownerId,
-                  listingId: item.id,
-                  listingTitle: item.title,
-                  peerName: "Автор объявления",
-                  message,
-                  city: item.city,
-                });
-                onOpenChat?.({
-                  chatId,
-                  name: "Автор объявления",
-                  service: item.title,
-                  message,
-                });
-              })().catch(() => window.alert("Не удалось отправить сообщение. Проверьте соединение и получателя."));
-            }}
+            onOpenChat={onOpenChat}
           />
-          <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
         </ListingOverlay>
       )}
 

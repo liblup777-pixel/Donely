@@ -31,6 +31,7 @@ type NotificationKind =
   | "system";
 
 interface NotificationRow {
+  chat_id: string | null;
   id: string;
   kind: string;
   title: string;
@@ -41,6 +42,7 @@ interface NotificationRow {
 }
 
 interface AppNotification {
+  chatId: string | null;
   id: string;
   kind: NotificationKind;
   title: string;
@@ -123,10 +125,11 @@ function timeLabel(iso: string) {
 }
 
 interface NotificationsScreenProps {
+  onOpenChat: (chatId: string) => void;
   onClose: () => void;
 }
 
-export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
+export function NotificationsScreen({ onClose, onOpenChat }: NotificationsScreenProps) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [items, setItems] = useState<AppNotification[]>([]);
@@ -153,6 +156,7 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
           const kind = normalizedKind(row.kind);
           return {
             id: row.id,
+            chatId: row.chat_id,
             kind,
             title: row.title,
             text: row.body,
@@ -201,7 +205,7 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
         .from("notifications")
         .update({ read: true })
         .eq("owner_id", userId)
-        .eq("read", false);
+        .eq("read", false).then(() => undefined);
     }
   };
 
@@ -210,7 +214,7 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
       prev.map((item) => (item.id === id ? { ...item, unread: false } : item))
     );
     if (supabase) {
-      void supabase.from("notifications").update({ read: true }).eq("id", id);
+      void supabase.from("notifications").update({ read: true }).eq("id", id).then(() => undefined);
     }
   };
 
@@ -305,7 +309,10 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
               return (
                 <article
                   key={item.id}
-                  onClick={() => markRead(item.id)}
+                  onClick={() => {
+                    markRead(item.id);
+                    if (item.kind === "message" && item.chatId) onOpenChat(item.chatId);
+                  }}
                   className={cn(
                     "flex cursor-pointer gap-3 rounded-2xl border p-3.5 transition",
                     item.unread

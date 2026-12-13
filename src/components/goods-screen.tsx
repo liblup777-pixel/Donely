@@ -7,7 +7,6 @@ import type { CSSProperties } from "react";
 import {
   ArrowLeft,
   Bell,
-  MessageSquare,
   Plus,
   Search,
   ShieldCheck,
@@ -18,15 +17,14 @@ import { findCity, locationLabel, citySearchText } from "@/lib/locations";
 import { LocationSelect } from "@/components/ui/location-select";
 import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
-import { AuthModal } from "@/components/auth-modal";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import { ListingMessage } from "./listing-message";
 import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
 import { LanguageSelect } from "@/components/ui/language-select";
-import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
-import { trackListingContact, trackListingView } from "@/lib/listing-events";
-import { startChat, type ChatTarget } from "@/lib/chat";
+import { trackListingView } from "@/lib/listing-events";
+import type { ChatTarget } from "@/lib/chat";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { cn } from "@/lib/utils";
 
@@ -61,13 +59,13 @@ function GoodsDetail({
   index,
   initialPhoto,
   onBack,
-  onWrite,
+  onOpenChat,
 }: {
   item: GoodsItem;
   index: number;
   initialPhoto: number;
   onBack: () => void;
-  onWrite: (item: GoodsItem) => void;
+  onOpenChat?: (target: ChatTarget) => void;
 }) {
   const photos = item.photos.length > 0 ? item.photos : [item.image];
   const [currentPhoto, setPhotoIndex] = useState(initialPhoto);
@@ -185,17 +183,9 @@ function GoodsDetail({
           </section>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            void trackListingContact(item.id);
-            onWrite(item);
-          }}
-          className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1f4d36] text-[14px] font-semibold text-white shadow-[0_10px_20px_-12px_rgba(31,77,54,0.9)]"
-        >
-          <MessageSquare className="h-4 w-4" />
-          Написать
-        </button>
+        <div className="mt-5">
+          <ListingMessage id={item.id} owner={item.ownerId} title={item.title} onOpenChat={onOpenChat}/>
+        </div>
         <ListingActions id={item.id} owner={item.ownerId}/>
         <div className="mt-3 flex justify-center">
           <ReportButton listingId={item.id} />
@@ -274,7 +264,6 @@ function GoodsScreen({
   onOpenNotifications,
   onOpenChat,
 }: GoodsScreenProps) {
-  const { user } = useAuth();
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
   const [items, setItems] = useState<GoodsItem[]>([]);
   const [query, setQuery] = useState("");
@@ -282,7 +271,6 @@ function GoodsScreen({
   const [filter, setFilter] = useState<"all" | GoodsKind>("all");
   const { selected: selectedId, initialPhoto, openListing, closeListing } = useListingSelection<string>();
   useEffect(() => { if (linked) openListing(linked.id, 0); }, [linked]);
-  const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -485,32 +473,8 @@ function GoodsScreen({
             index={items.findIndex((item) => item.id === selected.id)}
             initialPhoto={initialPhoto}
             onBack={closeListing}
-            onWrite={(item) => {
-              if (!user) {
-                setAuthOpen(true);
-                return;
-              }
-              void (async () => {
-                const message = `Здравствуйте! Интересует: ${item.title}`;
-                const chatId = await startChat({
-                  userId: user.id,
-                  peerId: item.ownerId,
-                  listingId: item.id,
-                  listingTitle: item.title,
-                  peerName: "Автор объявления",
-                  message,
-                  city: item.city,
-                });
-                onOpenChat({
-                  chatId,
-                  name: "Автор объявления",
-                  service: item.title,
-                  message,
-                });
-              })().catch(() => window.alert("Не удалось отправить сообщение. Проверьте соединение и получателя."));
-            }}
+            onOpenChat={onOpenChat}
           />
-          <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
         </ListingOverlay>
       )}
     </div>

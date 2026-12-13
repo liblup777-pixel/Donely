@@ -1,11 +1,40 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { planNames, type Tier } from "@/lib/plan";
-type Gift = { id: string; email: string; plan: Tier; expires: string };
+import {
+  planNames,
+  planPrice,
+  discountTerm,
+  type Discount,
+  type Tier,
+} from "@/lib/plan";
+type Gift = { id: string; email: string } & (
+  Discount | { plan: Tier; expires: string; percent?: never }
+);
 const button =
   "rounded-xl bg-[#204c39] px-4 py-3 text-sm font-bold text-white disabled:opacity-50";
 const input = "mt-1 w-full min-w-0 rounded-xl border bg-white p-3 text-base";
 export function GiftPlans() {
+  const [discount, setDiscount] = useState(false);
+  return (
+    <section className="space-y-5 rounded-2xl bg-white p-5">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 text-sm font-bold">
+        {["Бесплатный доступ", "Скидка на покупку"].map((label, i) => (
+          <button
+            key={label}
+            aria-pressed={discount === !!i}
+            className="rounded-lg px-2 py-3 aria-pressed:bg-[#204c39] aria-pressed:text-white"
+            onClick={() => setDiscount(!!i)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <GiftForm key={String(discount)} discount={discount} />
+    </section>
+  );
+}
+function GiftForm({ discount }: { discount: boolean }) {
+  const [percent, setPercent] = useState("25");
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<Tier>("premium");
   const [days, setDays] = useState("30");
@@ -17,25 +46,35 @@ export function GiftPlans() {
     if (
       action === "give" &&
       !confirm(
-        "Выдать " +
+        (discount
+          ? "Подарить скидку " + percent + "% на первый месяц "
+          : "Выдать ") +
           planNames[plan] +
           " на " +
           days +
           " дн. для " +
           email.trim() +
-          "? Текущий подарок этого аккаунта будет заменён.",
+          (discount
+            ? "? Предыдущая скидка на этот тариф будет заменена."
+            : "? Текущий подарок этого аккаунта будет заменён."),
       )
     )
       return;
     if (
       gift &&
-      !confirm("Отозвать " + planNames[gift.plan] + " у " + gift.email + "?")
+      !confirm(
+        (discount ? "Отозвать скидку на " : "Отозвать ") +
+          planNames[gift.plan] +
+          " у " +
+          gift.email +
+          "?",
+      )
     )
       return;
     setBusy(true);
     setMessage("");
     const { data, error } = await supabase.rpc(
-      "manage_gifts",
+      discount ? "manage_discounts" : "manage_gifts",
       gift
         ? { cancel_id: gift.id }
         : action === "give"
@@ -43,6 +82,7 @@ export function GiftPlans() {
               target_email: email.trim(),
               tier: plan,
               duration_days: Number(days),
+              ...(discount ? { discount_percent: Number(percent) } : {}),
             }
           : {},
     );
@@ -58,22 +98,28 @@ export function GiftPlans() {
     setRows(data);
     if (action === "give") {
       setEmail("");
-      setMessage("Бесплатный доступ выдан");
+      setMessage(discount ? "Скидка назначена" : "Бесплатный доступ выдан");
     }
-    if (gift) setMessage("Подарок отозван");
+    if (gift) setMessage(discount ? "Скидка отозвана" : "Подарок отозван");
   }
   useEffect(() => {
     void run("load");
   }, []);
   return (
-    <section className="space-y-5 rounded-2xl bg-white p-5">
-      <h2 className="text-xl font-bold">Бесплатный доступ</h2>
-      <p className="text-sm text-stone-600">
-        Сейчас у всех бесплатно действует Business. Базовый и Business
-        сохраняются на выбранный срок. Базовый не снижает текущие возможности.
-        Premium снимает лимиты на количество объявлений и фото. Командный
-        доступ, бустинг и срочные бейджи пока недоступны.
-      </p>
+    <>
+      {discount ? (
+        <p className="text-sm text-stone-600">
+          Скидка действует один раз на первый месяц выбранного тарифа. Срок
+          начнётся с запуска оплаты. Бесплатный доступ сохранится.
+        </p>
+      ) : (
+        <p className="text-sm text-stone-600">
+          Сейчас у всех бесплатно действует Business. Базовый и Business
+          сохраняются на выбранный срок. Базовый не снижает текущие возможности.
+          Premium снимает лимиты на количество объявлений и фото. Командный
+          доступ, бустинг и срочные бейджи пока недоступны.
+        </p>
+      )}
       <form
         className="grid gap-3 text-sm sm:grid-cols-2"
         onSubmit={(e) => {
@@ -118,15 +164,39 @@ export function GiftPlans() {
             onChange={(e) => setDays(e.target.value)}
           />
         </label>
+        {discount && (
+          <>
+            <label>
+              Скидка, %
+              <input
+                required
+                type="number"
+                min="1"
+                max="99"
+                className={input}
+                value={percent}
+                onChange={(e) => setPercent(e.target.value)}
+              />
+            </label>
+            {Number.isInteger(+percent) && +percent > 0 && +percent < 100 && (
+              <div className="self-end rounded-xl bg-[#edf4ef] p-3 text-[#204c39]">
+                Первый месяц <s>{planPrice(plan)}</s>{" "}
+                <b>{planPrice(plan, +percent)}</b>
+              </div>
+            )}
+          </>
+        )}
         <button disabled={busy} className={button + " sm:col-span-2"}>
-          Выдать бесплатно
+          {discount ? "Подарить скидку" : "Выдать бесплатно"}
         </button>
       </form>
       <p role="status" className="text-sm">
         {busy ? "Загрузка…" : message}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">Активные подарки · {rows.length}</h3>
+        <h3 className="font-bold">
+          {discount ? "Назначенные скидки" : "Активные подарки"} · {rows.length}
+        </h3>
         <button
           className="text-sm underline"
           disabled={busy}
@@ -143,8 +213,10 @@ export function GiftPlans() {
           <div className="min-w-0">
             <b className="break-all">{g.email}</b>
             <p>
-              {planNames[g.plan]} · до{" "}
-              {new Date(g.expires).toLocaleString("ru-RU")}
+              {planNames[g.plan]} ·{" "}
+              {g.percent !== undefined
+                ? "−" + g.percent + "% · " + discountTerm(g)
+                : "до " + new Date(g.expires).toLocaleString("ru-RU")}
             </p>
           </div>
           <button
@@ -156,6 +228,6 @@ export function GiftPlans() {
           </button>
         </div>
       ))}
-    </section>
+    </>
   );
 }

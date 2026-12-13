@@ -13,13 +13,35 @@ export const planNames = {
   premium: "Premium",
 };
 export type Tier = keyof typeof planNames;
+export const planCents: Record<Tier, number> = {
+  basic: 99,
+  business: 999,
+  premium: 4999,
+};
+export function planPrice(plan: Tier, percent = 0) {
+  const cents = Math.round((planCents[plan] * (100 - percent)) / 100);
+  return "$" + (cents / 100).toFixed(2).replace(".", ",");
+}
+export type Discount = {
+  plan: Tier;
+  percent: number;
+  days: number;
+  expires: string | null;
+};
+export function discountTerm(d: Discount) {
+  return d.expires
+    ? "до " + new Date(d.expires).toLocaleString("ru-RU")
+    : d.days + " дн. с запуска оплаты";
+}
 type Access = {
+  discounts: Discount[];
   plan: Tier;
   gift: Tier | null;
   expires: string | null;
   refreshAt: string | null;
 };
 const beta: Access = {
+  discounts: [],
   plan: "business",
   gift: null,
   expires: null,
@@ -43,7 +65,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       const { data, error } = await db.rpc("my_plan");
       if (current !== version) return;
       window.clearTimeout(timer);
-      if (data && !error) set({ id: id!, access: data });
+      if (data && !error) set({ id: id!, access: { ...beta, ...data } });
       const until = data?.refreshAt
         ? Date.parse(data.refreshAt) - Date.now()
         : Infinity;

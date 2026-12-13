@@ -1,4 +1,4 @@
-import { usePlan, planNames } from "@/lib/plan";
+import { usePlan, planNames, planPrice, discountTerm } from "@/lib/plan";
 "use client";
 import { Verified, useVerification, VerificationForm } from "./verification";
 import { standalone } from "@/lib/home-login";
@@ -647,6 +647,15 @@ function AccountScreen({
         </div>
 
         <SavedListings key={"saved"+userId} />
+        {access.discounts.map(d => (
+          <section key={d.plan} className="mt-3 rounded-2xl border border-[#bfd4c8] bg-[#edf4ef] p-4 text-sm text-[#204c39]">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+              <h2>Скидка {d.percent}% · {planNames[d.plan]}</h2>
+              <span><s className="mr-2 font-normal text-stone-500">{planPrice(d.plan)}</s>{planPrice(d.plan,d.percent)}</span>
+            </div>
+            <p className="mt-1 text-xs">На первый месяц · {discountTerm(d)}</p>
+          </section>
+        ))}
         {access.gift && access.expires && <p className="mt-3 rounded-2xl bg-[#e6efe9] p-4 text-sm text-[#204c39]">
           Подарок · <b>{planNames[access.gift]}</b> до {new Date(access.expires).toLocaleString("ru-RU")}. Без списаний.
           {access.gift !== access.plan && <> Действует более высокий тариф {planNames[access.plan]}.</>}

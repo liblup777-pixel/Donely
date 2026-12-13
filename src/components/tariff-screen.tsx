@@ -1,4 +1,4 @@
-import { usePlan, planNames } from "@/lib/plan";
+import { usePlan, planNames, planPrice, discountTerm } from "@/lib/plan";
 "use client";
 
 import { BrandLogo } from "@/components/ui/brand";
@@ -19,7 +19,7 @@ const plans = [
   {
     tag: "Старт",
     name: "Базовый",
-    price: "$0,99",
+    tier: "basic" as const,
     period: "/ мес",
     description: "Чтобы разместить первые объявления и познакомиться с Donely.",
     features: [
@@ -33,7 +33,7 @@ const plans = [
   {
     tag: "Популярный",
     name: "Business",
-    price: "$9,99",
+    tier: "business" as const,
     period: "/ мес",
     description: "Для тех, кто размещает объявления регулярно.",
     features: [
@@ -47,7 +47,7 @@ const plans = [
   {
     tag: "Premium",
     name: "Premium",
-    price: "$49,99",
+    tier: "premium" as const,
     period: "/ мес",
     description: "Для агентств и команд, которым нужен максимум.",
     features: [
@@ -101,7 +101,9 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
         </div>
 
         <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
-          {plans.map((item) => (
+          {plans.map((item) => {
+            const discount = access.discounts.find(d => d.plan === item.tier);
+            return (
             <article
               key={item.name}
               className="flex flex-col rounded-[18px] border border-[#eae8e3] bg-white p-3.5"
@@ -112,12 +114,17 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
               <div className="mt-2.5 text-base font-bold tracking-tight">
                 {item.name}
               </div>
-              <div className="mt-1.5 flex items-baseline gap-1">
+              {discount && <div className="mt-2 rounded-xl bg-[#e6efe9] p-2 text-xs text-[#204c39]">
+                <b>−{discount.percent}% на первый месяц</b>
+                <p>{discountTerm(discount)}</p>
+                <s>{planPrice(item.tier)}</s>
+              </div>}
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-1">
                 <b className="text-[30px] font-bold leading-none tracking-tight text-[#55524c]">
-                  {item.price}
+                  {planPrice(item.tier,discount?.percent)}
                 </b>
                 <span className="text-[11.5px] text-[#a3a099]">
-                  {item.period}
+                  {discount ? "за первый месяц" : item.period}
                 </span>
               </div>
               <p className="mt-1.5 text-[11.5px] leading-snug text-[#8a877f]">
@@ -150,7 +157,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
                 </small>
               </div>
             </article>
-          ))}
+          );})}
         </div>
 
         <section className="mt-6">

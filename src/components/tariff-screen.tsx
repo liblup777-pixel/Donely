@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandLogo } from "@/components/ui/brand";
+import { LanguageSelect } from "@/components/ui/language-select";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -72,6 +73,8 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
       <div className="mx-auto w-full max-w-xl px-4 pb-28 pt-3.5 md:max-w-3xl">
         <header className="flex items-center justify-between gap-3">
           <BrandLogo />
+          <div className="flex items-center gap-2">
+          <LanguageSelect compact />
           <button
             type="button"
             onClick={onClose}
@@ -80,6 +83,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
           >
             <ArrowLeft className="h-[17px] w-[17px]" />
           </button>
+          </div>
         </header>
 
         <div className="mt-5">

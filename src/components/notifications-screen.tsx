@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandLogo } from "@/components/ui/brand";
+import { LanguageSelect } from "@/components/ui/language-select";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -97,6 +98,7 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
             </button>
             <BrandLogo />
           </div>
+          <LanguageSelect compact />
           <button
             type="button"
             onClick={markAllRead}

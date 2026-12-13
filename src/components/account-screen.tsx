@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { AuthModal } from "@/components/auth-modal";
+import { LanguageSelect } from "@/components/ui/language-select";
 import { ListingForm } from "@/components/listing-form";
 import { useAuth } from "@/lib/auth";
 import { regions } from "@/lib/locations";
@@ -601,6 +602,7 @@ function AccountScreen({
         <header className="flex items-center justify-between gap-3">
           <BrandLogo />
           <div className="flex items-center gap-2">
+            <LanguageSelect compact />
             <button
               type="button"
               onClick={onOpenNotifications}

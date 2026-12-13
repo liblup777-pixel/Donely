@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import { LanguageSelect } from "@/components/ui/language-select";
 import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
 import { trackListingContact, trackListingView } from "@/lib/listing-events";
@@ -331,6 +332,7 @@ function GoodsScreen({
       <header className="flex items-center justify-between gap-2">
         <BrandLogo />
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <LanguageSelect compact />
           <button
             type="button"
             onClick={onOpenNotifications}

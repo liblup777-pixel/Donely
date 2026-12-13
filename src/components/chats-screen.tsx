@@ -16,6 +16,7 @@ import {
 
 import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
+import { LanguageSelect } from "@/components/ui/language-select";
 import {
   isSupabaseConfigured,
   supabase,
@@ -506,6 +507,7 @@ export function ChatsScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <LanguageSelect compact />
             <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e2dfd8] bg-white px-3 text-xs font-semibold text-[#4b4842]">
               <i className="h-[7px] w-[7px] rounded-full bg-[#1f4d36]" />
               {counts.open} открытых

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/listing-sections";
 import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import { LanguageSelect } from "@/components/ui/language-select";
 import { SellCarForm } from "@/components/sell-car-form";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
 import { SellListingForm } from "@/components/sell-listing-form";
@@ -603,6 +604,7 @@ export function MarketplaceScreen({
         <header className="flex items-center justify-between gap-2">
           <BrandLogo />
           <div className="flex items-center gap-1.5">
+            <LanguageSelect compact />
             <LocationSelect
               value={location}
               onChange={setLocation}

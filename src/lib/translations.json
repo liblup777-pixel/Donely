@@ -1,0 +1,2594 @@
+{
+ ")} км": {
+  "en": ")} km",
+  "tr": ")} km"
+ },
+ ")} км от вас": {
+  "en": ")} km from you",
+  "tr": ")} km uzakta"
+ },
+ "/ мес": {
+  "en": "/ month",
+  "tr": "/ ay"
+ },
+ "1 владелец": {
+  "en": "1 owner",
+  "tr": "1 sahip"
+ },
+ "1 собственник": {
+  "en": "1 owner",
+  "tr": "1 sahip"
+ },
+ "14 дней": {
+  "en": "14 days",
+  "tr": "14 gün"
+ },
+ "2 владельца": {
+  "en": "2 owners",
+  "tr": "2 sahip"
+ },
+ "2 объявления одновременно": {
+  "en": "2 ads at the same time",
+  "tr": "Aynı anda 2 reklam"
+ },
+ "2 собственника": {
+  "en": "2 owners",
+  "tr": "2 sahip"
+ },
+ "3 бесплатных бустинга в месяц на 1 неделю": {
+  "en": "3 free boosts per month for 1 week",
+  "tr": "1 hafta boyunca ayda 3 ücretsiz güçlendirme"
+ },
+ "3 владельца": {
+  "en": "3 owners",
+  "tr": "3 sahip"
+ },
+ "3 дня": {
+  "en": "3 days",
+  "tr": "3 gün"
+ },
+ "3 собственника": {
+  "en": "3 owners",
+  "tr": "3 sahip"
+ },
+ "4 и больше": {
+  "en": "4 or more",
+  "tr": "4 veya daha fazla"
+ },
+ "4.5 и выше": {
+  "en": "4.5 and higher",
+  "tr": "4.5 ve üzeri"
+ },
+ "4.7 и выше": {
+  "en": "4.7 and higher",
+  "tr": "4.7 ve üzeri"
+ },
+ "4.9 и выше": {
+  "en": "4.9 and higher",
+  "tr": "4.9 ve üzeri"
+ },
+ "5 и больше": {
+  "en": "5 or more",
+  "tr": "5 veya daha fazla"
+ },
+ "7 дней": {
+  "en": "7 days",
+  "tr": "7 gün"
+ },
+ "? Нажмите кнопку в письме — и вы в аккаунте. Письмо может прийти через минуту; загляните в «Спам», если не видно.": {
+  "en": "? Click the button in the letter and you are in your account. The letter may arrive in a minute; Check Spam if you can't see it.",
+  "tr": "? Mektuptaki düğmeye tıklayın ve hesabınızdasınız. Mektup bir dakika içinde gelebilir; Göremiyorsanız Spam'i kontrol edin."
+ },
+ "ESC — закрыть": {
+  "en": "ESC - close",
+  "tr": "ESC - kapat"
+ },
+ "IT и дизайн": {
+  "en": "IT and design",
+  "tr": "BT ve tasarım"
+ },
+ "SUV / кроссовер": {
+  "en": "SUV/crossover",
+  "tr": "SUV/çapraz geçiş"
+ },
+ "Авто": {
+  "en": "Auto",
+  "tr": "Otomatik"
+ },
+ "Автомат": {
+  "en": "Automatic",
+  "tr": "Otomatik"
+ },
+ "Автор объявления": {
+  "en": "Author of the ad",
+  "tr": "Reklamın yazarı"
+ },
+ "Автотовары": {
+  "en": "Automotive products",
+  "tr": "Otomotiv ürünleri"
+ },
+ "Аккаунт подтверждён": {
+  "en": "Account verified",
+  "tr": "Hesap doğrulandı"
+ },
+ "Аккаунт создан": {
+  "en": "Account created",
+  "tr": "Hesap oluşturuldu"
+ },
+ "Анталия": {
+  "en": "Antalya",
+  "tr": "antalya"
+ },
+ "Арбат": {
+  "en": "Arbat",
+  "tr": "Arbat"
+ },
+ "Аренда": {
+  "en": "Rent",
+  "tr": "Kiralık"
+ },
+ "Аренда автомобиля (долгосрочно)": {
+  "en": "Car rental (long-term)",
+  "tr": "Araç kiralama (uzun süreli)"
+ },
+ "Аренда автомобиля (краткосрочно)": {
+  "en": "Car rental (short-term)",
+  "tr": "Araç kiralama (kısa süreli)"
+ },
+ "Аренда багги": {
+  "en": "Buggy rental",
+  "tr": "Araba kiralama"
+ },
+ "Аренда велосипеда": {
+  "en": "Bicycle rental",
+  "tr": "Bisiklet kiralama"
+ },
+ "Аренда виллы": {
+  "en": "Villa rental",
+  "tr": "Villa kiralama"
+ },
+ "Аренда и продажа автомобилей на Кипре": {
+  "en": "Car rental and sales in Cyprus",
+  "tr": "Kıbrıs'ta araç kiralama ve satış"
+ },
+ "Аренда квартиры": {
+  "en": "Apartment rental",
+  "tr": "Daire kiralama"
+ },
+ "Аренда скутера": {
+  "en": "Scooter rental",
+  "tr": "Scooter kiralama"
+ },
+ "Аренда: недвижимость и транспорт": {
+  "en": "Rent: real estate and transport",
+  "tr": "Kira: emlak ve ulaşım"
+ },
+ "База ещё не подключена.": {
+  "en": "The base is not yet connected.",
+  "tr": "Üs henüz bağlanmadı."
+ },
+ "Базовый": {
+  "en": "Basic",
+  "tr": "Temel"
+ },
+ "Басманный": {
+  "en": "Basmanny",
+  "tr": "Basmanny"
+ },
+ "Без бейджа «Проверен»": {
+  "en": "Without the “Verified” badge",
+  "tr": "\"Doğrulandı\" rozeti olmadan"
+ },
+ "Без бустинга и приоритета в поиске": {
+  "en": "Without boosting and priority in search",
+  "tr": "Aramada yükseltme ve öncelik olmadan"
+ },
+ "Без расширенной статистики в кабинете": {
+  "en": "Without advanced statistics in the account",
+  "tr": "Hesapta gelişmiş istatistikler olmadan"
+ },
+ "Бейдж «Проверен» и приоритет в поиске": {
+  "en": "“Verified” badge and priority in search",
+  "tr": "\"Doğrulanmış\" rozeti ve aramada öncelik"
+ },
+ "Бейдж «Проверен» на объявлениях": {
+  "en": "“Verified” badge on advertisements",
+  "tr": "Reklamlarda \"Doğrulandı\" rozeti"
+ },
+ "Бейдж «Срочный выезд»": {
+  "en": "Badge \"Urgent departure\"",
+  "tr": "Rozet \"Acil kalkış\""
+ },
+ "Бейдж «Срочный выезд» или «Срочная продажа»": {
+  "en": "Badge “Urgent departure” or “Urgent sale”",
+  "tr": "\"Acil kalkış\" veya \"Acil satış\" rozeti"
+ },
+ "Бензин": {
+  "en": "Gasoline",
+  "tr": "Benzin"
+ },
+ "Бесплатная оценка и размещение. Чем подробнее описание, тем быстрее найдётся покупатель.": {
+  "en": "Free assessment and placement. The more detailed the description, the faster a buyer will be found.",
+  "tr": "Ücretsiz değerlendirme ve yerleştirme. Açıklama ne kadar ayrıntılı olursa alıcı o kadar hızlı bulunur."
+ },
+ "Бесплатно · до 20 объявлений и 30 фото в каждом": {
+  "en": "Free · up to 20 ads and 30 photos each",
+  "tr": "Ücretsiz · her biri en fazla 20 reklam ve 30 fotoğraf"
+ },
+ "Бесплатно, пока оплата не подключена": {
+  "en": "Free until payment is activated",
+  "tr": "Ödeme etkinleştirilene kadar ücretsiz"
+ },
+ "Бронирование": {
+  "en": "Booking",
+  "tr": "Rezervasyon"
+ },
+ "Буду в 10:00, подтверждаю. Инструмент свой.": {
+  "en": "I'll be there at 10:00, I confirm. Your own tool.",
+  "tr": "Saat 10:00'da orada olacağım, onaylıyorum. Kendi aracınız."
+ },
+ "Бустинг объявления": {
+  "en": "Boosting ads",
+  "tr": "Reklamları artırma"
+ },
+ "Бытовой сервис и ремонт": {
+  "en": "Household service and repair",
+  "tr": "Ev bakımı ve onarımı"
+ },
+ "Бытовые услуги": {
+  "en": "Household services",
+  "tr": "Ev hizmetleri"
+ },
+ "Бюджет на декабрь": {
+  "en": "Budget for December",
+  "tr": "Aralık ayı bütçesi"
+ },
+ "В работе": {
+  "en": "In progress",
+  "tr": "Devam ediyor"
+ },
+ "В среднем": {
+  "en": "On average",
+  "tr": "Ortalama olarak"
+ },
+ "ВЫ": {
+  "en": "YOU",
+  "tr": "SİZ"
+ },
+ "Вариатор": {
+  "en": "CVT",
+  "tr": "CVT"
+ },
+ "Ваш профиль, объявления и статистика": {
+  "en": "Your profile, ads and statistics",
+  "tr": "Profiliniz, reklamlarınız ve istatistikleriniz"
+ },
+ "Ваше имя": {
+  "en": "Your name",
+  "tr": "Adınız"
+ },
+ "Ваше фото": {
+  "en": "Your photo",
+  "tr": "Fotoğrafınız"
+ },
+ "Введите e-mail — пришлём ссылку, и аккаунт появится автоматически. Пароль не нужен.": {
+  "en": "Enter your email and we'll send you a link and your account will appear automatically. No password needed.",
+  "tr": "E-postanızı girin, size bir bağlantı göndereceğiz ve hesabınız otomatik olarak görünecektir. Şifreye gerek yok."
+ },
+ "Введите корректный e-mail.": {
+  "en": "Enter a correct email.",
+  "tr": "Doğru bir e-posta girin."
+ },
+ "Веб-дизайнер": {
+  "en": "Web designer",
+  "tr": "Web tasarımcısı"
+ },
+ "Вернуться в кабинет": {
+  "en": "Return to office",
+  "tr": "Ofise dön"
+ },
+ "Ветеринарный врач на дом": {
+  "en": "Veterinarian at home",
+  "tr": "Evde veteriner"
+ },
+ "Видны всем покупателям на вкладке «Купить»": {
+  "en": "Visible to all customers on the “Buy” tab",
+  "tr": "\"Satın Al\" sekmesinde tüm müşteriler görebilir"
+ },
+ "Виды услуг": {
+  "en": "Types of services",
+  "tr": "Hizmet türleri"
+ },
+ "Вилла": {
+  "en": "Villa",
+  "tr": "villa"
+ },
+ "Возможен торг": {
+  "en": "Negotiable",
+  "tr": "Pazarlık edilebilir"
+ },
+ "Войдите в аккаунт, чтобы опубликовать объявление.": {
+  "en": "Sign in to post your ad.",
+  "tr": "Reklamınızı yayınlamak için oturum açın."
+ },
+ "Войдите или зарегистрируйтесь": {
+  "en": "Login or register",
+  "tr": "Giriş yapın veya kaydolun"
+ },
+ "Войдите, чтобы продать автомобиль": {
+  "en": "Login to sell your car",
+  "tr": "Arabanızı satmak için giriş yapın"
+ },
+ "Войдите, чтобы разместить объект": {
+  "en": "Login to post an item",
+  "tr": "Bir öğe göndermek için giriş yapın"
+ },
+ "Войти": {
+  "en": "Login",
+  "tr": "Giriş yap"
+ },
+ "Войти в аккаунт": {
+  "en": "Login to account",
+  "tr": "Hesaba giriş yapın"
+ },
+ "Войти по e-mail": {
+  "en": "Login by email",
+  "tr": "E-posta ile giriş yapın"
+ },
+ "Все": {
+  "en": "All",
+  "tr": "Hepsi"
+ },
+ "Все районы": {
+  "en": "All areas",
+  "tr": "Tüm alanlar"
+ },
+ "Все уведомления прочитаны": {
+  "en": "All notifications have been read",
+  "tr": "Tüm bildirimler okundu"
+ },
+ "Все услуги": {
+  "en": "All services",
+  "tr": "Tüm hizmetler"
+ },
+ "Всего": {
+  "en": "Total",
+  "tr": "Toplam"
+ },
+ "Всего оценок": {
+  "en": "Total ratings",
+  "tr": "Toplam derecelendirme"
+ },
+ "Всё из Business": {
+  "en": "All from Business",
+  "tr": "Hepsi İşletmeden"
+ },
+ "Всё, что продают и предлагают люди рядом": {
+  "en": "Everything that people nearby sell and offer",
+  "tr": "Yakındaki insanların sattığı ve sunduğu her şey"
+ },
+ "Вход": {
+  "en": "Login",
+  "tr": "Giriş yap"
+ },
+ "Вход в аккаунт": {
+  "en": "Login",
+  "tr": "Giriş yap"
+ },
+ "Вы": {
+  "en": "you",
+  "tr": "sen"
+ },
+ "Выберите всё, что подходит. Это влияет на фильтры.": {
+  "en": "Select all that apply. This affects filters.",
+  "tr": "Geçerli olanların tümünü seçin. Bu, filtreleri etkiler."
+ },
+ "Выберите город": {
+  "en": "Select a city",
+  "tr": "Bir şehir seçin"
+ },
+ "Выберите диалог, чтобы открыть переписку": {
+  "en": "Select a conversation to open a conversation",
+  "tr": "Bir görüşmeyi açmak için bir görüşme seçin"
+ },
+ "Выберите категорию": {
+  "en": "Select category",
+  "tr": "Kategori seç"
+ },
+ "Выделяет объявление в выдаче: срочный выезд или срочная продажа.": {
+  "en": "Highlights an ad in the search results: urgent departure or urgent sale.",
+  "tr": "Arama sonuçlarında bir reklamı vurgular: acil çıkış veya acil satış."
+ },
+ "Выезд": {
+  "en": "Departure",
+  "tr": "Kalkış"
+ },
+ "Выезд к клиенту": {
+  "en": "Departure to the client",
+  "tr": "Müşteriye çıkış"
+ },
+ "Выйти": {
+  "en": "Log out",
+  "tr": "Oturumu kapat"
+ },
+ "Выложить": {
+  "en": "Post",
+  "tr": "Gönderi"
+ },
+ "Выложить объявление": {
+  "en": "Post an ad",
+  "tr": "Bir ilan yayınla"
+ },
+ "Газ": {
+  "en": "Gas",
+  "tr": "Gaz"
+ },
+ "Гарантия": {
+  "en": "Warranty",
+  "tr": "Garanti"
+ },
+ "Где вы работаете и как с вами связаться.": {
+  "en": "Where do you work and how to contact you.",
+  "tr": "Nerede çalışıyorsunuz ve sizinle nasıl iletişime geçilir?"
+ },
+ "Где забрать": {
+  "en": "Where to pick up",
+  "tr": "Nereden alınır"
+ },
+ "Генеральная уборка вилл": {
+  "en": "General cleaning of villas",
+  "tr": "Villaların genel temizliği"
+ },
+ "Гермасойя, ул. Амафунтос": {
+  "en": "Germasogeia, st. Amafuntos",
+  "tr": "Germasogeia, st. Amafuntos"
+ },
+ "Гибрид": {
+  "en": "Hybrid",
+  "tr": "Hibrit"
+ },
+ "Главное": {
+  "en": "The main thing",
+  "tr": "Ana şey"
+ },
+ "Год выпуска": {
+  "en": "Year of issue",
+  "tr": "Yayınlanma yılı"
+ },
+ "Город": {
+  "en": "City",
+  "tr": "Şehir"
+ },
+ "Груминг": {
+  "en": "Grooming",
+  "tr": "bakım"
+ },
+ "Группа": {
+  "en": "Group",
+  "tr": "Grup"
+ },
+ "Да, купил. Вот фото модели.": {
+  "en": "Yes, I bought it. Here is a photo of the model.",
+  "tr": "Evet, satın aldım. İşte modelin bir fotoğrafı."
+ },
+ "Данные обновлены только что": {
+  "en": "Data has just been updated",
+  "tr": "Veriler yeni güncellendi"
+ },
+ "Демо-режим: данные хранятся локально.": {
+  "en": "Demo mode: data is stored locally.",
+  "tr": "Demo modu: veriler yerel olarak depolanır."
+ },
+ "Детские товары": {
+  "en": "Children's products",
+  "tr": "Çocuk ürünleri"
+ },
+ "Диалог начат": {
+  "en": "Dialogue started",
+  "tr": "Diyalog başladı"
+ },
+ "Диалоги с исполнителями по вашим заявкам. Откройте переписку, чтобы увидеть детали и ответить.": {
+  "en": "Dialogues with performers based on your requests. Open the conversation to see details and reply.",
+  "tr": "Talepleriniz doğrultusunda sanatçılarla diyaloglar. Ayrıntıları görmek ve yanıtlamak için görüşmeyi açın."
+ },
+ "Дизайн": {
+  "en": "Design",
+  "tr": "Tasarım"
+ },
+ "Дизель": {
+  "en": "Diesel",
+  "tr": "Dizel"
+ },
+ "Для агентств и команд, которым нужен максимум.": {
+  "en": "For agencies and teams that need the most.",
+  "tr": "En çok ihtiyaç duyan ajanslar ve ekipler için."
+ },
+ "Для тех, кто размещает объявления регулярно.": {
+  "en": "For those who post ads regularly.",
+  "tr": "Düzenli olarak reklam yayınlayanlar için."
+ },
+ "До 20 объявлений и 30 фото в каждом": {
+  "en": "Up to 20 ads and 30 photos each",
+  "tr": "Her biri en fazla 20 reklam ve 30 fotoğraf"
+ },
+ "До 20 объявлений; далее $1,99 за каждое": {
+  "en": "Up to 20 advertisements; then $1.99 each",
+  "tr": "En fazla 20 reklam; o zaman kişi başı 1,99$"
+ },
+ "До 30 фото. Первое станет обложкой.": {
+  "en": "Up to 30 photos. The first one will become the cover.",
+  "tr": "En fazla 30 fotoğraf. İlki kapak olacak."
+ },
+ "До 30 фотографий в каждом объявлении": {
+  "en": "Up to 30 photos per ad",
+  "tr": "Reklam başına en fazla 30 fotoğraf"
+ },
+ "До 5 фотографий в каждом объявлении": {
+  "en": "Up to 5 photos per ad",
+  "tr": "Reklam başına en fazla 5 fotoğraf"
+ },
+ "Добавить": {
+  "en": "Add",
+  "tr": "Ekle"
+ },
+ "Добавить вложение": {
+  "en": "Add attachment",
+  "tr": "Ek ekle"
+ },
+ "Добавьте описание автомобиля": {
+  "en": "Add a car description",
+  "tr": "Araba açıklaması ekleyin"
+ },
+ "Добавьте описание объекта": {
+  "en": "Add a description of the object",
+  "tr": "Nesnenin açıklamasını ekleyin"
+ },
+ "Добавьте хотя бы одно фото": {
+  "en": "Add at least one photo",
+  "tr": "En az bir fotoğraf ekleyin"
+ },
+ "Добрый вечер! Есть окно в четверг после 18:00.": {
+  "en": "Good evening! There is a window on Thursday after 18:00.",
+  "tr": "İyi akşamlar! Perşembe günü saat 18:00'den sonra bir pencere var."
+ },
+ "Добрый день! Могу завтра в 10:00. Смеситель у вас есть?": {
+  "en": "Good afternoon I can tomorrow at 10:00. Do you have a mixer?",
+  "tr": "İyi günler yarın saat 10:00'da gelebilirim. Mikseriniz var mı?"
+ },
+ "Дом и сад": {
+  "en": "Home and garden",
+  "tr": "Ev ve bahçe"
+ },
+ "Домашнее задание отправила на почту.": {
+  "en": "I sent my homework by email.",
+  "tr": "Ödevimi e-postayla gönderdim."
+ },
+ "Доставка": {
+  "en": "Delivery",
+  "tr": "Teslimat"
+ },
+ "Доставлено": {
+  "en": "Delivered",
+  "tr": "teslim edildi"
+ },
+ "Достигнут лимит Business — 20 объявлений. Удалите лишние, чтобы добавить новое.": {
+  "en": "Business limit reached - 20 ads. Delete unnecessary ones to add new ones.",
+  "tr": "İş sınırına ulaşıldı - 20 reklam. Yenilerini eklemek için gereksiz olanları silin."
+ },
+ "Доступ для 5 пользователей в одной учётной записи": {
+  "en": "Access for 5 users in one account",
+  "tr": "Tek hesapta 5 kullanıcıya erişim"
+ },
+ "Доход": {
+  "en": "Income",
+  "tr": "Gelir"
+ },
+ "Другое": {
+  "en": "Other",
+  "tr": "Diğer"
+ },
+ "Единица": {
+  "en": "Unit",
+  "tr": "Birim"
+ },
+ "Женщина": {
+  "en": "Woman",
+  "tr": "Kadın"
+ },
+ "Жильё": {
+  "en": "Housing",
+  "tr": "Konut"
+ },
+ "Завершённые заказы": {
+  "en": "Completed orders",
+  "tr": "Tamamlanan siparişler"
+ },
+ "Загрузка недели": {
+  "en": "Loading of the week",
+  "tr": "Haftanın yüklemesi"
+ },
+ "Закрыт": {
+  "en": "Closed",
+  "tr": "Kapalı"
+ },
+ "Закрыть": {
+  "en": "Close",
+  "tr": "Kapat"
+ },
+ "Замоскворечье": {
+  "en": "Zamoskvorechye",
+  "tr": "Zamoskvorechye"
+ },
+ "Занято": {
+  "en": "Busy",
+  "tr": "Meşgul"
+ },
+ "Заполните обязательные поля — они отмечены ниже.": {
+  "en": "Fill in the required fields - they are marked below.",
+  "tr": "Gerekli alanları doldurun - bunlar aşağıda işaretlenmiştir."
+ },
+ "Заполните профиль, чтобы исполнители знали, кому пишут": {
+  "en": "Fill out your profile so artists know who they are writing to",
+  "tr": "Sanatçıların kime yazdıklarını bilmeleri için profilinizi doldurun"
+ },
+ "Заправка фреоном": {
+  "en": "Refilling with freon",
+  "tr": "Freon ile doldurma"
+ },
+ "Заявки и переписка сохранятся на всех устройствах": {
+  "en": "Applications and correspondence will be saved on all devices",
+  "tr": "Başvurular ve yazışmalar tüm cihazlara kaydedilecek"
+ },
+ "Здесь появятся реальные объекты, которые разместят пользователи. Станьте первым — нажмите «Продать».": {
+  "en": "Real objects that users will place will appear here. Be the first - click \"Sell\".",
+  "tr": "Kullanıcıların yerleştireceği gerçek nesneler burada görünecektir. İlk siz olun - \"Sat\"a tıklayın."
+ },
+ "Здесь появятся сообщения о бронированиях, отзывах и оплатах.": {
+  "en": "Messages about bookings, reviews and payments will appear here.",
+  "tr": "Rezervasyonlar, incelemeler ve ödemelerle ilgili mesajlar burada görünecektir."
+ },
+ "Здравствуйте! Нужна подготовка к ЕГЭ по математике.": {
+  "en": "Hello! Need preparation for the Unified State Exam in mathematics.",
+  "tr": "Merhaba! Matematikte Birleşik Devlet Sınavına hazırlık yapılması gerekiyor."
+ },
+ "Здравствуйте! Нужно поменять смеситель на кухне, старый подтекает.": {
+  "en": "Hello! We need to replace the faucet in the kitchen, the old one is leaking.",
+  "tr": "Merhaba! Mutfaktaki musluğu değiştirmemiz gerekiyor, eskisi akıtıyor."
+ },
+ "Здравствуйте! Первое занятие можем провести в субботу.": {
+  "en": "Hello! We can hold the first lesson on Saturday.",
+  "tr": "Merhaba! İlk dersi Cumartesi günü yapabiliriz."
+ },
+ "Здравствуйте! Хочу арендовать автомобиль. Какие условия?": {
+  "en": "Hello! I want to rent a car. What are the conditions?",
+  "tr": "Merhaba! Araba kiralamak istiyorum. Koşullar nelerdir?"
+ },
+ "Здравствуйте! Хочу записаться на маникюр с покрытием.": {
+  "en": "Hello! I would like to make an appointment for a coated manicure.",
+  "tr": "Merhaba! Kaplamalı manikür için randevu almak istiyorum."
+ },
+ "Здравствуйте! Хочу посмотреть объект. Когда удобно?": {
+  "en": "Hello! I want to see the object. When is it convenient?",
+  "tr": "Merhaba! Nesneyi görmek istiyorum. Ne zaman uygundur?"
+ },
+ "Значение": {
+  "en": "Meaning",
+  "tr": "Anlamı"
+ },
+ "ИИ": {
+  "en": "AI",
+  "tr": "yapay zeka"
+ },
+ "ИИ-перевод": {
+  "en": "AI translation",
+  "tr": "Yapay zeka çevirisi"
+ },
+ "Изменение": {
+  "en": "Change",
+  "tr": "Değiştir"
+ },
+ "Изменить": {
+  "en": "Edit",
+  "tr": "Düzenle"
+ },
+ "Имя": {
+  "en": "Name",
+  "tr": "İsim"
+ },
+ "Имя исполнителя": {
+  "en": "Artist name",
+  "tr": "Sanatçı adı"
+ },
+ "Индивидуально": {
+  "en": "Individually",
+  "tr": "Bireysel olarak"
+ },
+ "Инженерные системы": {
+  "en": "Engineering systems",
+  "tr": "Mühendislik sistemleri"
+ },
+ "Использовано": {
+  "en": "Used",
+  "tr": "Kullanılmış"
+ },
+ "Кабинет": {
+  "en": "Cabinet",
+  "tr": "Dolap"
+ },
+ "Кабинет исполнителя": {
+  "en": "Performer's office",
+  "tr": "Oyuncu ofisi"
+ },
+ "Кабинет клиента": {
+  "en": "Client's account",
+  "tr": "Müşterinin hesabı"
+ },
+ "Кабриолет": {
+  "en": "Convertible",
+  "tr": "Cabrio"
+ },
+ "Как только исполнители зарегистрируются, они появятся здесь.": {
+  "en": "Once artists register, they will appear here.",
+  "tr": "Sanatçılar kayıt olduktan sonra burada görünecekler."
+ },
+ "Карта недоступна": {
+  "en": "Map not available",
+  "tr": "Harita kullanılamıyor"
+ },
+ "Категория": {
+  "en": "Category",
+  "tr": "Kategori"
+ },
+ "Квартира": {
+  "en": "Apartment",
+  "tr": "Daire"
+ },
+ "Квартиры и виллы от собственников и проверенных агентств": {
+  "en": "Apartments and villas from owners and verified agencies",
+  "tr": "Sahiplerden ve doğrulanmış acentelerden daireler ve villalar"
+ },
+ "Кирения": {
+  "en": "Kyrenia",
+  "tr": "Girne"
+ },
+ "Климатическое оборудование": {
+  "en": "Climatic equipment",
+  "tr": "İklim ekipmanları"
+ },
+ "Клининг": {
+  "en": "Cleaning",
+  "tr": "Temizlik"
+ },
+ "Когда вы бронируете": {
+  "en": "When do you book",
+  "tr": "Ne zaman rezervasyon yaptırıyorsun?"
+ },
+ "Когда вы запишетесь к исполнителю или начнёте диалог, всё появится здесь.": {
+  "en": "When you sign up with a performer or start a dialogue, everything will appear here.",
+  "tr": "Bir sanatçıya kaydolduğunuzda veya diyalog başlattığınızda her şey burada görünecektir."
+ },
+ "Когда клиенты начнут записываться через Donely, здесь появятся реальные записи, отзывы и статистика.": {
+  "en": "When clients start signing up through Donely, real listings, reviews, and statistics will appear here.",
+  "tr": "Müşteriler Donely aracılığıyla kaydolmaya başladığında gerçek listeler, incelemeler ve istatistikler burada görünecektir."
+ },
+ "Количество владельцев по документам": {
+  "en": "Number of owners according to documents",
+  "tr": "Belgelere göre sahip sayısı"
+ },
+ "Количество собственников": {
+  "en": "Number of owners",
+  "tr": "Sahip sayısı"
+ },
+ "Коммерческая": {
+  "en": "Commercial",
+  "tr": "Ticari"
+ },
+ "Комнат": {
+  "en": "Rooms",
+  "tr": "Odalar"
+ },
+ "Комнаты": {
+  "en": "Rooms",
+  "tr": "Odalar"
+ },
+ "Конкретика услуги": {
+  "en": "Specifics of the service",
+  "tr": "Hizmetin özellikleri"
+ },
+ "Консалтинг и бытовая помощь": {
+  "en": "Consulting and household assistance",
+  "tr": "Danışmanlık ve ev yardımı"
+ },
+ "Контакты": {
+  "en": "Contacts",
+  "tr": "Kişiler"
+ },
+ "Коробка": {
+  "en": "Box",
+  "tr": "Kutu"
+ },
+ "Коробка передач": {
+  "en": "Gearbox",
+  "tr": "Şanzıman"
+ },
+ "Косметология": {
+  "en": "Cosmetology",
+  "tr": "Kozmetoloji"
+ },
+ "Красота": {
+  "en": "Beauty",
+  "tr": "Güzellik"
+ },
+ "Красота и здоровье": {
+  "en": "Beauty and health",
+  "tr": "Güzellik ve sağlık"
+ },
+ "Кто вы": {
+  "en": "Who are you",
+  "tr": "sen kimsin"
+ },
+ "Купе": {
+  "en": "Coupe",
+  "tr": "Coupe"
+ },
+ "Купить": {
+  "en": "Buy",
+  "tr": "Satın al"
+ },
+ "Ларнака": {
+  "en": "Larnaca",
+  "tr": "Larnaca"
+ },
+ "Лимассол": {
+  "en": "Limassol",
+  "tr": "Limasol"
+ },
+ "Лимит": {
+  "en": "Limit",
+  "tr": "Sınır"
+ },
+ "Лицензия": {
+  "en": "License",
+  "tr": "License"
+ },
+ "Локация": {
+  "en": "Location",
+  "tr": "Konum"
+ },
+ "Локация и контакты": {
+  "en": "Location and contacts",
+  "tr": "Konum ve kişiler"
+ },
+ "Локация не указана": {
+  "en": "Location not specified",
+  "tr": "Konum belirtilmedi"
+ },
+ "Локация: страна и город": {
+  "en": "Location: country and city",
+  "tr": "Konum: ülke ve şehir"
+ },
+ "Лучший день": {
+  "en": "Best day",
+  "tr": "En iyi gün"
+ },
+ "Лучший период": {
+  "en": "Best period",
+  "tr": "Best period"
+ },
+ "Любая": {
+  "en": "Any",
+  "tr": "Herhangi biri"
+ },
+ "Любая цена": {
+  "en": "Any price",
+  "tr": "Herhangi bir fiyat"
+ },
+ "Любой": {
+  "en": "Any",
+  "tr": "Herhangi biri"
+ },
+ "Маникюр": {
+  "en": "Manicure",
+  "tr": "Manikür"
+ },
+ "Марка": {
+  "en": "Brand",
+  "tr": "Marka"
+ },
+ "Маршрут": {
+  "en": "Route",
+  "tr": "Rota"
+ },
+ "Массаж в салоне": {
+  "en": "Massage in the salon",
+  "tr": "Salonda masaj"
+ },
+ "Массаж с выездом": {
+  "en": "Incall massage",
+  "tr": "Masajı dahil et"
+ },
+ "Мастер маникюра": {
+  "en": "Manicurist",
+  "tr": "manikürcü"
+ },
+ "Мастер на час": {
+  "en": "Master for an hour",
+  "tr": "Bir saatliğine usta"
+ },
+ "Мебель и интерьер": {
+  "en": "Furniture and interior",
+  "tr": "Mobilya ve iç mekan"
+ },
+ "Межгородской трансфер": {
+  "en": "Intercity transfer",
+  "tr": "Şehirlerarası transfer"
+ },
+ "Мелкий бытовой ремонт («муж на час»)": {
+  "en": "Minor household repairs (“husband for an hour”)",
+  "tr": "Küçük ev onarımları (“bir saatliğine koca”)"
+ },
+ "Мест": {
+  "en": "Places",
+  "tr": "Yerler"
+ },
+ "Метро": {
+  "en": "Metro",
+  "tr": "Metro"
+ },
+ "Механика": {
+  "en": "Mechanics",
+  "tr": "Mekanik"
+ },
+ "Минивэн": {
+  "en": "Minivan",
+  "tr": "Minibüs"
+ },
+ "Могу приехать на 15 минут раньше.": {
+  "en": "I can arrive 15 minutes earlier.",
+  "tr": "I can arrive 15 minutes earlier."
+ },
+ "Модель": {
+  "en": "Model",
+  "tr": "Modeli"
+ },
+ "Мои отзывы": {
+  "en": "My reviews",
+  "tr": "İncelemelerim"
+ },
+ "Монтаж кондиционеров": {
+  "en": "Installation of air conditioners",
+  "tr": "Installation of air conditioners"
+ },
+ "Мужчина": {
+  "en": "Man",
+  "tr": "adam"
+ },
+ "Мы проверим данные и опубликуем объявление в течение дня. Уведомление придёт в личный кабинет.": {
+  "en": "We will check the data and publish an announcement throughout the day. The notification will be sent to your personal account.",
+  "tr": "Verileri kontrol edip gün boyu duyuru yayınlayacağız. Bildirim kişisel hesabınıza gönderilecektir."
+ },
+ "Мытьё окон": {
+  "en": "Window cleaning",
+  "tr": "Pencere temizliği"
+ },
+ "На карте": {
+  "en": "On the map",
+  "tr": "Haritada"
+ },
+ "Навигация": {
+  "en": "Navigation",
+  "tr": "Navigasyon"
+ },
+ "Нажатия «Написать»": {
+  "en": "Clicking “Write”",
+  "tr": "“Yaz”a tıklayarak"
+ },
+ "Назад": {
+  "en": "Back",
+  "tr": "Geri"
+ },
+ "Назад к объявлениям": {
+  "en": "Back to advertisements",
+  "tr": "Reklamlara geri dön"
+ },
+ "Название": {
+  "en": "Title",
+  "tr": "Başlık"
+ },
+ "Название и категория помогают найти объявление.": {
+  "en": "The title and category help you find your ad.",
+  "tr": "The title and category help you find your ad."
+ },
+ "Название — минимум 5 символов": {
+  "en": "Title – minimum 5 characters",
+  "tr": "Başlık – minimum 5 karakter"
+ },
+ "Найдите исполнителя": {
+  "en": "Find an artist",
+  "tr": "Bir sanatçı bulun"
+ },
+ "Найти исполнителя": {
+  "en": "Find artist",
+  "tr": "Sanatçı bul"
+ },
+ "Написать": {
+  "en": "Write",
+  "tr": "Yaz"
+ },
+ "Написать сообщение…": {
+  "en": "Write a message...",
+  "tr": "Bir mesaj yazın..."
+ },
+ "Например, 120": {
+  "en": "For example, 120",
+  "tr": "Örneğin, 120"
+ },
+ "Например, 18500": {
+  "en": "For example, 18500",
+  "tr": "Örneğin, 18500"
+ },
+ "Например, 2021": {
+  "en": "For example, 2021",
+  "tr": "Örneğin, 2021"
+ },
+ "Например, 245000": {
+  "en": "For example, 245000",
+  "tr": "Örneğin, 245000"
+ },
+ "Например, 68000": {
+  "en": "For example, 68000",
+  "tr": "Örneğin, 68000"
+ },
+ "Например, 85": {
+  "en": "For example, 85",
+  "tr": "Örneğin, 85"
+ },
+ "Например, Corolla": {
+  "en": "For example, Corolla",
+  "tr": "Örneğin Corolla'nın"
+ },
+ "Например, Toyota": {
+  "en": "For example, Toyota",
+  "tr": "Örneğin Toyota'nın"
+ },
+ "Например, Гермасойя, ул. Агиас Филаксеос": {
+  "en": "For example, Germasoyia, st. Agias Phylaxeos",
+  "tr": "Örneğin Germasoyia, st. Agias Phylaxeos"
+ },
+ "Например, Лимассол, район Гермасойя": {
+  "en": "For example, Limassol, Germasogeia district",
+  "tr": "Örneğin Limasol, Germasogeia bölgesi"
+ },
+ "Например, набор инструментов": {
+  "en": "For example, a set of tools",
+  "tr": "Örneğin bir dizi araç"
+ },
+ "Например, ремонт смесителя": {
+  "en": "For example, faucet repair",
+  "tr": "Örneğin musluk tamiri"
+ },
+ "Не удалось отправить письмо.": {
+  "en": "Failed to send email.",
+  "tr": "E-posta gönderilemedi."
+ },
+ "Не удалось показать объявление": {
+  "en": "Failed to show ad",
+  "tr": "Reklam gösterilemedi"
+ },
+ "Недвижимость": {
+  "en": "Real estate",
+  "tr": "Emlak"
+ },
+ "Неделя": {
+  "en": "Week",
+  "tr": "Hafta"
+ },
+ "Неограниченное количество объявлений и фото": {
+  "en": "Unlimited number of advertisements and photos",
+  "tr": "Sınırsız sayıda reklam ve fotoğraf"
+ },
+ "Нет аккаунта? Зарегистрироваться": {
+  "en": "Don't have an account? Register",
+  "tr": "Hesabınız yok mu? Kayıt ol"
+ },
+ "Нет непрочитанных": {
+  "en": "No unread",
+  "tr": "Okunmamış yok"
+ },
+ "Никосия": {
+  "en": "Nicosia",
+  "tr": "Lefkoşa"
+ },
+ "Ничего не нашлось": {
+  "en": "Nothing found",
+  "tr": "Hiçbir şey bulunamadı"
+ },
+ "Новое": {
+  "en": "New",
+  "tr": "Yeni"
+ },
+ "Новое объявление": {
+  "en": "New ad",
+  "tr": "Yeni reklam"
+ },
+ "Новые уведомления появятся здесь.": {
+  "en": "New notifications will appear here.",
+  "tr": "Yeni bildirimler burada görünecek."
+ },
+ "Ноябрь": {
+  "en": "November",
+  "tr": "Kasım"
+ },
+ "Нужна генеральная уборка после ремонта, 2-комнатная.": {
+  "en": "Needs general cleaning after renovation, 2-room apartment.",
+  "tr": "Yenileme sonrasında genel temizliğe ihtiyaç var, 2 odalı daire."
+ },
+ "О себе": {
+  "en": "About me",
+  "tr": "Hakkımda"
+ },
+ "О услуге": {
+  "en": "About the service",
+  "tr": "Hizmet hakkında"
+ },
+ "Обложка": {
+  "en": "Cover",
+  "tr": "Kapak"
+ },
+ "Образование": {
+  "en": "Education",
+  "tr": "Eğitim"
+ },
+ "Обучение": {
+  "en": "Training",
+  "tr": "Eğitim"
+ },
+ "Объект": {
+  "en": "Object",
+  "tr": "Nesne"
+ },
+ "Объект отправлен на проверку": {
+  "en": "Object sent for review",
+  "tr": "Nesne incelenmek üzere gönderildi"
+ },
+ "Объявление опубликовано": {
+  "en": "Announcement published",
+  "tr": "Duyuru yayınlandı"
+ },
+ "Объявление отправлено на проверку": {
+  "en": "The ad has been sent for review",
+  "tr": "Reklam incelenmek üzere gönderildi"
+ },
+ "Объявления": {
+  "en": "Advertisements",
+  "tr": "Reklamlar"
+ },
+ "Объявления, бронирования и диалоги": {
+  "en": "Announcements, bookings and dialogues",
+  "tr": "Duyurular, rezervasyonlar ve diyaloglar"
+ },
+ "Одежда и аксессуары": {
+  "en": "Clothing and accessories",
+  "tr": "Giyim ve aksesuarlar"
+ },
+ "Октябрь": {
+  "en": "October",
+  "tr": "Ekim"
+ },
+ "Онлайн": {
+  "en": "Online",
+  "tr": "Çevrimiçi"
+ },
+ "Оно уже доступно всем на вкладке «Товары и услуги».": {
+  "en": "It is already available to everyone on the “Products and Services” tab.",
+  "tr": "Zaten “Ürünler ve Hizmetler” sekmesinde herkesin kullanımına açıktır."
+ },
+ "Описание": {
+  "en": "Description",
+  "tr": "Açıklama"
+ },
+ "Описание автомобиля": {
+  "en": "Description of the car",
+  "tr": "Arabanın açıklaması"
+ },
+ "Описание не указано.": {
+  "en": "No description provided.",
+  "tr": "Açıklama sağlanmadı."
+ },
+ "Описание объекта": {
+  "en": "Description of the object",
+  "tr": "Nesnenin açıklaması"
+ },
+ "Описание — минимум 20 символов": {
+  "en": "Description - minimum 20 characters",
+  "tr": "Açıklama - minimum 20 karakter"
+ },
+ "Опишите задачу: что нужно сделать, когда удобно…": {
+  "en": "Describe the task: what needs to be done, when it’s convenient...",
+  "tr": "Görevi tanımlayın: Uygun olduğunda ne yapılması gerekiyor?"
+ },
+ "Опишите товар: состояние, комплектация, размеры, причину продажи.": {
+  "en": "Describe the product: condition, equipment, dimensions, reason for sale.",
+  "tr": "Ürünü tanımlayın: durumu, ekipmanı, boyutları, satış nedeni."
+ },
+ "Опишите услугу: что входит, как проходит работа, что важно знать клиенту.": {
+  "en": "Describe the service: what is included, how the work is carried out, what is important for the client to know.",
+  "tr": "Hizmeti tanımlayın: Neler dahildir, işin nasıl yürütüldüğü, müşterinin bilmesinin önemli olduğu şeyler."
+ },
+ "Оплата": {
+  "en": "Payment",
+  "tr": "Ödeme"
+ },
+ "Оплата недоступна": {
+  "en": "Payment not available",
+  "tr": "Ödeme kullanılamıyor"
+ },
+ "Оплата пока не подключена": {
+  "en": "Payment is not connected yet",
+  "tr": "Ödeme henüz bağlanmadı"
+ },
+ "Оплата пока не подключена — тарифы скоро станут доступны.": {
+  "en": "Payment is not connected yet - tariffs will become available soon.",
+  "tr": "Ödeme henüz bağlanmadı; tarifeler yakında kullanıma sunulacak."
+ },
+ "Опубликованные автомобили": {
+  "en": "Published cars",
+  "tr": "Yayınlanan arabalar"
+ },
+ "Опубликованные объекты": {
+  "en": "Published objects",
+  "tr": "Yayınlanan nesneler"
+ },
+ "Опубликовать объявление": {
+  "en": "Post an ad",
+  "tr": "Bir ilan yayınla"
+ },
+ "Особенности": {
+  "en": "Features",
+  "tr": "Özellikler"
+ },
+ "Оставьте пустым, если не применимо": {
+  "en": "Leave blank if not applicable.",
+  "tr": "Uygun değilse boş bırakın."
+ },
+ "Осталось": {
+  "en": "Remaining",
+  "tr": "Kalan"
+ },
+ "Отзыв": {
+  "en": "Review",
+  "tr": "İncele"
+ },
+ "Отзывы заказчиков": {
+  "en": "Customer reviews",
+  "tr": "Müşteri yorumları"
+ },
+ "Открыт": {
+  "en": "Open",
+  "tr": "Açık"
+ },
+ "Открыть личный кабинет": {
+  "en": "Open personal account",
+  "tr": "Kişisel hesabı aç"
+ },
+ "Отлично, давайте в 18:30.": {
+  "en": "Great, let's go at 18:30.",
+  "tr": "Harika, 18:30'da gidelim."
+ },
+ "Отмена": {
+  "en": "Cancel",
+  "tr": "İptal"
+ },
+ "Отменить редактирование": {
+  "en": "Undo editing",
+  "tr": "Düzenlemeyi geri al"
+ },
+ "Отправить": {
+  "en": "Send",
+  "tr": "Gönder"
+ },
+ "Отправить на другой адрес": {
+  "en": "Send to another address",
+  "tr": "Başka bir adrese gönder"
+ },
+ "Отправляем…": {
+  "en": "We send...",
+  "tr": "Biz gönderiyoruz..."
+ },
+ "Парикмахерские услуги": {
+  "en": "Hairdressing services",
+  "tr": "Kuaförlük hizmetleri"
+ },
+ "Пафос": {
+  "en": "Pathos",
+  "tr": "Pathos"
+ },
+ "Педикюр": {
+  "en": "Pedicure",
+  "tr": "Pedikür"
+ },
+ "Передержка домашних животных": {
+  "en": "Pet care",
+  "tr": "Evcil hayvan bakımı"
+ },
+ "Перейти в чат": {
+  "en": "Go to chat",
+  "tr": "Sohbete git"
+ },
+ "Пикап": {
+  "en": "Pickup",
+  "tr": "Teslim alma"
+ },
+ "Пиковые часы": {
+  "en": "Peak hours",
+  "tr": "Yoğun saatler"
+ },
+ "Пиковый час": {
+  "en": "Peak hour",
+  "tr": "Yoğun saat"
+ },
+ "Письмо отправлено": {
+  "en": "Letter sent",
+  "tr": "Mektup gönderildi"
+ },
+ "Площадь": {
+  "en": "Area",
+  "tr": "Alan"
+ },
+ "Площадь застройки, м²": {
+  "en": "Construction area, m²",
+  "tr": "İnşaat alanı, m²"
+ },
+ "Площадь участка, м²": {
+  "en": "Plot area, m²",
+  "tr": "Arsa alanı, m²"
+ },
+ "Площадь, м²": {
+  "en": "Area, m²",
+  "tr": "Alan, m²"
+ },
+ "По объявлениям": {
+  "en": "By advertisements",
+  "tr": "Reklamlara göre"
+ },
+ "Подготовка к вузам": {
+  "en": "Preparation for universities",
+  "tr": "Üniversitelere hazırlık"
+ },
+ "Подготовка к школе": {
+  "en": "Preparing for school",
+  "tr": "Okula hazırlanıyor"
+ },
+ "Поддерживающая уборка": {
+  "en": "Maintenance cleaning",
+  "tr": "Bakım temizliği"
+ },
+ "Поднимает объявление в топ выдачи на выбранный срок.": {
+  "en": "Raises your ad to the top of search results for the selected period.",
+  "tr": "Reklamınızı seçilen dönem için arama sonuçlarının en üstüne çıkarır."
+ },
+ "Подробная метрика": {
+  "en": "Detailed Metric",
+  "tr": "Ayrıntılı Metrik"
+ },
+ "Подробное объявление повышает доверие покупателей и ускоряет продажу.": {
+  "en": "A detailed ad increases buyer confidence and speeds up the sale.",
+  "tr": "Ayrıntılı bir reklam, alıcının güvenini artırır ve satışı hızlandırır."
+ },
+ "Подсказка: добавьте фото процесса, цену за конкретную услугу и гарантию — такие объявления получают больше откликов.": {
+  "en": "Tip: add a photo of the process, the price for a specific service and a guarantee - such ads receive more responses.",
+  "tr": "İpucu: Sürecin bir fotoğrafını, belirli bir hizmetin fiyatını ve garantiyi ekleyin; bu tür reklamlar daha fazla yanıt alır."
+ },
+ "Позвонить": {
+  "en": "Call",
+  "tr": "Ara"
+ },
+ "Поиск": {
+  "en": "Search",
+  "tr": "Ara"
+ },
+ "Поиск по имени, услуге или теме": {
+  "en": "Search by name, service or topic",
+  "tr": "Ada, hizmete veya konuya göre arayın"
+ },
+ "Поиск услуги": {
+  "en": "Service search",
+  "tr": "Hizmet arama"
+ },
+ "Пока нет бронирований": {
+  "en": "No bookings yet",
+  "tr": "Henüz rezervasyon yok"
+ },
+ "Пока нет диалогов. Напишите исполнителю из поиска или объявления — переписка появится здесь.": {
+  "en": "No dialogue yet. Write to the artist from the search or advertisement - the correspondence will appear here.",
+  "tr": "Henüz diyalog yok. Aramadan veya reklamdan sanatçıya yazın - yazışmalar burada görünecektir."
+ },
+ "Пока нет записей и отзывов": {
+  "en": "There are no posts or reviews yet",
+  "tr": "Henüz herhangi bir yazı veya inceleme yok"
+ },
+ "Пока нет исполнителей": {
+  "en": "No performers yet",
+  "tr": "Henüz sanatçı yok"
+ },
+ "Пока нет объявлений": {
+  "en": "No announcements yet",
+  "tr": "Henüz duyuru yok"
+ },
+ "Пока нет уведомлений": {
+  "en": "No notifications yet",
+  "tr": "Henüz bildirim yok"
+ },
+ "Пол исполнителя": {
+  "en": "Performer gender",
+  "tr": "Sanatçı cinsiyeti"
+ },
+ "Получить ссылку": {
+  "en": "Get link",
+  "tr": "Bağlantıyı al"
+ },
+ "Помощь": {
+  "en": "Help",
+  "tr": "Yardım"
+ },
+ "Помощь в оформлении ВНЖ": {
+  "en": "Assistance in obtaining a residence permit",
+  "tr": "Oturma izni alma konusunda yardım"
+ },
+ "Понадобится только e-mail — пришлём ссылку для входа.": {
+  "en": "All you need is an e-mail and we will send you a link to log in.",
+  "tr": "Tek ihtiyacınız olan bir e-postadır ve size giriş yapmanız için bir bağlantı göndereceğiz."
+ },
+ "Понадобится только e-mail — пришлём ссылку для входа. Объявление появится у всех покупателей.": {
+  "en": "All you need is an e-mail and we will send you a link to log in. The ad will appear for all buyers.",
+  "tr": "Tek ihtiyacınız olan bir e-postadır ve size oturum açmanız için bir bağlantı göndereceğiz. Reklam tüm alıcılar için görünecektir."
+ },
+ "Поняла. Приеду со своей техникой, ориентировочно 4 часа.": {
+  "en": "Understood. I will arrive with my equipment, approximately 4 hours.",
+  "tr": "Anlaşıldı. Ekipmanlarımla yaklaşık 4 saatte varacağım."
+ },
+ "Понятно": {
+  "en": "I see",
+  "tr": "görüyorum"
+ },
+ "Попробуйте изменить запрос или фильтр.": {
+  "en": "Try changing your query or filter.",
+  "tr": "Sorgunuzu veya filtrenizi değiştirmeyi deneyin."
+ },
+ "Попробуйте изменить запрос, район или цену": {
+  "en": "Try changing your request, area or price",
+  "tr": "İsteğinizi, alanınızı veya fiyatınızı değiştirmeyi deneyin"
+ },
+ "Попробуйте открыть его ещё раз — остальные разделы работают.": {
+  "en": "Try opening it again - the rest of the sections are working.",
+  "tr": "Tekrar açmayı deneyin; geri kalan bölümler çalışıyor."
+ },
+ "Популярное": {
+  "en": "Popular",
+  "tr": "Popüler"
+ },
+ "Популярный": {
+  "en": "Popular",
+  "tr": "Popüler"
+ },
+ "Потрачено": {
+  "en": "Spent",
+  "tr": "Harcanan"
+ },
+ "Похоже, в адресе ошибка.": {
+  "en": "Looks like there's an error in the address.",
+  "tr": "Adreste bir hata var gibi görünüyor."
+ },
+ "Предыдущее фото": {
+  "en": "Previous photo",
+  "tr": "Önceki fotoğraf"
+ },
+ "Пресня": {
+  "en": "Presnya",
+  "tr": "Presnya"
+ },
+ "Применить диапазон": {
+  "en": "Apply range",
+  "tr": "Aralığı uygula"
+ },
+ "Приоритет в поиске": {
+  "en": "Priority in search",
+  "tr": "Aramada öncelik"
+ },
+ "Присяжные переводы документов": {
+  "en": "Sworn translations of documents",
+  "tr": "Belgelerin yeminli tercümeleri"
+ },
+ "Пришлём ссылку на почту — пароль не нужен.": {
+  "en": "We'll send you a link by email - no password needed.",
+  "tr": "Size e-postayla bir bağlantı göndereceğiz; şifreye gerek yok."
+ },
+ "Пробег": {
+  "en": "Mileage",
+  "tr": "Kilometre"
+ },
+ "Пробег, км": {
+  "en": "Mileage, km",
+  "tr": "Kilometre, km"
+ },
+ "Проверен": {
+  "en": "Verified",
+  "tr": "Doğrulandı"
+ },
+ "Проверенные специалисты рядом с вами": {
+  "en": "Trusted specialists near you",
+  "tr": "Yakınınızdaki güvenilir uzmanlar"
+ },
+ "Проверим данные и опубликуем автомобиль в течение дня. Уведомление придёт в личный кабинет.": {
+  "en": "We will check the data and publish the car within a day. The notification will be sent to your personal account.",
+  "tr": "Verileri kontrol edip arabayı bir gün içinde yayınlayacağız. Bildirim kişisel hesabınıza gönderilecektir."
+ },
+ "Проверьте форму:": {
+  "en": "Check the form:",
+  "tr": "Formu kontrol edin:"
+ },
+ "Проверяем вход…": {
+  "en": "Checking the entrance...",
+  "tr": "Giriş kontrol ediliyor..."
+ },
+ "Продавец": {
+  "en": "Seller",
+  "tr": "Satıcı"
+ },
+ "Продажа": {
+  "en": "Sale",
+  "tr": "Satış"
+ },
+ "Продать": {
+  "en": "Sell",
+  "tr": "Sat"
+ },
+ "Продать автомобиль": {
+  "en": "Sell a car",
+  "tr": "Araba satmak"
+ },
+ "Продвижение объявления": {
+  "en": "Ad promotion",
+  "tr": "Reklam tanıtımı"
+ },
+ "Продолжая, вы соглашаетесь с правилами сервиса.": {
+  "en": "By continuing, you agree to the terms of service.",
+  "tr": "Devam ederek hizmet şartlarını kabul etmiş olursunuz."
+ },
+ "Просмотры": {
+  "en": "Views",
+  "tr": "Görünümler"
+ },
+ "Просмотры профиля": {
+  "en": "Profile Views",
+  "tr": "Profil Görünümleri"
+ },
+ "Профиль": {
+  "en": "Profile",
+  "tr": "Profil"
+ },
+ "Профиль заказчика": {
+  "en": "Customer profile",
+  "tr": "Müşteri profili"
+ },
+ "Профиль исполнителя": {
+  "en": "Artist profile",
+  "tr": "Sanatçı profili"
+ },
+ "Прочитано": {
+  "en": "Read",
+  "tr": "Oku"
+ },
+ "Прочитать все": {
+  "en": "Read all",
+  "tr": "Tümünü oku"
+ },
+ "Психолог": {
+  "en": "Psychologist",
+  "tr": "Psikolog"
+ },
+ "Психология": {
+  "en": "Psychology",
+  "tr": "Psikoloji"
+ },
+ "Публикуем…": {
+  "en": "We publish...",
+  "tr": "yayınlıyoruz..."
+ },
+ "Пять звёзд": {
+  "en": "Five stars",
+  "tr": "Beş yıldız"
+ },
+ "Рабочих часов": {
+  "en": "Working hours",
+  "tr": "Çalışma saatleri"
+ },
+ "Разместите объявление": {
+  "en": "Post an ad",
+  "tr": "Bir ilan yayınla"
+ },
+ "Разместить автомобиль": {
+  "en": "Place a car",
+  "tr": "Bir araba yerleştir"
+ },
+ "Разместить ещё автомобиль": {
+  "en": "Place another car",
+  "tr": "Başka bir araba yerleştir"
+ },
+ "Разместить ещё объект": {
+  "en": "Place another object",
+  "tr": "Başka bir nesne yerleştirin"
+ },
+ "Разместить объект": {
+  "en": "Place an object",
+  "tr": "Bir nesne yerleştirin"
+ },
+ "Размещая объект, вы подтверждаете, что являетесь собственником или действуете по доверенности.": {
+  "en": "By posting an object, you confirm that you are the owner or are acting by proxy.",
+  "tr": "Bir nesne yayınlayarak, sahibi olduğunuzu veya vekaleten hareket ettiğinizi onaylamış olursunuz."
+ },
+ "Размещая объявление, вы подтверждаете, что автомобиль принадлежит вам или вы действуете по доверенности.": {
+  "en": "By posting an ad, you confirm that the car belongs to you or you are acting under a power of attorney.",
+  "tr": "İlan vererek aracın size ait olduğunu veya vekaletname ile hareket ettiğinizi onaylamış olursunuz."
+ },
+ "Район": {
+  "en": "District",
+  "tr": "Bölge"
+ },
+ "Район / адрес": {
+  "en": "District/address",
+  "tr": "İlçe/adres"
+ },
+ "Район или адрес": {
+  "en": "District or address",
+  "tr": "İlçe veya adres"
+ },
+ "Район или адрес осмотра": {
+  "en": "Inspection area or address",
+  "tr": "Muayene alanı veya adresi"
+ },
+ "Расскажите о ремонте, виде, инфраструктуре, состоянии документов и причине продажи.": {
+  "en": "Tell us about the renovation, view, infrastructure, condition of documents and reason for sale.",
+  "tr": "Tadilatı, manzarasını, altyapısını, evrak durumunu ve satış nedenini bize bildirin."
+ },
+ "Расскажите о состоянии, комплектации, истории обслуживания, ДТП и причине продажи.": {
+  "en": "Tell us about the condition, equipment, service history, accidents and reason for sale.",
+  "tr": "Bize durumu, ekipmanı, servis geçmişini, kazaları ve satış nedenini bildirin."
+ },
+ "Расстояние": {
+  "en": "Distance",
+  "tr": "Mesafe"
+ },
+ "Регистрация": {
+  "en": "Registration",
+  "tr": "Kayıt"
+ },
+ "Рейтинг": {
+  "en": "Rating",
+  "tr": "Derecelendirme"
+ },
+ "Ремонт": {
+  "en": "Repair",
+  "tr": "Onarım"
+ },
+ "Ремонт и быт": {
+  "en": "Repair and life",
+  "tr": "Onarım ve yaşam"
+ },
+ "Ремонт кондиционеров": {
+  "en": "Air conditioner repair",
+  "tr": "Klima tamiri"
+ },
+ "Ремонт мебели": {
+  "en": "Furniture repair",
+  "tr": "Mobilya tamiri"
+ },
+ "Ремонт, уборка, красота, обучение и другое": {
+  "en": "Repair, cleaning, beauty, training and more",
+  "tr": "Onarım, temizlik, güzellik, eğitim ve daha fazlası"
+ },
+ "Репетитор": {
+  "en": "Tutor",
+  "tr": "öğretmen"
+ },
+ "Репетитор по английскому": {
+  "en": "English tutor",
+  "tr": "İngilizce öğretmeni"
+ },
+ "Репетитор по русскому": {
+  "en": "Russian tutor",
+  "tr": "Rusça öğretmeni"
+ },
+ "Репетитор по турецкому": {
+  "en": "Turkish tutor",
+  "tr": "Türkçe öğretmeni"
+ },
+ "Робот": {
+  "en": "Robot",
+  "tr": "robot"
+ },
+ "Салон": {
+  "en": "Salon",
+  "tr": "Salon"
+ },
+ "Сантехник": {
+  "en": "Plumber",
+  "tr": "Tesisatçı"
+ },
+ "Сантехник, клининг, трансфер, аренда…": {
+  "en": "Plumber, cleaning, transfer, rental...",
+  "tr": "Tesisatçı, temizlik, transfer, kiralama..."
+ },
+ "Сантехника": {
+  "en": "Plumbing",
+  "tr": "Sıhhi tesisat"
+ },
+ "Сантехнические работы": {
+  "en": "Plumbing work",
+  "tr": "Sıhhi tesisat işi"
+ },
+ "Сборка и ремонт мебели": {
+  "en": "Furniture assembly and repair",
+  "tr": "Mobilya montajı ve onarımı"
+ },
+ "Сбросить": {
+  "en": "Reset",
+  "tr": "Sıfırla"
+ },
+ "Сбросить фильтры": {
+  "en": "Reset filters",
+  "tr": "Filtreleri sıfırla"
+ },
+ "Свои материалы": {
+  "en": "Your materials",
+  "tr": "Malzemeleriniz"
+ },
+ "Сделать снимок": {
+  "en": "Take a photo",
+  "tr": "Fotoğraf çek"
+ },
+ "Седан": {
+  "en": "Sedan",
+  "tr": "Sedan"
+ },
+ "Сколько собственников указано в техпаспорте": {
+  "en": "How many owners are indicated in the registration certificate",
+  "tr": "Tescil belgesinde kaç sahip belirtiliyor?"
+ },
+ "Скоро": {
+  "en": "Coming soon",
+  "tr": "Yakında"
+ },
+ "Следующее фото": {
+  "en": "Next photo",
+  "tr": "Sonraki fotoğraf"
+ },
+ "Слишком много попыток. Подождите минуту и попробуйте снова.": {
+  "en": "Too many tries. Wait a minute and try again.",
+  "tr": "Çok fazla deneme. Bir dakika bekleyip tekrar deneyin."
+ },
+ "Снимок": {
+  "en": "Snapshot",
+  "tr": "Anlık Görüntü"
+ },
+ "Снять": {
+  "en": "Remove",
+  "tr": "Kaldır"
+ },
+ "Совет": {
+  "en": "Advice",
+  "tr": "tavsiye"
+ },
+ "Создать аккаунт": {
+  "en": "Create an account",
+  "tr": "Hesap oluştur"
+ },
+ "Сообщение": {
+  "en": "Message",
+  "tr": "Mesaj"
+ },
+ "Сообщение отправлено": {
+  "en": "Message sent",
+  "tr": "Mesaj gönderildi"
+ },
+ "Сохранить": {
+  "en": "Save",
+  "tr": "Kaydet"
+ },
+ "Сохранить черновик": {
+  "en": "Save draft",
+  "tr": "Taslağı kaydet"
+ },
+ "Сохраняем…": {
+  "en": "Let's save...",
+  "tr": "Hadi kurtaralım..."
+ },
+ "Специализация": {
+  "en": "Specialization",
+  "tr": "Uzmanlık"
+ },
+ "Специалисты и индустрия красоты": {
+  "en": "Specialists and the beauty industry",
+  "tr": "Uzmanlar ve güzellik endüstrisi"
+ },
+ "Спорт и отдых": {
+  "en": "Sports and recreation",
+  "tr": "Spor ve rekreasyon"
+ },
+ "Способы оплаты настраиваются": {
+  "en": "Payment methods are customizable",
+  "tr": "Ödeme yöntemleri özelleştirilebilir"
+ },
+ "Способы связи": {
+  "en": "Communication methods",
+  "tr": "İletişim yöntemleri"
+ },
+ "Средняя оценка": {
+  "en": "Average rating",
+  "tr": "Ortalama derecelendirme"
+ },
+ "Срочно": {
+  "en": "Urgently",
+  "tr": "Acilen"
+ },
+ "Ссылка входа ещё не настроена в Supabase. Добавьте адрес сайта в Auth → URL Configuration.": {
+  "en": "The login link has not yet been configured in Supabase. Add the site address to Auth → URL Configuration.",
+  "tr": "Oturum açma bağlantısı henüz Supabase'de yapılandırılmadı. Site adresini Kimlik Doğrulama → URL Yapılandırması'na ekleyin."
+ },
+ "Стамбул": {
+  "en": "Istanbul",
+  "tr": "İstanbul"
+ },
+ "Станьте первым — выложите товар или услугу, это бесплатно.": {
+  "en": "Be the first to post a product or service, it's free.",
+  "tr": "Bir ürün veya hizmeti ilk yayınlayan siz olun, ücretsizdir."
+ },
+ "Старт": {
+  "en": "Start",
+  "tr": "Başlat"
+ },
+ "Статистика": {
+  "en": "Statistics",
+  "tr": "İstatistikler"
+ },
+ "Статистика в личном кабинете": {
+  "en": "Statistics in your personal account",
+  "tr": "Kişisel hesabınızdaki istatistikler"
+ },
+ "Стоимость": {
+  "en": "Cost",
+  "tr": "Maliyet"
+ },
+ "Страна и город": {
+  "en": "Country and city",
+  "tr": "Ülke ve şehir"
+ },
+ "Студия": {
+  "en": "Studio",
+  "tr": "stüdyo"
+ },
+ "Такой услуги пока нет": {
+  "en": "There is no such service yet",
+  "tr": "Henüz böyle bir hizmet yok"
+ },
+ "Тариф": {
+  "en": "Tariff",
+  "tr": "Tarife"
+ },
+ "Тарифы и продвижение": {
+  "en": "Tariffs and promotion",
+  "tr": "Tarifeler ve promosyon"
+ },
+ "Таунхаус": {
+  "en": "Townhouse",
+  "tr": "Şehir evi"
+ },
+ "Телефон": {
+  "en": "Phone",
+  "tr": "Telefon"
+ },
+ "Техника, мебель, одежда, детские вещи и другое": {
+  "en": "Appliances, furniture, clothing, children's items and more",
+  "tr": "Ev aletleri, mobilyalar, giysiler, çocuk eşyaları ve daha fazlası"
+ },
+ "Тип": {
+  "en": "Type",
+  "tr": "Tür"
+ },
+ "Тип кузова": {
+  "en": "Body type",
+  "tr": "Vücut tipi"
+ },
+ "Тип объекта": {
+  "en": "Object type",
+  "tr": "Nesne türü"
+ },
+ "Товар": {
+  "en": "Product",
+  "tr": "Ürün"
+ },
+ "Товар или услугу — выберите и заполните форму.": {
+  "en": "Product or service - select and fill out the form.",
+  "tr": "Ürün veya hizmet - formu seçin ve doldurun."
+ },
+ "Товары": {
+  "en": "Products",
+  "tr": "Ürünler"
+ },
+ "Товары и услуги": {
+  "en": "Products and services",
+  "tr": "Ürünler ve hizmetler"
+ },
+ "Топ-3 часа": {
+  "en": "Top 3 hours",
+  "tr": "İlk 3 saat"
+ },
+ "Топливо": {
+  "en": "Fuel",
+  "tr": "Yakıt"
+ },
+ "Торг": {
+  "en": "Bargaining",
+  "tr": "pazarlık"
+ },
+ "Транспорт": {
+  "en": "Transport",
+  "tr": "Taşıma"
+ },
+ "Трансфер": {
+  "en": "Transfer",
+  "tr": "Aktarım"
+ },
+ "Трансфер из аэропорта Ларнака": {
+  "en": "Transfer from Larnaca airport",
+  "tr": "Larnaka havaalanından transfer"
+ },
+ "Трансфер из аэропорта Эрджан": {
+  "en": "Transfer from Ercan Airport",
+  "tr": "Ercan Havaalanından Transfer"
+ },
+ "Трансферы": {
+  "en": "Transfers",
+  "tr": "Transferler"
+ },
+ "Траты на услуги": {
+  "en": "Spending on services",
+  "tr": "Hizmetlere harcama"
+ },
+ "Уборка": {
+  "en": "Cleaning",
+  "tr": "Temizlik"
+ },
+ "Уборка после ремонта": {
+  "en": "Cleaning after renovation",
+  "tr": "Tadilat sonrası temizlik"
+ },
+ "Уведомления": {
+  "en": "Notifications",
+  "tr": "Bildirimler"
+ },
+ "Удалить фото": {
+  "en": "Delete photo",
+  "tr": "Fotoğrafı sil"
+ },
+ "Уже есть аккаунт? Войти": {
+  "en": "Already have an account? Login",
+  "tr": "Zaten bir hesabınız var mı? Giriş yap"
+ },
+ "Укажите год выпуска": {
+  "en": "Please indicate the year of manufacture",
+  "tr": "Lütfen üretim yılını belirtin"
+ },
+ "Укажите корректный e-mail": {
+  "en": "Please enter a correct e-mail",
+  "tr": "Lütfen doğru bir e-posta girin"
+ },
+ "Укажите корректный телефон": {
+  "en": "Please enter a correct phone number",
+  "tr": "Lütfen doğru bir telefon numarası girin"
+ },
+ "Укажите марку автомобиля": {
+  "en": "Please indicate your car make",
+  "tr": "Lütfen aracınızın markasını belirtin"
+ },
+ "Укажите модель": {
+  "en": "Specify model",
+  "tr": "Modeli belirtin"
+ },
+ "Укажите площадь объекта": {
+  "en": "Specify the area of the object",
+  "tr": "Nesnenin alanını belirtin"
+ },
+ "Укажите пробег": {
+  "en": "Please indicate your mileage",
+  "tr": "Lütfen kilometrenizi belirtin"
+ },
+ "Укажите район или адрес": {
+  "en": "Specify area or address",
+  "tr": "Alanı veya adresi belirtin"
+ },
+ "Укажите район или адрес осмотра": {
+  "en": "Specify the area or address of inspection",
+  "tr": "Denetimin alanını veya adresini belirtin"
+ },
+ "Укажите специализацию — так вас найдут": {
+  "en": "Indicate your specialization - this is how they will find you",
+  "tr": "Uzmanlığınızı belirtin - sizi bu şekilde bulacaklar"
+ },
+ "Укажите телефон для связи": {
+  "en": "Please provide a phone number for contact",
+  "tr": "Lütfen iletişim için bir telefon numarası belirtin"
+ },
+ "Укажите цену": {
+  "en": "Specify price",
+  "tr": "Fiyat belirtin"
+ },
+ "Укажите цену больше нуля": {
+  "en": "Please enter a price greater than zero",
+  "tr": "Lütfen sıfırdan büyük bir fiyat girin"
+ },
+ "Универсал": {
+  "en": "Station wagon",
+  "tr": "İstasyon vagonu"
+ },
+ "Услуга": {
+  "en": "Service",
+  "tr": "Hizmet"
+ },
+ "Услуги": {
+  "en": "Services",
+  "tr": "Hizmetler"
+ },
+ "Услуги видеографа": {
+  "en": "Videographer services",
+  "tr": "Kameraman hizmetleri"
+ },
+ "Услуги фотографа": {
+  "en": "Photographer services",
+  "tr": "Fotoğrafçı hizmetleri"
+ },
+ "Уход за животными": {
+  "en": "Animal care",
+  "tr": "Hayvan bakımı"
+ },
+ "Участок": {
+  "en": "Plot",
+  "tr": "Arsa"
+ },
+ "Файл": {
+  "en": "File",
+  "tr": "Dosya"
+ },
+ "Фамагуста": {
+  "en": "Famagusta",
+  "tr": "Gazimağusa"
+ },
+ "Фильтры": {
+  "en": "Filters",
+  "tr": "Filtreler"
+ },
+ "Формат работы": {
+  "en": "Work format",
+  "tr": "Çalışma formatı"
+ },
+ "Фото": {
+  "en": "Photo",
+  "tr": "Fotoğraf"
+ },
+ "Фото всего": {
+  "en": "Photos of everything",
+  "tr": "Her şeyin fotoğrafları"
+ },
+ "Фото и видео": {
+  "en": "Photo and video",
+  "tr": "Fotoğraf ve video"
+ },
+ "Фотографии": {
+  "en": "Photos",
+  "tr": "Fotoğraflar"
+ },
+ "Фотоотчёт после уборки пришлю сюда.": {
+  "en": "I’ll send a photo report here after cleaning.",
+  "tr": "Temizlikten sonra buraya bir fotoğraf raporu göndereceğim."
+ },
+ "Хамовники": {
+  "en": "Khamovniki",
+  "tr": "Hamovniki"
+ },
+ "Характеристики": {
+  "en": "Characteristics",
+  "tr": "Özellikler"
+ },
+ "Химчистка матрасов": {
+  "en": "Dry cleaning of mattresses",
+  "tr": "Yatakların kuru temizliği"
+ },
+ "Химчистка мягкой мебели": {
+  "en": "Dry cleaning of upholstered furniture",
+  "tr": "Döşemeli mobilyaların kuru temizliği"
+ },
+ "Хэтчбек": {
+  "en": "Hatchback",
+  "tr": "Hatchback"
+ },
+ "Цена": {
+  "en": "Price",
+  "tr": "Fiyat"
+ },
+ "Цена в евро и единица расчёта.": {
+  "en": "Price in euros and unit of calculation.",
+  "tr": "Fiyat euro ve hesaplama birimi cinsindendir."
+ },
+ "Цена по договорённости": {
+  "en": "Price by agreement",
+  "tr": "Anlaşmaya göre fiyat"
+ },
+ "Цена по запросу": {
+  "en": "Price on request",
+  "tr": "Talep üzerine fiyat"
+ },
+ "Цена, €": {
+  "en": "Price, €",
+  "tr": "Fiyat, €"
+ },
+ "Цены указаны в долларах США. Когда подключим оплату, тарифы и продвижение можно будет активировать прямо здесь.": {
+  "en": "Prices are in US dollars. When we connect payment, tariffs and promotion can be activated right here.",
+  "tr": "Fiyatlar ABD doları cinsindendir. Ödemeyi bağladığımızda tarifeler ve promosyonlar buradan aktif hale gelebiliyor."
+ },
+ "Чаты": {
+  "en": "Chats",
+  "tr": "Sohbetler"
+ },
+ "Чем подробнее описание, тем больше откликов.": {
+  "en": "The more detailed the description, the more responses.",
+  "tr": "Açıklama ne kadar ayrıntılı olursa, o kadar çok yanıt olur."
+ },
+ "Черновик": {
+  "en": "Draft",
+  "tr": "Taslak"
+ },
+ "Черновик сохранён": {
+  "en": "Draft saved",
+  "tr": "Taslak kaydedildi"
+ },
+ "Четыре звезды": {
+  "en": "Four stars",
+  "tr": "Dört yıldız"
+ },
+ "Чистка кондиционеров": {
+  "en": "Air conditioner cleaning",
+  "tr": "Klima temizliği"
+ },
+ "Что вам нужно?": {
+  "en": "What do you need?",
+  "tr": "Neye ihtiyacın var?"
+ },
+ "Что вы предлагаете": {
+  "en": "What do you offer",
+  "tr": "Ne sunuyorsunuz?"
+ },
+ "Что выложить?": {
+  "en": "What to post?",
+  "tr": "Ne yayınlanacak?"
+ },
+ "Что ищете?": {
+  "en": "What are you looking for?",
+  "tr": "Ne arıyorsunuz?"
+ },
+ "Чтобы разместить первые объявления и познакомиться с Donely.": {
+  "en": "To place your first advertisements and get to know Donely.",
+  "tr": "İlk reklamlarınızı vermek ve Donely'i tanımak için."
+ },
+ "Электрик": {
+  "en": "Electrician",
+  "tr": "Elektrikçi"
+ },
+ "Электрика": {
+  "en": "Electrics",
+  "tr": "Elektrik"
+ },
+ "Электро": {
+  "en": "Electro",
+  "tr": "Elektro"
+ },
+ "Электроника": {
+  "en": "Electronics",
+  "tr": "Elektronik"
+ },
+ "Юридическое сопровождение": {
+  "en": "Legal support",
+  "tr": "Yasal destek"
+ },
+ "Я заказчик": {
+  "en": "I am a customer",
+  "tr": "ben bir müşteriyim"
+ },
+ "Я исполнитель": {
+  "en": "I'm a performer",
+  "tr": "Ben bir sanatçıyım"
+ },
+ "авг": {
+  "en": "Aug",
+  "tr": "Ağustos"
+ },
+ "августа": {
+  "en": "August",
+  "tr": "Ağustos"
+ },
+ "автомат": {
+  "en": "automatic",
+  "tr": "otomatik"
+ },
+ "апр": {
+  "en": "Apr",
+  "tr": "Nisan"
+ },
+ "апреля": {
+  "en": "April",
+  "tr": "Nisan"
+ },
+ "бензин": {
+  "en": "gasoline",
+  "tr": "benzin"
+ },
+ "бесплатно": {
+  "en": "free",
+  "tr": "ücretsiz"
+ },
+ "бронирований — в это время": {
+  "en": "bookings - at this time",
+  "tr": "rezervasyonlar - şu anda"
+ },
+ "в рынке": {
+  "en": "in the market",
+  "tr": "piyasada"
+ },
+ "вс": {
+  "en": "Sun",
+  "tr": "Güneş"
+ },
+ "вт": {
+  "en": "Tue",
+  "tr": "Salı"
+ },
+ "гибрид": {
+  "en": "hybrid",
+  "tr": "melez"
+ },
+ "год": {
+  "en": "year",
+  "tr": "yıl"
+ },
+ "года": {
+  "en": "year",
+  "tr": "yıl"
+ },
+ "дек": {
+  "en": "Dec",
+  "tr": "Aralık"
+ },
+ "декабря": {
+  "en": "December",
+  "tr": "Aralık"
+ },
+ "дизель": {
+  "en": "diesel",
+  "tr": "dizel"
+ },
+ "до": {
+  "en": "up to",
+  "tr": "kadar"
+ },
+ "до €25": {
+  "en": "up to €25",
+  "tr": "25€'ya kadar"
+ },
+ "за 6 месяцев": {
+  "en": "in 6 months",
+  "tr": "6 ay içinde"
+ },
+ "за 7 дней": {
+  "en": "in 7 days",
+  "tr": "7 gün içinde"
+ },
+ "за выезд": {
+  "en": "for departure",
+  "tr": "kalkış için"
+ },
+ "за день": {
+  "en": "per day",
+  "tr": "günlük"
+ },
+ "за кг": {
+  "en": "per kg",
+  "tr": "kg başına"
+ },
+ "за комплект": {
+  "en": "per set",
+  "tr": "set başına"
+ },
+ "за м²": {
+  "en": "per m²",
+  "tr": "m² başına"
+ },
+ "за месяц": {
+  "en": "per month",
+  "tr": "aylık"
+ },
+ "за набор": {
+  "en": "per set",
+  "tr": "set başına"
+ },
+ "за пару": {
+  "en": "for a couple",
+  "tr": "bir çift için"
+ },
+ "за услугу": {
+  "en": "for the service",
+  "tr": "hizmet için"
+ },
+ "за час": {
+  "en": "per hour",
+  "tr": "saat başına"
+ },
+ "за штуку": {
+  "en": "per piece",
+  "tr": "parça başına"
+ },
+ "занято": {
+  "en": "busy",
+  "tr": "meşgul"
+ },
+ "записей приходится на этот интервал": {
+  "en": "records fall within this interval",
+  "tr": "kayıtlar bu aralığa giriyor"
+ },
+ "исполнителей": {
+  "en": "performers",
+  "tr": "sanatçılar"
+ },
+ "исполнитель": {
+  "en": "performer",
+  "tr": "icracı"
+ },
+ "исполнителя": {
+  "en": "performer",
+  "tr": "icracı"
+ },
+ "июл": {
+  "en": "Jul",
+  "tr": "Temmuz"
+ },
+ "июля": {
+  "en": "July",
+  "tr": "Temmuz"
+ },
+ "июн": {
+  "en": "Jun",
+  "tr": "Haziran"
+ },
+ "июня": {
+  "en": "June",
+  "tr": "Haziran"
+ },
+ "км": {
+  "en": "km",
+  "tr": "kilometre"
+ },
+ "комнат": {
+  "en": "rooms",
+  "tr": "odalar"
+ },
+ "лет": {
+  "en": "years",
+  "tr": "yıllar"
+ },
+ "м²": {
+  "en": "m²",
+  "tr": "m²"
+ },
+ "май": {
+  "en": "May",
+  "tr": "Mayıs"
+ },
+ "мар": {
+  "en": "Mar",
+  "tr": "Mart"
+ },
+ "марта": {
+  "en": "March",
+  "tr": "Mart"
+ },
+ "мая": {
+  "en": "May",
+  "tr": "Mayıs"
+ },
+ "мест": {
+  "en": "places",
+  "tr": "yerler"
+ },
+ "месяц": {
+  "en": "month",
+  "tr": "ay"
+ },
+ "месяца": {
+  "en": "months",
+  "tr": "aylar"
+ },
+ "месяцев": {
+  "en": "months",
+  "tr": "aylar"
+ },
+ "механика": {
+  "en": "mechanics",
+  "tr": "mekanik"
+ },
+ "необязательно": {
+  "en": "optional",
+  "tr": "isteğe bağlı"
+ },
+ "ноя": {
+  "en": "Nov",
+  "tr": "Kasım"
+ },
+ "ноября": {
+  "en": "November",
+  "tr": "Kasım"
+ },
+ "объявление": {
+  "en": "announcement",
+  "tr": "duyuru"
+ },
+ "объявлений": {
+  "en": "advertisements",
+  "tr": "reklamlar"
+ },
+ "окт": {
+  "en": "Oct",
+  "tr": "Ekim"
+ },
+ "октября": {
+  "en": "October",
+  "tr": "Ekim"
+ },
+ "онлайн": {
+  "en": "online",
+  "tr": "çevrimiçi"
+ },
+ "от": {
+  "en": "from",
+  "tr": "itibaren"
+ },
+ "от €15": {
+  "en": "from €15",
+  "tr": "15€'dan başlayan fiyatlarla"
+ },
+ "от €20": {
+  "en": "from €20",
+  "tr": "20€'dan başlayan fiyatlarla"
+ },
+ "от €25": {
+  "en": "from €25",
+  "tr": "25€'dan başlayan fiyatlarla"
+ },
+ "от €30": {
+  "en": "from €30",
+  "tr": "30€'dan başlayan fiyatlarla"
+ },
+ "от €35": {
+  "en": "from €35",
+  "tr": "35€'dan başlayan fiyatlarla"
+ },
+ "от €45": {
+  "en": "from €45",
+  "tr": "45€'dan başlayan fiyatlarla"
+ },
+ "от €60": {
+  "en": "from €60",
+  "tr": "60€'dan başlayan fiyatlarla"
+ },
+ "от €70": {
+  "en": "from €70",
+  "tr": "70€'dan başlayan fiyatlarla"
+ },
+ "от €85": {
+  "en": "from €85",
+  "tr": "85€'dan başlayan fiyatlarla"
+ },
+ "отзывов": {
+  "en": "reviews",
+  "tr": "yorumlar"
+ },
+ "оценок мастерам": {
+  "en": "ratings for masters",
+  "tr": "ustalar için derecelendirme"
+ },
+ "пн": {
+  "en": "Mon",
+  "tr": "Pazartesi"
+ },
+ "по запросу": {
+  "en": "on request",
+  "tr": "istek üzerine"
+ },
+ "по району": {
+  "en": "by district",
+  "tr": "ilçeye göre"
+ },
+ "потрачено": {
+  "en": "spent",
+  "tr": "harcanan"
+ },
+ "пт": {
+  "en": "Fri",
+  "tr": "Cuma"
+ },
+ "сб": {
+  "en": "Sat",
+  "tr": "Cumartesi"
+ },
+ "сен": {
+  "en": "Sep",
+  "tr": "Eylül"
+ },
+ "сентября": {
+  "en": "September",
+  "tr": "Eylül"
+ },
+ "сначала новые": {
+  "en": "new ones first",
+  "tr": "ilk önce yenileri"
+ },
+ "сначала рядом": {
+  "en": "first close",
+  "tr": "ilk kapanış"
+ },
+ "спальн": {
+  "en": "bedroom",
+  "tr": "yatak odası"
+ },
+ "ср": {
+  "en": "Wed",
+  "tr": "Çar"
+ },
+ "средняя": {
+  "en": "average",
+  "tr": "ortalama"
+ },
+ "студия": {
+  "en": "studio",
+  "tr": "stüdyo"
+ },
+ "фев": {
+  "en": "Feb",
+  "tr": "Şubat"
+ },
+ "февраля": {
+  "en": "February",
+  "tr": "Şubat"
+ },
+ "чт": {
+  "en": "Thu",
+  "tr": "Per"
+ },
+ "электро": {
+  "en": "electro",
+  "tr": "elektro"
+ },
+ "янв": {
+  "en": "Jan",
+  "tr": "Ocak"
+ },
+ "января": {
+  "en": "January",
+  "tr": "Ocak"
+ },
+ "⌘K — открыть": {
+  "en": "⌘K — open",
+  "tr": "⌘K — açık"
+ },
+ "● Оплата временно недоступна": {
+  "en": "● Payment is temporarily unavailable",
+  "tr": "● Ödeme geçici olarak kullanılamıyor"
+ }
+}

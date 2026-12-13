@@ -1,0 +1,548 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { ReactNode } from "react";
+
+import raw from "@/lib/translations.json";
+
+export type Lang = "ru" | "en" | "tr";
+
+type Entry = { en: string; tr: string };
+
+const dictionary = raw as Record<string, Entry>;
+
+/**
+ * Hand-written corrections for short UI terms where a machine translation
+ * without context picks the wrong meaning (e.g. "Снять" → "Remove").
+ */
+const overrides: Record<string, Entry> = {
+  "Поиск": { en: "Search", tr: "Ara" },
+  "Чаты": { en: "Chats", tr: "Sohbetler" },
+  "Товары": { en: "Goods", tr: "Ürünler" },
+  "Кабинет": { en: "Account", tr: "Hesap" },
+  "Жильё": { en: "Housing", tr: "Konut" },
+  "Авто": { en: "Cars", tr: "Araçlar" },
+  "Недвижимость": { en: "Real estate", tr: "Emlak" },
+  "Снять": { en: "Rent", tr: "Kiralık" },
+  "Аренда": { en: "Rent", tr: "Kiralık" },
+  "Купить": { en: "Buy", tr: "Satın al" },
+  "Продать": { en: "Sell", tr: "Sat" },
+  "Продажа": { en: "Sale", tr: "Satılık" },
+  "Товар": { en: "Product", tr: "Ürün" },
+  "Услуга": { en: "Service", tr: "Hizmet" },
+  "Товары и услуги": { en: "Goods & services", tr: "Ürünler ve hizmetler" },
+  "Тариф": { en: "Plan", tr: "Tarife" },
+  "Тарифы и продвижение": { en: "Plans & promotion", tr: "Tarifeler ve tanıtım" },
+  "Выложить": { en: "Post", tr: "İlan ver" },
+  "Выложить объявление": { en: "Post an ad", tr: "İlan ver" },
+  "Статистика": { en: "Statistics", tr: "İstatistik" },
+  "Просмотры": { en: "Views", tr: "Görüntülenme" },
+  "Контакты": { en: "Contacts", tr: "İletişim" },
+  "Написать": { en: "Message", tr: "Mesaj yaz" },
+  "Непрочитанные": { en: "Unread", tr: "Okunmamış" },
+  "Все": { en: "All", tr: "Tümü" },
+  "Чтобы разместить первые объявления и познакомиться с Donely.": {
+    en: "To post your first listings and get to know Donely.",
+    tr: "İlk ilanlarınızı verin ve Donely'yi tanıyın.",
+  },
+  "Прочитать все": { en: "Mark all read", tr: "Tümünü okundu işaretle" },
+  "Проверен": { en: "Verified", tr: "Doğrulanmış" },
+  "Продавец": { en: "Seller", tr: "Satıcı" },
+  "Срочный выезд": { en: "Urgent call-out", tr: "Acil çağrı" },
+  "Срочная продажа": { en: "Urgent sale", tr: "Acil satış" },
+  "Пока нет объявлений": { en: "No listings yet", tr: "Henüz ilan yok" },
+  "Пока нет исполнителей": { en: "No providers yet", tr: "Henüz hizmet veren yok" },
+  "Оплата пока не подключена": {
+    en: "Payments are not enabled yet",
+    tr: "Ödeme henüz etkin değil",
+  },
+  "Оплата недоступна": { en: "Payment unavailable", tr: "Ödeme kullanılamıyor" },
+  "Оплата временно недоступна": {
+    en: "Payments temporarily unavailable",
+    tr: "Ödemeler geçici olarak kullanılamıyor",
+  },
+  "Скоро": { en: "Soon", tr: "Yakında" },
+  "Всё из Business": { en: "Everything in Business", tr: "Business'taki her şey" },
+  "Кабинет исполнителя": { en: "Provider account", tr: "Hizmet veren hesabı" },
+  "Кабинет клиента": { en: "Customer account", tr: "Müşteri hesabı" },
+  "Я исполнитель": { en: "I'm a provider", tr: "Hizmet verenim" },
+  "Я заказчик": { en: "I'm a customer", tr: "Müşteriyim" },
+  "Профиль исполнителя": { en: "Provider profile", tr: "Hizmet veren profili" },
+  "Профиль заказчика": { en: "Customer profile", tr: "Müşteri profili" },
+  "Бустинг объявления": { en: "Listing boost", tr: "İlan öne çıkarma" },
+  "Продвижение объявления": {
+    en: "Listing promotion",
+    tr: "İlan tanıtımı",
+  },
+  "Способы оплаты настраиваются": {
+    en: "Payment methods are being set up",
+    tr: "Ödeme yöntemleri ayarlanıyor",
+  },
+  "Мастер на час": { en: "Handyman", tr: "Tamirci" },
+  "Найдите исполнителя": { en: "Find a provider", tr: "Hizmet veren bulun" },
+  "Найти исполнителя": { en: "Find a provider", tr: "Hizmet veren bul" },
+  "Найти мастера": { en: "Find a provider", tr: "Hizmet veren bul" },
+  "рядом": { en: "nearby", tr: "yakında" },
+  "публикация за пару минут": {
+    en: "post in a couple of minutes",
+    tr: "birkaç dakikada yayınla",
+  },
+  "· публикация за пару минут": {
+    en: "· post in a couple of minutes",
+    tr: "· birkaç dakikada yayınla",
+  },
+  "Объявления, бронирования и диалоги": {
+    en: "Listings, bookings and chats",
+    tr: "İlanlar, rezervasyonlar ve sohbetler",
+  },
+  "Заполните профиль, чтобы исполнители знали, кому пишут": {
+    en: "Complete your profile so providers know who they are writing to",
+    tr: "Hizmet verenlerin kime yazdığını bilmesi için profilinizi doldurun",
+  },
+  "сначала рядом": { en: "nearest first", tr: "önce en yakın" },
+  "сначала новые": { en: "newest first", tr: "önce en yeni" },
+  "Объявления": { en: "Listings", tr: "İlanlar" },
+  "Имя исполнителя": { en: "Provider name", tr: "Hizmet veren adı" },
+  "Ваше имя": { en: "Your name", tr: "Adınız" },
+  "Фото всего": { en: "Total photos", tr: "Toplam fotoğraf" },
+  "Укажите специализацию — так вас найдут": {
+    en: "Add your specialization — this is how clients find you",
+    tr: "Uzmanlığınızı belirtin — müşteriler sizi böyle bulur",
+  },
+  "исполнитель": { en: "provider", tr: "hizmet veren" },
+  "исполнителя": { en: "providers", tr: "hizmet veren" },
+  "исполнителей": { en: "providers", tr: "hizmet veren" },
+  "объявление": { en: "listing", tr: "ilan" },
+  "объявления": { en: "listings", tr: "ilan" },
+  "объявлений": { en: "listings", tr: "ilan" },
+  "отзыв": { en: "review", tr: "yorum" },
+  "отзыва": { en: "reviews", tr: "yorum" },
+  "отзывов": { en: "reviews", tr: "yorum" },
+  "открытых": { en: "open", tr: "açık" },
+  "в работе": { en: "in progress", tr: "işlemde" },
+  "непрочитанных": { en: "unread", tr: "okunmamış" },
+  "фото": { en: "photos", tr: "fotoğraf" },
+  "км": { en: "km", tr: "km" },
+  "владелец": { en: "owner", tr: "sahip" },
+  "владельца": { en: "owners", tr: "sahip" },
+  "владельцев": { en: "owners", tr: "sahip" },
+  "собственник": { en: "owner", tr: "sahip" },
+  "собственника": { en: "owners", tr: "sahip" },
+  "собственников": { en: "owners", tr: "sahip" },
+  "месяц": { en: "month", tr: "ay" },
+  "месяца": { en: "months", tr: "ay" },
+  "месяцев": { en: "months", tr: "ay" },
+  "год": { en: "year", tr: "yıl" },
+  "года": { en: "years", tr: "yıl" },
+  "лет": { en: "years", tr: "yıl" },
+  "Здесь появятся реальные объекты, которые разместят пользователи. Станьте первым — нажмите «Продать».": {
+    en: "Real listings from users will appear here. Be the first — tap “Sell”.",
+    tr: "Kullanıcıların gerçek ilanları burada görünecek. İlk siz olun — “Sat” düğmesine dokunun.",
+  },
+  "Диалоги с исполнителями по вашим заявкам. Откройте переписку, чтобы увидеть детали и ответить.": {
+    en: "Chats with providers about your requests. Open a conversation to see details and reply.",
+    tr: "Taleplerinizle ilgili hizmet verenlerle sohbetler. Ayrıntıları görmek ve yanıtlamak için sohbeti açın.",
+  },
+  "Уборка": { en: "Cleaning", tr: "Temizlik" },
+  "Ремонт и быт": { en: "Home & repair", tr: "Ev ve tamir" },
+  "Красота и здоровье": { en: "Beauty & health", tr: "Güzellik ve sağlık" },
+  "Транспорт": { en: "Transport", tr: "Ulaşım" },
+  "Обучение": { en: "Education", tr: "Eğitim" },
+  "Клининг": { en: "Cleaning", tr: "Temizlik" },
+  "IT и дизайн": { en: "IT & design", tr: "IT ve tasarım" },
+  "Фото и видео": { en: "Photo & video", tr: "Fotoğraf ve video" },
+  "Другое": { en: "Other", tr: "Diğer" },
+  "Электроника": { en: "Electronics", tr: "Elektronik" },
+  "Мебель и интерьер": { en: "Furniture & interior", tr: "Mobilya ve dekorasyon" },
+  "Одежда и аксессуары": { en: "Clothing & accessories", tr: "Giyim ve aksesuar" },
+  "Дом и сад": { en: "Home & garden", tr: "Ev ve bahçe" },
+  "Детские товары": { en: "Kids' goods", tr: "Çocuk ürünleri" },
+  "Спорт и отдых": { en: "Sports & leisure", tr: "Spor ve eğlence" },
+  "Автотовары": { en: "Auto goods", tr: "Oto ürünleri" },
+  "Лимассол": { en: "Limassol", tr: "Limasol" },
+  "Пафос": { en: "Paphos", tr: "Baf" },
+  "Ларнака": { en: "Larnaca", tr: "Larnaka" },
+  "Никосия": { en: "Nicosia", tr: "Lefkoşa" },
+  "Стамбул": { en: "Istanbul", tr: "İstanbul" },
+  "Анталия": { en: "Antalya", tr: "Antalya" },
+  "Кирения": { en: "Kyrenia", tr: "Girne" },
+  "Фамагуста": { en: "Famagusta", tr: "Gazimağusa" },
+  "Турция": { en: "Turkey", tr: "Türkiye" },
+  "Северный Кипр": { en: "Northern Cyprus", tr: "Kuzey Kıbrıs" },
+  "Южный Кипр": { en: "Southern Cyprus", tr: "Güney Kıbrıs" },
+  "Кипр": { en: "Cyprus", tr: "Kıbrıs" },
+  "за услугу": { en: "per service", tr: "hizmet başına" },
+  "за час": { en: "per hour", tr: "saat başına" },
+  "за выезд": { en: "per visit", tr: "ziyaret başına" },
+  "за день": { en: "per day", tr: "gün başına" },
+  "за месяц": { en: "per month", tr: "ay başına" },
+  "за штуку": { en: "per item", tr: "adet başına" },
+  "за комплект": { en: "per set", tr: "set başına" },
+  "за набор": { en: "per kit", tr: "takım başına" },
+  "за кг": { en: "per kg", tr: "kg başına" },
+  "за пару": { en: "per pair", tr: "çift başına" },
+  "/ мес": { en: "/ mo", tr: "/ ay" },
+  "Неделя": { en: "Week", tr: "Hafta" },
+  "3 дня": { en: "3 days", tr: "3 gün" },
+  "7 дней": { en: "7 days", tr: "7 gün" },
+  "14 дней": { en: "14 days", tr: "14 gün" },
+  "Выберите город": { en: "Choose a city", tr: "Şehir seçin" },
+  "Выберите категорию": { en: "Choose a category", tr: "Kategori seçin" },
+  "Как только исполнители зарегистрируются, они появятся здесь.": {
+    en: "Providers will appear here as soon as they sign up.",
+    tr: "Hizmet verenler kaydolduğunda burada görünecek.",
+  },
+  "Станьте первым — выложите товар или услугу, это бесплатно.": {
+    en: "Be the first — post a product or service, it's free.",
+    tr: "İlk siz olun — ürün veya hizmet ilanı verin, ücretsiz.",
+  },
+  "Пока нет диалогов. Напишите исполнителю из поиска или объявления — переписка появится здесь.":
+    {
+      en: "No chats yet. Message a provider from search or a listing — the conversation will appear here.",
+      tr: "Henüz sohbet yok. Arama veya ilandan bir hizmet verene yazın — sohbet burada görünecek.",
+    },
+  "До 20 объявлений и 30 фото в каждом": {
+    en: "Up to 20 listings and 30 photos each",
+    tr: "Her biri en fazla 20 ilan ve 30 fotoğraf",
+  },
+  "Бейдж «Проверен» и приоритет в поиске": {
+    en: "“Verified” badge and priority in search",
+    tr: "“Doğrulanmış” rozeti ve aramada öncelik",
+  },
+  "Бесплатно, пока оплата не подключена": {
+    en: "Free while payments are not enabled",
+    tr: "Ödeme etkin olana kadar ücretsiz",
+  },
+  "Цена по договорённости": { en: "Price on request", tr: "Fiyat görüşülür" },
+  "Цена по запросу": { en: "Price on request", tr: "Fiyat sorunuz" },
+  "Описание не указано.": { en: "No description provided.", tr: "Açıklama yok." },
+  "Цена в евро и единица расчёта.": {
+    en: "Price in euros and billing unit.",
+    tr: "Euro cinsinden fiyat ve hesaplama birimi.",
+  },
+  "Цены указаны в долларах США. Когда подключим оплату, тарифы и продвижение можно будет активировать прямо здесь.":
+    {
+      en: "Prices are in US dollars. Once payments are enabled, plans and promotion can be activated right here.",
+      tr: "Fiyatlar ABD doları cinsindendir. Ödeme etkinleştirildiğinde tarifeler ve tanıtım buradan etkinleştirilebilir.",
+    },
+  "Похоже, в адресе ошибка.": { en: "Looks like the address is wrong.", tr: "Adreste bir hata var gibi görünüyor." },
+  "Демо-режим: данные хранятся локально.": {
+    en: "Demo mode: data is stored locally.",
+    tr: "Demo modu: veriler yerel olarak saklanır.",
+  },
+};
+
+const titles: Record<Lang, string> = {
+  ru: "Donely — услуги, товары, недвижимость и авто",
+  en: "Donely — services, goods, real estate and cars",
+  tr: "Donely — hizmetler, ürünler, emlak ve araçlar",
+};
+
+const combined: Record<string, Entry> = { ...dictionary, ...overrides };
+
+const cyrillic = /[А-Яа-яЁё]/;
+
+function normalize(value: string) {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function lookup(value: string, lang: Lang): string | null {
+  if (lang === "ru") return null;
+  const core = normalize(value);
+  const entry = combined[core];
+  return entry ? entry[lang] : null;
+}
+
+const monthsEn = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const monthsTr = [
+  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+];
+const monthIndex: Record<string, number> = {
+  "января": 0, "февраля": 1, "марта": 2, "апреля": 3, "мая": 4,
+  "июня": 5, "июля": 6, "августа": 7, "сентября": 8, "октября": 9,
+  "ноября": 10, "декабря": 11,
+};
+
+function patternTranslate(value: string, lang: Lang): string | null {
+  if (lang === "ru") return null;
+  const core = normalize(value);
+
+  const date = core.match(/^(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)$/);
+  if (date) {
+    const day = date[1];
+    const index = monthIndex[date[2]];
+    return lang === "en"
+      ? `${day} ${monthsEn[index]}`
+      : `${day} ${monthsTr[index]}`;
+  }
+
+  const counted = core.match(/^(\d[\d\s]*)\s+(объявление|объявления|объявлений)$/);
+  if (counted) {
+    const n = counted[1].trim();
+    return lang === "en"
+      ? `${n} ${n === "1" ? "listing" : "listings"}`
+      : `${n} ilan`;
+  }
+
+  const providers = core.match(/^(\d[\d\s]*)\s+(исполнитель|исполнителя|исполнителей)$/);
+  if (providers) {
+    const n = providers[1].trim();
+    return lang === "en"
+      ? `${n} ${n === "1" ? "provider" : "providers"}`
+      : `${n} hizmet veren`;
+  }
+
+  const reviews = core.match(/^(\d[\d\s]*)\s+(отзыв|отзыва|отзывов)$/);
+  if (reviews) {
+    const n = reviews[1].trim();
+    return lang === "en"
+      ? `${n} ${n === "1" ? "review" : "reviews"}`
+      : `${n} yorum`;
+  }
+
+  const photos = core.match(/^(\d[\d\s]*)\s+фото$/);
+  if (photos) {
+    const n = photos[1].trim();
+    return lang === "en" ? `${n} photos` : `${n} fotoğraf`;
+  }
+
+  const km = core.match(/^(\d[\d\s,.]*)\s+км$/);
+  if (km) return `${km[1]} km`;
+
+  const nearbyProviders = core.match(/^(\d[\d\s]*)\s+(исполнитель|исполнителя|исполнителей)\s+рядом$/);
+  if (nearbyProviders) {
+    const n = nearbyProviders[1].trim();
+    return lang === "en"
+      ? `${n} ${n === "1" ? "provider" : "providers"} nearby`
+      : `yakında ${n} hizmet veren`;
+  }
+
+  const onDonely = core.match(/^с (\d{1,2}) (января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря) (\d{4}) · (\d+) (месяц|месяца|месяцев) на Donely$/);
+  if (onDonely) {
+    const [, day, month, year, count] = onDonely;
+    const index = monthIndex[month];
+    if (lang === "en") {
+      return `since ${day} ${monthsEn[index]} ${year} · ${count} ${count === "1" ? "month" : "months"} on Donely`;
+    }
+    return `${day} ${monthsTr[index]} ${year} tarihinden beri · Donely'de ${count} ay`;
+  }
+
+  const fromEuro = core.match(/^от\s+(€[\d.,]+)$/);
+  if (fromEuro) {
+    return lang === "en" ? `from ${fromEuro[1]}` : `${fromEuro[1]} itibaren`;
+  }
+
+  return null;
+}
+
+interface LanguageContextValue {
+  lang: Lang;
+  setLang: (lang: Lang) => void;
+  t: (ru: string) => string;
+}
+
+const LanguageContext = createContext<LanguageContextValue>({
+  lang: "ru",
+  setLang: () => {},
+  t: (ru) => ru,
+});
+
+const storageKey = "donely:lang";
+const trackedText = new WeakMap<Text, string>();
+const trackedAttrs = new WeakMap<Element, Record<string, string>>();
+const allText = new Set<Text>();
+const allElements = new Set<Element>();
+
+function shouldSkip(node: Node): boolean {
+  const element =
+    node.nodeType === Node.ELEMENT_NODE
+      ? (node as Element)
+      : node.parentElement;
+  if (!element) return true;
+  if (element.closest("[data-no-i18n]")) return true;
+  const tag = element.tagName;
+  return (
+    tag === "SCRIPT" ||
+    tag === "STYLE" ||
+    tag === "TEXTAREA" ||
+    tag === "NOSCRIPT"
+  );
+}
+
+const translatableAttrs = ["placeholder", "aria-label", "title", "alt"];
+
+function translateTextNode(node: Text, lang: Lang) {
+  if (shouldSkip(node)) return;
+  const data = node.data;
+  if (!cyrillic.test(data)) return;
+
+  if (!trackedText.has(node)) {
+    trackedText.set(node, data);
+    allText.add(node);
+  }
+  const original = trackedText.get(node) ?? data;
+  const translated = lookup(original, lang) ?? patternTranslate(original, lang);
+  if (!translated) return;
+
+  const lead = original.match(/^\s*/)?.[0] ?? "";
+  const tail = original.match(/\s*$/)?.[0] ?? "";
+  const next = `${lead}${translated}${tail}`;
+  if (node.data !== next) node.data = next;
+}
+
+function translateElementAttrs(element: Element, lang: Lang) {
+  if (shouldSkip(element)) return;
+  let originals = trackedAttrs.get(element);
+  for (const attr of translatableAttrs) {
+    const current = element.getAttribute(attr);
+    if (!current || !cyrillic.test(current)) continue;
+    if (!originals) {
+      originals = {};
+      trackedAttrs.set(element, originals);
+      allElements.add(element);
+    }
+    if (!(attr in originals)) originals[attr] = current;
+    const value = lookup(originals[attr], lang);
+    if (value) element.setAttribute(attr, value);
+  }
+}
+
+function walk(root: Node, lang: Lang) {
+  if (root.nodeType === Node.TEXT_NODE) {
+    translateTextNode(root as Text, lang);
+    return;
+  }
+  if (!(root instanceof Element) && !(root instanceof Document)) return;
+
+  if (root instanceof Element) translateElementAttrs(root, lang);
+
+  const walker = document.createTreeWalker(
+    root,
+    NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+    {
+      acceptNode: (node) => {
+        if (shouldSkip(node)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    }
+  );
+  let node = walker.nextNode();
+  while (node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      translateTextNode(node as Text, lang);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      translateElementAttrs(node as Element, lang);
+    }
+    node = walker.nextNode();
+  }
+}
+
+function restoreAll(lang: Lang) {
+  for (const node of allText) {
+    const original = trackedText.get(node);
+    if (original === undefined) continue;
+    const next =
+      lang === "ru"
+        ? original
+        : lookup(original, lang) ?? patternTranslate(original, lang) ?? original;
+    if (node.data !== next) node.data = next;
+  }
+  for (const element of allElements) {
+    const originals = trackedAttrs.get(element);
+    if (!originals) continue;
+    for (const [attr, original] of Object.entries(originals)) {
+      const next =
+        lang === "ru" ? original : lookup(original, lang) ?? original;
+      if (element.getAttribute(attr) !== next) {
+        element.setAttribute(attr, next);
+      }
+    }
+  }
+}
+
+function LanguageProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(() => {
+    try {
+      const stored = localStorage.getItem(storageKey) as Lang | null;
+      if (stored === "ru" || stored === "en" || stored === "tr") return stored;
+    } catch {
+      // ignore
+    }
+    return "ru";
+  });
+  const langRef = useRef(lang);
+
+  const setLang = (next: Lang) => {
+    setLangState(next);
+    try {
+      localStorage.setItem(storageKey, next);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    langRef.current = lang;
+    document.documentElement.lang = lang;
+    document.title = titles[lang];
+    restoreAll(lang);
+    walk(document.body, lang);
+
+    const observer = new MutationObserver((mutations) => {
+      const current = langRef.current;
+      for (const mutation of mutations) {
+        if (mutation.type === "characterData") {
+          translateTextNode(mutation.target as Text, current);
+        } else if (mutation.type === "attributes") {
+          if (mutation.target instanceof Element) {
+            translateElementAttrs(mutation.target, current);
+          }
+        } else {
+          mutation.addedNodes.forEach((node) => walk(node, current));
+        }
+      }
+    });
+    observer.observe(document.body, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [...translatableAttrs],
+    });
+    return () => observer.disconnect();
+  }, [lang]);
+
+  const value = useMemo<LanguageContextValue>(
+    () => ({
+      lang,
+      setLang,
+      t: (ru: string) => {
+        if (lang === "ru") return ru;
+        const entry = combined[normalize(ru)];
+        return entry?.[lang] ?? ru;
+      },
+    }),
+    [lang]
+  );
+
+  return (
+    <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
+  );
+}
+
+function useLanguage() {
+  return useContext(LanguageContext);
+}
+
+export { LanguageProvider, useLanguage };

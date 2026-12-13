@@ -39,6 +39,7 @@ import {
 import { AppleSelect, PriceSelect } from "@/components/ui/filter-select";
 import { LocationSelect } from "@/components/ui/location-select";
 import { TariffScreen } from "@/components/tariff-screen";
+import { LanguageSelect } from "@/components/ui/language-select";
 import { districts, formatMoney, prices, providers } from "@/lib/providers";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { defaultLocation } from "@/lib/locations";
@@ -363,6 +364,7 @@ function ServiceSearch({
       <header className="flex items-center justify-between gap-2">
         <BrandLogo />
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <LanguageSelect compact />
           <LocationSelect value={location} onChange={changeLocation} />
           <button
             type="button"

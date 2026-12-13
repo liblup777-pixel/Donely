@@ -1,5 +1,6 @@
 "use client";
 
+import { signupName } from "./signup-name";
 import { clearHomeLogin, initialSession, prepareHomeLogin, standalone } from "./home-login";
 import { syncPush, supportsPush, unsubscribe } from "./device";
 
@@ -22,7 +23,7 @@ interface AuthValue {
   user: User | null;
   email: string | null;
   signInWithEmail: (
-    email: string
+    email: string, name?: string
   ) => Promise<{ ok: boolean; error?: string }>;
   signOut: () => Promise<void>;
 }
@@ -108,20 +109,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return ()=>{active=false;window.removeEventListener("online",sync);};
   },[session?.user.id]);
 
-  const signInWithEmail = useCallback(async (email: string) => {
+  const accountId = session?.user.id;
+  const name = signupName(session?.user.user_metadata?.donely_signup_name);
+  const confirmed = !!session?.user.email_confirmed_at;
+  useEffect(() => {
+    if (!accountId || !name || !confirmed || !supabase) return;
+    // The confirmation link may open on a different device. Never overwrite edits.
+    const profiles = ["performer", "client"].map(role => ({
+      slug: accountId + "-" + role, owner_id: accountId, role, name, city: "",
+    }));
+    void supabase.from("profiles").upsert(profiles, {
+      onConflict: "slug", ignoreDuplicates: true,
+    }).then(({ error }) => {
+      if (error) console.warn("Could not initialize profiles", error.code);
+    });
+  }, [accountId, name, confirmed]);
+
+  const signInWithEmail = useCallback(async (email: string, rawName?: string) => {
     if (!supabase) {
       return { ok: false, error: "База ещё не подключена." };
     }
+    const registration = rawName !== undefined;
+    const displayName = signupName(rawName);
+    if (registration && !displayName) return { ok: false, error: "Введите имя." };
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: {
-        shouldCreateUser: true,
+        shouldCreateUser: registration,
+        ...(registration ? { data: { donely_signup_name: displayName } } : {}),
         emailRedirectTo: `${window.location.origin}/`,
       },
     });
     if (!error) return { ok: true };
 
     const message = error.message.toLowerCase();
+    if (!registration && (error.code === "otp_disabled" || message.includes("signups not allowed"))) {
+      return { ok: false, error: "Проверьте почту или выберите «Зарегистрироваться», если вы здесь впервые." };
+    }
     if (error.code === "email_address_not_authorized" || message.includes("email address not authorized")) {
       return { ok: false, error: "Почтовый сервис пока не разрешает отправку на этот адрес." };
     }

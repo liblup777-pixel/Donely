@@ -209,6 +209,27 @@ const overrides: Record<string, Entry> = {
   "сначала новые": { en: "newest first", tr: "önce en yeni" },
   "Объявления": { en: "Listings", tr: "İlanlar" },
   "Имя исполнителя": { en: "Provider name", tr: "Hizmet veren adı" },
+  "Введите почту существующего аккаунта. Пришлём ссылку для входа без пароля.": {
+    en: "Enter the email of your existing account. We'll send a passwordless sign-in link.",
+    tr: "Mevcut hesabınızın e-posta adresini girin. Şifresiz giriş bağlantısı göndereceğiz.",
+  },
+  "Если аккаунт с этой почтой существует, вы получите ссылку для входа.": {
+    en: "If an account exists for this email, you'll receive a sign-in link.",
+    tr: "Bu e-posta adresine bağlı bir hesap varsa giriş bağlantısı alacaksınız.",
+  },
+  "Откройте ссылку в письме, чтобы подтвердить почту. Если аккаунт уже есть, вы войдёте в него.": {
+    en: "Follow the email link to confirm your address. If you already have an account, you'll sign in to it.",
+    tr: "Adresinizi doğrulamak için e-postadaki bağlantıyı açın. Hesabınız varsa oturum açılır.",
+  },
+  "Введите имя.": { en: "Enter your name.", tr: "Adınızı girin." },
+  "Укажите имя и почту. Имя будет видно в профиле и чатах. На почту пришлём ссылку для входа.": {
+    en: "Enter your name and email. Your name will appear in your profile and chats. We'll email you a sign-in link.",
+    tr: "Adınızı ve e-postanızı girin. Adınız profilinizde ve sohbetlerde görünür. Giriş bağlantısını e-postanıza göndereceğiz.",
+  },
+  "Проверьте почту или выберите «Зарегистрироваться», если вы здесь впервые.": {
+    en: "Check your email address or choose Sign up if you're new here.",
+    tr: "E-posta adresinizi kontrol edin veya yeniyseniz Kayıt ol seçeneğini kullanın.",
+  },
   "Ваше имя": { en: "Your name", tr: "Adınız" },
   "Фото всего": { en: "Total photos", tr: "Toplam fotoğraf" },
   "Укажите специализацию — так вас найдут": {

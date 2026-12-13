@@ -1,3 +1,4 @@
+import { signupName } from "@/lib/signup-name";
 import { usePlan, planNames, planPrice, discountTerm } from "@/lib/plan";
 "use client";
 import { Verified, useVerification, VerificationForm } from "./verification";
@@ -71,12 +72,14 @@ function blankProfile(): Profile {
 }
 
 function profilesForUser(user: {
+  user_metadata?: Record<string, unknown>;
   created_at?: string;
 } | null): Record<AccountRole, Profile> {
+  const name = signupName(user?.user_metadata?.donely_signup_name);
   const registeredAt = (user?.created_at ?? "").slice(0, 10);
   return {
-    performer: { ...blankProfile(), registeredAt },
-    client: { ...blankProfile(), registeredAt },
+    performer: { ...blankProfile(), name, registeredAt },
+    client: { ...blankProfile(), name, registeredAt },
   };
 }
 

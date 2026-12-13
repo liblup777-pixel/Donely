@@ -23,6 +23,11 @@ const dictionary = raw as Record<string, Entry>;
  * without context picks the wrong meaning (e.g. "Снять" → "Remove").
  */
 const overrides: Record<string, Entry> = {
+  "Избранное": { en: "Favorites", tr: "Favoriler" },
+  "Нажмите на сердце в объявлении, чтобы сохранить его.": { en: "Tap the heart on a listing to save it.", tr: "İlanı kaydetmek için kalbe dokunun." },
+  "Не удалось загрузить избранное": { en: "Couldn't load favorites", tr: "Favoriler yüklenemedi" },
+  "Убрать из избранного": { en: "Remove from favorites", tr: "Favorilerden kaldır" },
+  "Не удалось убрать из избранного": { en: "Couldn't remove from favorites", tr: "Favorilerden kaldırılamadı" },
   "Поиск": { en: "Search", tr: "Ara" },
   "Чаты": { en: "Chats", tr: "Sohbetler" },
   "Товары": { en: "Goods", tr: "Ürünler" },

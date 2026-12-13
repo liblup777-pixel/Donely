@@ -9,29 +9,6 @@ type Review = { author_id: string; rating: number; body: string };
 const path = (id: string) => "/?listing=" + encodeURIComponent(id);
 const button = "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50";
 
-export function SavedListings() {
-  const { user } = useAuth();
-  const [rows, setRows] = useState<{id: string; title: string}[]>([]);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (!user || !supabase) return;
-    let active = true;
-    supabase.from("favorites").select("listings(id,title)").eq("owner_id", user.id)
-      .order("created_at", { ascending: false }).then(({ data, error }) => {
-        if (!active) return;
-        setFailed(!!error);
-        setRows((data ?? []).flatMap(row => row.listings).filter(Boolean));
-      });
-    return () => { active = false; };
-  }, [user?.id]);
-  if (!user) return null;
-  return <section className="mt-4 rounded-2xl bg-white p-4 text-sm">
-    <h2 className="flex items-center gap-2 font-bold"><Heart size={16}/>Избранное · {rows.length}</h2>
-    {!rows.length && <p className="mt-2 text-xs text-stone-500">{failed ? "Не удалось загрузить список" : "Нажмите на сердце в объявлении, чтобы сохранить его."}</p>}
-    {rows.map(row => <a className="mt-2 block border-t pt-2 text-[#1f4d36]" key={row.id} href={path(row.id)}>{row.title} ↗</a>)}
-  </section>;
-}
-
 export function ListingActions({ id, owner }: { id: string; owner?: string | null }) {
   const { user } = useAuth();
   const [auth, setAuth] = useState(false);
@@ -78,6 +55,7 @@ export function ListingActions({ id, owner }: { id: string; owner?: string | nul
         if (result.error) throw result.error;
         if (!saved) countActivity("favorite");
         setSaved(!saved);
+        window.dispatchEvent(new Event("donely:favorites"));
       } else {
         const table = supabase.from("reviews");
         const fields = { rating, body: body.trim() };

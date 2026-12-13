@@ -33,7 +33,7 @@ import { ListingForm } from "@/components/listing-form";
 import { useAuth } from "@/lib/auth";
 import { findCity, locationLabel, regions } from "@/lib/locations";
 import { supabase } from "@/lib/supabase";
-import { SavedListings } from "./listing-actions";
+import { SavedListings } from "./saved-listings";
 import { notifyProfileUpdated, useProfileAvatar } from "@/lib/use-profile-avatar";
 import { cn } from "@/lib/utils";
 
@@ -643,6 +643,7 @@ function AccountScreen({
           </button>
         </div>
 
+        <SavedListings key={"saved"+userId} />
         {userId && developerId === userId && (
           <a href="/developer" target="_blank" rel="noopener noreferrer"
             className="mt-4 flex items-center justify-between rounded-2xl border border-[#bfd4c8] bg-[#edf4ef] px-4 py-3 text-sm font-bold text-[#204c39]">
@@ -835,7 +836,6 @@ function AccountScreen({
           </section>
         )}
 
-        <SavedListings key={"saved"+userId} />
         <DeviceSettings key={"device"+userId} loggedIn={!!userId} />
         <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">

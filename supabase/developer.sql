@@ -47,10 +47,31 @@ begin
       select * from settled where paid_at>=first_day
     ), signups as (
       select created_at::date as day,count(*) as total from accounts where created_at>=first_day group by 1
+    ), daily_sales as (
+      select paid_at::date as day,count(*) as payments,count(distinct user_id) as buyers,sum(cents) as cents
+      from sales group by 1
+    ), activity as (
+      select day,count(*) filter(where event='post') as posted,
+        count(*) filter(where event='message') as messages,
+        count(*) filter(where event='review') as reviews,
+        count(*) filter(where event='deal') as deals,
+        count(*) filter(where event='report') as reports
+      from (
+        select created_at::date as day,'post' as event from public.listings where owner_id is not null and created_at>=first_day
+        union all select created_at::date,'message' from public.messages where sender_id is not null and created_at>=first_day
+        union all select created_at::date,'review' from public.reviews where created_at>=first_day
+        union all select completed_at::date,'deal' from public.chat_deals where completed_at>=first_day
+        union all select created_at::date,'report' from public.reports where created_at>=first_day
+      ) events group by day
     ), series as (
-      select first_day+i as day,coalesce(s.total,0) as registrations,coalesce(a.total,0) as visits
+      select first_day+i as day,coalesce(s.total,0) as registrations,coalesce(a.total,0) as visits,
+        coalesce(v.posted,0) as posted,coalesce(v.messages,0) as messages,
+        coalesce(v.deals,0) as deals,coalesce(v.reviews,0) as reviews,coalesce(v.reports,0) as reports,
+        coalesce(d.payments,0) as payments,coalesce(d.buyers,0) as buyers,coalesce(d.cents,0) as cents
       from generate_series(0,days-1) i left join signups s on s.day=first_day+i
       left join public.daily_activity a on a.day=first_day+i and a.event='visit'
+      left join daily_sales d on d.day=first_day+i
+      left join activity v on v.day=first_day+i
     ), payments as (
       select u.email,s.plan,s.paid_at,s.expires_at,s.cents from
         (select * from sales order by paid_at desc,invoice_id limit 20 offset page_no*20) s
@@ -66,15 +87,15 @@ begin
       'series',(select jsonb_agg(series order by day) from series),
       'listings',(select count(*) from public.listings where owner_id is not null),
       'authors',(select count(distinct owner_id) from public.listings),
-      'posted',(select count(*) from public.listings where owner_id is not null and created_at>=first_day),
-      'messages',(select count(*) from public.messages where created_at>=first_day and sender_id is not null),
-      'reviews',(select count(*) from public.reviews where created_at>=first_day),
-      'deals',(select count(*) from public.chat_deals where completed_at>=first_day),
-      'reports',(select count(*) from public.reports where created_at>=first_day),
+      'posted',(select sum(posted) from series),
+      'messages',(select sum(messages) from series),
+      'reviews',(select sum(reviews) from series),
+      'deals',(select sum(deals) from series),
+      'reports',(select sum(reports) from series),
       'activePaid',(select count(distinct user_id) from settled where expires_at>now()),
       'buyers',(select count(distinct user_id) from sales),
-      'payments',(select count(*) from sales),
-      'cents',(select coalesce(sum(cents),0) from sales),
+      'payments',(select sum(payments) from series),
+      'cents',(select sum(cents) from series),
       'receipts',coalesce((select jsonb_agg(payments order by paid_at desc) from payments),'[]')
     )
   );

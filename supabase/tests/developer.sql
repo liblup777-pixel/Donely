@@ -24,6 +24,10 @@ begin
  or (after_stats->>'buyers')::int-(before_stats->>'buyers')::int<>1
  or (after_stats->>'payments')::int-(before_stats->>'payments')::int<>2
  or (after_stats->>'activePaid')::int-(before_stats->>'activePaid')::int<>1
+ or (after_stats#>>'{series,6,cents}')::bigint-(before_stats#>>'{series,6,cents}')::bigint<>999
+ or (after_stats#>>'{series,1,cents}')::bigint-(before_stats#>>'{series,1,cents}')::bigint<>99
+ or (after_stats#>>'{series,6,buyers}')::int-(before_stats#>>'{series,6,buyers}')::int<>1
+ or (after_stats#>>'{series,6,day}')::date<>current_date
  or jsonb_array_length(after_stats->'series')<>7 then raise exception 'wrong stats'; end if;
 end$$;
 rollback;

@@ -3,7 +3,14 @@ import { ArrowLeft, RefreshCw, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
-type Day = { day: string; registrations: number; visits: number };
+const dailyLabels = {
+  registrations: "Регистрации", visits: "Посещения", buyers: "Покупатели", cents: "Выручка",
+  payments: "Платежи", posted: "Новые объявления", messages: "Сообщения",
+  deals: "Сделки", reviews: "Отзывы", reports: "Жалобы",
+};
+type Metric = keyof typeof dailyLabels;
+type Day = { day: string } & Record<Metric, number>;
+const metrics = Object.keys(dailyLabels) as Metric[];
 type Receipt = { email: string; paid_at: string; expires_at: string; plan: string; cents: number };
 type Report = {
   asOf: string; users: number; confirmed: number; newUsers: number; logins: number;
@@ -24,6 +31,54 @@ function Cards({ items }: { items: [string,number|string][] }) {
       <div className="mt-1 break-words text-xl font-bold tabular-nums tracking-tight text-[#204c39] sm:text-2xl">{value.toLocaleString("ru-RU")}</div>
     </div>)}
   </div>;
+}
+
+function dailyValue(day: Day, key: Metric) {
+  return key === "cents" ? money(day[key]) : day[key].toLocaleString("ru-RU");
+}
+
+function Daily({ series }: { series: Day[] }) {
+  const [offset,setOffset] = useState(0);
+  const day = series[series.length-1-offset];
+  const prev = series[series.length-2-offset];
+  const rows = [...series].reverse();
+  return <section className={panel+" space-y-4"}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-xl font-bold">{offset===0 ? "Сегодня" : offset===1 ? "Вчера" : "За день"} · {date(day.day)}</h2>
+      <select aria-label="Дата сводки" className="max-w-full rounded-xl border bg-white p-2 text-sm"
+        value={offset} onChange={e=>setOffset(Number(e.target.value))}>
+        {rows.map((d,i)=><option key={d.day} value={i}>{i===0 ? "Сегодня" : i===1 ? "Вчера" : date(d.day)}</option>)}
+      </select>
+    </div>
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+      {metrics.slice(0,4).map(key=><div key={key} className="rounded-2xl bg-[#edf4ef] p-3 text-[#204c39]">
+        <p className="text-xs">{dailyLabels[key]}</p>
+        <p className="my-1 break-words text-xl font-bold tabular-nums sm:text-2xl">{dailyValue(day,key)}</p>
+        {prev && <p className="text-xs text-stone-600">{offset===0 ? "Вчера" : date(prev.day)} · {dailyValue(prev,key)}</p>}
+      </div>)}
+    </div>
+    <dl className="grid gap-x-6 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      {metrics.slice(4).map(key=><div key={key} className="flex justify-between gap-2 border-b py-2">
+        <dt>{dailyLabels[key]}</dt><dd className="font-bold">{dailyValue(day,key)}</dd>
+      </div>)}
+    </dl>
+    <p className="text-xs text-stone-500">Сегодняшние данные обновляются каждую минуту. Прошлые дни показаны целиком, с 00:00 до 00:00 UTC.</p>
+    <details>
+      <summary className="cursor-pointer font-semibold text-[#204c39]">Таблица по дням за {series.length} дней</summary>
+      <div className="mt-3 max-h-80 overflow-auto rounded-xl border">
+        <table className="w-full whitespace-nowrap text-right text-xs tabular-nums">
+          <thead className="sticky top-0 z-10 bg-[#edf4ef]"><tr>
+            <th className="sticky left-0 bg-[#edf4ef] p-3 text-left">Дата</th>
+            {metrics.map(key=><th key={key} className="p-3">{dailyLabels[key]}</th>)}
+          </tr></thead>
+          <tbody>{rows.map((d,i)=><tr key={d.day} className={i===offset ? "bg-[#f3f5f0]" : "bg-white"}>
+            <th scope="row" className="sticky left-0 bg-inherit p-3 text-left">{date(d.day)}</th>
+            {metrics.map(key=><td key={key} className="p-3">{dailyValue(d,key)}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>;
 }
 
 function Chart({ series }: { series: Day[] }) {
@@ -94,6 +149,7 @@ function Dashboard() {
           <div key={label}><div className="text-3xl font-semibold tabular-nums">{value}</div><div className="mt-1 text-xs text-white/80">{label}</div></div>)}
       </div>
     </section>
+    <Daily series={r.series} key={r.series[0].day}/>
     <section className={panel+" space-y-5"}>
       <h2 className="text-xl font-bold">Аудитория за {days} дней</h2>
       <Cards items={[["Новые аккаунты",r.newUsers],["Входили в аккаунт",r.logins],["Посещения",r.visits],["Новые объявления",r.posted]]}/>

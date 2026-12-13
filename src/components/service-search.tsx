@@ -243,7 +243,7 @@ const clusters: ClusterGroup[] = [
   },
   {
     group: "Аренда: недвижимость и транспорт",
-    name: "Жильё",
+    name: "Недвижимость",
     icon: <Building2 className="h-4 w-4 text-emerald-600" />,
     items: [
       ["Аренда квартиры", "Аренда"],

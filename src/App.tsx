@@ -28,7 +28,7 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof Search }> = [
   { id: "chats", label: "Чаты", icon: MessageSquare },
   { id: "goods", label: "Товары", icon: ShoppingBag },
   { id: "cabinet", label: "Кабинет", icon: User },
-  { id: "estate", label: "Жильё", icon: Building2 },
+  { id: "estate", label: "Недвижимость", icon: Building2 },
   { id: "auto", label: "Авто", icon: Car },
 ];
 

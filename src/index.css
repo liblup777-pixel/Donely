@@ -116,12 +116,12 @@ main {
 }
 .app-tabs {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(max-content, 1fr));
   width: min(660px, calc(100% - 16px - var(--edge-left) - var(--edge-right)));
   left: calc((100% + var(--edge-left) - var(--edge-right)) / 2);
 }
 .app-tabs button { text-align: center; line-height: 1.15; }
-.app-tabs button span { overflow-wrap: normal; }
+.app-tabs button span { white-space: nowrap; }
 .app-tabs[aria-hidden="true"] { transform: translate(-50%, calc(100% + var(--edge-bottom) + 24px)); }
 .cookie-note {
   bottom: calc(76px + var(--edge-bottom));

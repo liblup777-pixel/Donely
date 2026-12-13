@@ -1,3 +1,4 @@
+import { GiftPlans } from "./gift-plans";
 import { VerificationQueue } from "./verification-queue";
 import { useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw, ShieldCheck } from "lucide-react";
@@ -112,15 +113,15 @@ function Chart({ series }: { series: Day[] }) {
 type Health = { online: number; connections: number; capacity: number; active: number; errors: number };
 
 function Dashboard() {
-  const [showQueue,setShowQueue]=useState(window.location.hash==="#verification");
+  const [section,setSection]=useState(window.location.hash);
   useEffect(()=>{
-    const sync=()=>setShowQueue(window.location.hash==="#verification");
+    const sync=()=>setSection(window.location.hash);
     window.addEventListener("hashchange",sync);
     return ()=>window.removeEventListener("hashchange",sync);
   },[]);
-  const switchSection=(queue:boolean)=>{
-    window.history.replaceState(window.history.state,"",window.location.pathname+(queue?"#verification":""));
-    setShowQueue(queue);
+  const switchSection=(hash:string)=>{
+    window.history.replaceState(window.history.state,"",window.location.pathname+hash);
+    setSection(hash);
   };
   const [pending,setPending]=useState<number>();
   const [health,setHealth] = useState<Health | null>(null);
@@ -153,10 +154,12 @@ function Dashboard() {
   if (!report) return <p role="status">Загружаем статистику…</p>;
   const r = report;
   const tabs=<nav className="flex flex-wrap gap-1 rounded-2xl bg-white p-2" aria-label="Разделы разработчика">
-    <button className={toggle} aria-pressed={!showQueue} onClick={()=>switchSection(false)}>Статистика</button>
-    <button className={toggle} aria-pressed={showQueue} onClick={()=>switchSection(true)}>Верификация{pending? " · "+pending : ""}</button>
+    <button className={toggle} aria-pressed={section!=="#verification" && section!=="#gifts"} onClick={()=>switchSection("")}>Статистика</button>
+    <button className={toggle} aria-pressed={section==="#verification"} onClick={()=>switchSection("#verification")}>Верификация{pending? " · "+pending : ""}</button>
+    <button className={toggle} aria-pressed={section==="#gifts"} onClick={()=>switchSection("#gifts")}>Подарить тариф</button>
   </nav>;
-  if(showQueue)return <>{tabs}<VerificationQueue onCount={setPending}/></>;
+  if(section==="#gifts")return <>{tabs}<GiftPlans/></>;
+  if(section==="#verification")return <>{tabs}<VerificationQueue onCount={setPending}/></>;
   return <>
     {tabs}
     <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,3 +1,4 @@
+import { PlanProvider } from "@/lib/plan";
 import { countActivity } from "./lib/activity";
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -18,7 +19,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <AuthProvider>
         {developer ?
           <React.Suspense fallback={<p>Загрузка…</p>}><DeveloperScreen /></React.Suspense>
-          : <App />}
+          : <PlanProvider><App /></PlanProvider>}
       </AuthProvider>
     </LanguageProvider>
   </React.StrictMode>

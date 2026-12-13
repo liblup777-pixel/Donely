@@ -1,3 +1,4 @@
+import { usePlan } from "@/lib/plan";
 "use client";
 
 import { useRef, useState } from "react";
@@ -175,6 +176,7 @@ export function ListingForm({
   listing?: ListingRow;
 }) {
   const { user } = useAuth();
+  const photoLimit = usePlan().plan === "premium" ? Infinity : 30;
   const details = listing?.details;
   const photoInput = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<"service" | "product">(initialKind);
@@ -200,7 +202,7 @@ export function ListingForm({
   const [uploading, setUploading] = useState(false);
 
   const readPhotos = async (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []).slice(0, 30 - photos.length);
+    const files = Array.from(event.target.files || []).slice(0, Math.max(0, photoLimit - photos.length));
     event.target.value = "";
     if (files.length === 0) return;
 
@@ -208,7 +210,7 @@ export function ListingForm({
     const urls = await uploadPhotos(files, user?.id ?? null);
     setUploading(false);
     if (urls.length > 0) {
-      setPhotos((prev) => [...prev, ...urls].slice(0, 30));
+      setPhotos((prev) => [...prev, ...urls].slice(0, photoLimit));
       setErrors((prev) => ({ ...prev, photos: "" }));
     }
     if (urls.length !== files.length) setErrors(prev => ({ ...prev, photos: "Не все фотографии загрузились. Проверьте соединение и добавьте недостающие фото ещё раз." }));
@@ -254,21 +256,6 @@ export function ListingForm({
     setErrors((prev) => ({ ...prev, form: "" }));
 
     setSaving(true);
-    if (!listing) {
-      const { count } = await supabase
-        .from("listings")
-        .select("id", { count: "exact", head: true })
-        .eq("owner_id", user.id);
-      if ((count ?? 0) >= 20) {
-        setSaving(false);
-        setErrors((prev) => ({
-          ...prev,
-          form: "Достигнут лимит Business — 20 объявлений. Удалите лишние, чтобы добавить новое.",
-        }));
-        return;
-      }
-    }
-
     const { error } = await saveListing({
       owner_id: user.id,
       kind: kind === "service" ? "service" : "goods",
@@ -289,7 +276,7 @@ export function ListingForm({
     }, listing);
     setSaving(false);
     if (error) {
-      const friendly = error.message.includes("listing_limit")
+      const friendly = error.message.includes("photo_limit") ? "Можно добавить до 30 фото. Проверьте текущий тариф." : error.message.includes("listing_limit")
         ? "Достигнут лимит — 20 объявлений. Удалите лишние, чтобы добавить новое."
         : error.message.includes("listing_rate_limit")
           ? "Слишком много новых объявлений за час. Попробуйте позже."
@@ -425,7 +412,7 @@ export function ListingForm({
             <Section
               step={1}
               title="Фотографии"
-              hint="До 30 фото. Первое станет обложкой."
+              hint={photoLimit === Infinity ? "Первое фото станет обложкой." : "До 30 фото. Первое станет обложкой."}
             >
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {photos.map((src, index) => (
@@ -454,7 +441,7 @@ export function ListingForm({
                   </div>
                 ))}
 
-                {photos.length < 30 && (
+                {photos.length < photoLimit && (
                   <button
                     type="button"
                     onClick={() => photoInput.current?.click()}
@@ -465,7 +452,7 @@ export function ListingForm({
                       {uploading ? "Загрузка…" : "Добавить"}
                     </span>
                     <span className="text-[9.5px] text-[#a3a099]">
-                      {photos.length}/30
+                      {photos.length}/{photoLimit === Infinity ? "∞" : photoLimit}
                     </span>
                   </button>
                 )}

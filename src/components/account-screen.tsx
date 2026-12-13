@@ -1,3 +1,4 @@
+import { usePlan, planNames } from "@/lib/plan";
 "use client";
 import { Verified, useVerification, VerificationForm } from "./verification";
 import { standalone } from "@/lib/home-login";
@@ -443,6 +444,8 @@ function AccountScreen({
   const { email, signOut, ready, user } = useAuth();
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
   const userId = user?.id ?? null;
+  const access = usePlan();
+  const premium = access.plan === "premium";
   const [developerId, setDeveloperId] = useState<string | null>(null);
   useEffect(() => {
     setDeveloperId(null);
@@ -644,6 +647,10 @@ function AccountScreen({
         </div>
 
         <SavedListings key={"saved"+userId} />
+        {access.gift && access.expires && <p className="mt-3 rounded-2xl bg-[#e6efe9] p-4 text-sm text-[#204c39]">
+          Подарок · <b>{planNames[access.gift]}</b> до {new Date(access.expires).toLocaleString("ru-RU")}. Без списаний.
+          {access.gift !== access.plan && <> Действует более высокий тариф {planNames[access.plan]}.</>}
+        </p>}
         {userId && developerId === userId && (
           <a href="/developer" target="_blank" rel="noopener noreferrer"
             className="mt-4 flex items-center justify-between rounded-2xl border border-[#bfd4c8] bg-[#edf4ef] px-4 py-3 text-sm font-bold text-[#204c39]">
@@ -760,7 +767,7 @@ function AccountScreen({
             <h2 className="text-[14px] font-bold tracking-tight">Статистика</h2>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#e6efe9] px-2 py-0.5 text-[10.5px] font-bold text-[#1f4d36]">
               <ShieldCheck className="h-3 w-3" />
-              Business
+              {planNames[access.plan]}
             </span>
           </div>
           <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -770,7 +777,7 @@ function AccountScreen({
                 {listingsCount}
                 <span className="text-[11.5px] font-medium text-[#a3a099]">
                   {" "}
-                  / 20
+                  / {premium ? "∞" : 20}
                 </span>
               </div>
             </div>
@@ -796,7 +803,7 @@ function AccountScreen({
           <ul className="mt-2.5 grid gap-1.5 text-[11.5px] text-[#77746d]">
             <li className="flex items-center gap-1.5">
               <Check className="h-3 w-3 text-[#1f4d36]" />
-              До 20 объявлений и 30 фото в каждом
+              {premium ? "Без лимита на число объявлений и фотографий" : "До 20 объявлений и 30 фото в каждом"}
             </li>
             <li className="flex items-center gap-1.5">
               <Check className="h-3 w-3 text-[#1f4d36]" />
@@ -940,7 +947,7 @@ function AccountScreen({
               })}
             </div>
             <p className="mt-3 text-center text-[10.5px] text-[#a3a099]">
-              Бесплатно · до 20 объявлений и 30 фото в каждом
+              {premium ? "Premium · без лимита объявлений и фото" : "Бесплатно · до 20 объявлений и 30 фото в каждом"}
             </p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { usePlan, planNames } from "@/lib/plan";
 "use client";
 
 import { BrandLogo } from "@/components/ui/brand";
@@ -36,7 +37,7 @@ const plans = [
     period: "/ мес",
     description: "Для тех, кто размещает объявления регулярно.",
     features: [
-      "Бейдж «Проверен» на объявлениях",
+      "Бейдж «Проверен» после проверки профиля",
       "До 20 объявлений; далее $1,99 за каждое",
       "Приоритет в поиске",
       "До 30 фотографий в каждом объявлении",
@@ -52,9 +53,9 @@ const plans = [
     features: [
       "Всё из Business",
       "Неограниченное количество объявлений и фото",
-      "3 бесплатных бустинга в месяц на 1 неделю",
-      "Доступ для 5 пользователей в одной учётной записи",
-      "Бейдж «Срочный выезд» или «Срочная продажа»",
+      "В планах · 3 бесплатных бустинга в месяц на 1 неделю",
+      "В планах · доступ для 5 пользователей в одной учётной записи",
+      "В планах · бейдж «Срочный выезд» или «Срочная продажа»",
     ],
   },
 ];
@@ -66,6 +67,7 @@ const boosts = [
 ];
 
 function TariffScreen({ open, onClose }: TariffScreenProps) {
+  const access = usePlan();
   if (!open) return null;
 
   return (
@@ -91,7 +93,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
             Тарифы и продвижение
           </h1>
           <p className="mt-2 text-[13.5px] text-[#77746d]">
-            Оплата пока не подключена — тарифы скоро станут доступны.
+            Сейчас действует {planNames[access.plan]}. Business доступен бесплатно до запуска оплаты.
           </p>
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e9e8e4] px-2.5 py-1 text-[11.5px] font-semibold text-[#8a877f]">
             ● Оплата временно недоступна
@@ -186,7 +188,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
                 <Zap className="h-4 w-4" />
               </div>
               <h3 className="mt-2.5 text-[13.5px] font-bold">
-                Бейдж «Срочный выезд»
+                В планах · бейдж «Срочный выезд»
               </h3>
               <p className="mt-1 text-[11.5px] leading-snug text-[#77746d]">
                 Выделяет объявление в выдаче: срочный выезд или срочная продажа.

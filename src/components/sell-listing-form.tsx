@@ -1,3 +1,4 @@
+import { usePlan } from "@/lib/plan";
 "use client";
 
 import { useState } from "react";
@@ -84,6 +85,7 @@ export function SellListingForm({
   onCancel,
 }: SellListingFormProps) {
   const { user } = useAuth();
+  const photoLimit = usePlan().plan === "premium" ? Infinity : 30;
   const details = listing?.details;
   const [propertyType, setPropertyType] = useState<PropertyType>(
     propertyTypes.find((type) => type.id === details?.propertyType)?.id ?? "apartment"
@@ -113,7 +115,7 @@ export function SellListingForm({
   const addPhotos = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []).slice(
       0,
-      Math.max(0, 30 - photos.length)
+      Math.max(0, photoLimit - photos.length)
     );
     event.target.value = "";
     if (files.length === 0) return;
@@ -121,7 +123,7 @@ export function SellListingForm({
     const urls = await uploadPhotos(files, user?.id ?? null);
     setUploading(false);
     if (urls.length > 0) {
-      setPhotos((prev) => [...prev, ...urls].slice(0, 30));
+      setPhotos((prev) => [...prev, ...urls].slice(0, photoLimit));
     }
     if (urls.length !== files.length) setErrors(["Не все фотографии загрузились. Проверьте соединение и добавьте недостающие фото ещё раз."]);
   };
@@ -187,7 +189,7 @@ export function SellListingForm({
       }, listing);
       setSaving(false);
       if (error) {
-        const friendly = error.message.includes("listing_limit")
+        const friendly = error.message.includes("photo_limit") ? "Можно добавить до 30 фото. Проверьте текущий тариф." : error.message.includes("listing_limit")
           ? "Достигнут лимит — 20 объявлений. Удалите лишние, чтобы добавить новое."
           : error.message.includes("listing_rate_limit")
             ? "Слишком много новых объявлений за час. Попробуйте позже."
@@ -410,7 +412,7 @@ export function SellListingForm({
       <div className="mt-3">
         <div className="mb-1.5 flex items-center justify-between text-[11.5px] font-semibold text-[#55524c]">
           <span>Фотографии</span>
-          <span className="font-normal text-[#8a877f]">{photos.length}/30</span>
+          <span className="font-normal text-[#8a877f]">{photos.length}/{photoLimit === Infinity ? "∞" : photoLimit}</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {photos.map((src, index) => (
@@ -436,7 +438,7 @@ export function SellListingForm({
               )}
             </div>
           ))}
-          {photos.length < 30 && (
+          {photos.length < photoLimit && (
             <label className="flex h-[74px] w-[74px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-[#c9c6bf] bg-[#f7f6f2] text-[#77746d] hover:border-[#1f4d36]/40">
               <ImagePlus className="h-5 w-5" />
               <span className="text-[9.5px] font-semibold">Добавить</span>

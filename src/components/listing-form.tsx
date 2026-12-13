@@ -17,6 +17,7 @@ import {
 
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { uploadPhotos } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
 const serviceCategories = [
@@ -202,20 +203,20 @@ export function ListingForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [published, setPublished] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
-  const readPhotos = (event: ChangeEvent<HTMLInputElement>) => {
+  const readPhotos = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []).slice(0, 30 - photos.length);
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === "string") {
-          setPhotos((prev) => [...prev, reader.result as string].slice(0, 30));
-          setErrors((prev) => ({ ...prev, photos: "" }));
-        }
-      };
-      reader.readAsDataURL(file);
-    });
     event.target.value = "";
+    if (files.length === 0) return;
+
+    setUploading(true);
+    const urls = await uploadPhotos(files, user?.id ?? null);
+    setUploading(false);
+    if (urls.length > 0) {
+      setPhotos((prev) => [...prev, ...urls].slice(0, 30));
+      setErrors((prev) => ({ ...prev, photos: "" }));
+    }
   };
 
   const removePhoto = (index: number) => {
@@ -246,6 +247,7 @@ export function ListingForm({
   };
 
   const publish = async () => {
+    if (uploading) return;
     if (!validate()) return;
     if (!user || !supabase) {
       setErrors((prev) => ({
@@ -290,10 +292,12 @@ export function ListingForm({
     });
     setSaving(false);
     if (error) {
-      setErrors((prev) => ({
-        ...prev,
-        form: `Не удалось сохранить: ${error.message}`,
-      }));
+      const friendly = error.message.includes("listing_limit")
+        ? "Достигнут лимит — 20 объявлений. Удалите лишние, чтобы добавить новое."
+        : error.message.includes("listing_rate_limit")
+          ? "Слишком много новых объявлений за час. Попробуйте позже."
+          : `Не удалось сохранить: ${error.message}`;
+      setErrors((prev) => ({ ...prev, form: friendly }));
       return;
     }
     onPublished?.();
@@ -458,7 +462,9 @@ export function ListingForm({
                     className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#c9c6bf] bg-[#f7f6f2] text-[#77746d] transition hover:border-[#1f4d36]/40 hover:bg-[#eef3ef]"
                   >
                     <ImagePlus className="h-5 w-5" />
-                    <span className="text-[10.5px] font-semibold">Добавить</span>
+                    <span className="text-[10.5px] font-semibold">
+                      {uploading ? "Загрузка…" : "Добавить"}
+                    </span>
                     <span className="text-[9.5px] text-[#a3a099]">
                       {photos.length}/30
                     </span>
@@ -470,7 +476,7 @@ export function ListingForm({
                 type="file"
                 accept="image/*"
                 multiple
-                onChange={readPhotos}
+                onChange={(event) => void readPhotos(event)}
                 className="hidden"
               />
               {errors.photos && (
@@ -719,10 +725,10 @@ export function ListingForm({
           <button
             type="button"
             onClick={() => void publish()}
-            disabled={saving}
+            disabled={saving || uploading}
             className="h-11 flex-1 rounded-xl bg-[#1f4d36] text-[14px] font-semibold text-white shadow-[0_10px_20px_-12px_rgba(31,77,54,0.9)] transition hover:bg-[#173a29] disabled:opacity-60"
           >
-            {saving ? "Публикуем…" : "Опубликовать объявление"}
+            {saving ? "Публикуем…" : uploading ? "Загружаем фото…" : "Опубликовать объявление"}
           </button>
           </div>
         </div>

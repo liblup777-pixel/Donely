@@ -20,6 +20,7 @@ import {
 import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { LanguageSelect } from "@/components/ui/language-select";
+import { ReportButton } from "@/components/ui/report-button";
 import { SellCarForm } from "@/components/sell-car-form";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
 import { SellListingForm } from "@/components/sell-listing-form";
@@ -27,6 +28,7 @@ import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { trackListingContact, trackListingView } from "@/lib/listing-events";
+import { startChat, type ChatTarget } from "@/lib/chat";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation } from "@/lib/locations";
 import {
@@ -75,7 +77,6 @@ function ListingCard({
       description={listing.meta}
       price={listing.price}
       badge={listing.badge}
-      verified
       tags={listing.tags}
       surface="#f2f2ef"
       ariaLabel={`Открыть ${listing.name}`}
@@ -99,11 +100,13 @@ function ListingDetail({
   index,
   isEstate,
   onBack,
+  onSend,
 }: {
   listing: Listing;
   index: number;
   isEstate: boolean;
   onBack: () => void;
+  onSend: (text: string) => Promise<void>;
 }) {
   const [city] = listing.meta.split(" · ");
   const photos =
@@ -138,10 +141,11 @@ function ListingDetail({
   }, [toast]);
 
   const sendMessage = () => {
-    if (!message.trim()) return;
+    const text = message.trim();
+    if (!text) return;
     setComposerOpen(false);
     setMessage("");
-    setToast("Сообщение отправлено");
+    void onSend(text).then(() => setToast("Сообщение отправлено"));
   };
 
   const description =
@@ -304,9 +308,12 @@ function ListingDetail({
             </div>
           </DetailSection>
 
-          <div className="mt-5 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5" />
-            {listing.meta}
+          <div className="mt-5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5" />
+              {listing.meta}
+            </span>
+            {listing.id && <ReportButton listingId={listing.id} />}
           </div>
         </div>
       </div>
@@ -440,12 +447,14 @@ interface MarketplaceScreenProps {
   kind: MarketKind;
   onClose: () => void;
   onOpenCabinet?: () => void;
+  onOpenChat?: (payload: ChatTarget) => void;
 }
 
 export function MarketplaceScreen({
   kind,
   onClose,
   onOpenCabinet,
+  onOpenChat,
 }: MarketplaceScreenProps) {
   const [location, setLocation] = useState(defaultLocation);
   const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">("rent");
@@ -592,6 +601,23 @@ export function MarketplaceScreen({
             index={Math.max(0, listings.indexOf(selected))}
             isEstate={isEstate}
             onBack={() => setSelected(null)}
+            onSend={async (text) => {
+              if (!user) {
+                setSelected(null);
+                setAuthOpen(true);
+                return;
+              }
+              const chatId = await startChat({
+                userId: user.id,
+                peerId: selected.ownerId ?? null,
+                listingId: selected.id ?? null,
+                listingTitle: selected.name,
+                peerName: "Автор объявления",
+                message: text,
+                city: selected.meta.split(" · ")[0],
+              });
+              onOpenChat?.({ chatId, name: "Автор объявления", service: selected.name, message: text });
+            }}
           />
         </ErrorBoundary>
       </div>

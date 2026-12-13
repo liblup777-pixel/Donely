@@ -2,22 +2,43 @@
 
 import { BrandLogo } from "@/components/ui/brand";
 import { LanguageSelect } from "@/components/ui/language-select";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Bell,
   CalendarCheck,
   CheckCheck,
   CreditCard,
+  Mail,
   MessageSquare,
   Sparkles,
   Star,
+  User,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { useAuth } from "@/lib/auth";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
-type NotificationKind = "booking" | "message" | "review" | "payment" | "promo";
+type NotificationKind =
+  | "booking"
+  | "message"
+  | "review"
+  | "payment"
+  | "promo"
+  | "contact"
+  | "system";
+
+interface NotificationRow {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  from_name: string;
+  read: boolean;
+  created_at: string;
+}
 
 interface AppNotification {
   id: string;
@@ -45,6 +66,11 @@ const kindMeta: Record<
     label: "Сообщение",
     className: "bg-[#e8eef7] text-[#2f5b8a]",
   },
+  contact: {
+    icon: Mail,
+    label: "Отклик",
+    className: "bg-[#e6efe9] text-[#1f4d36]",
+  },
   review: {
     icon: Star,
     label: "Отзыв",
@@ -60,28 +86,133 @@ const kindMeta: Record<
     label: "Совет",
     className: "bg-[#fbe9e4] text-[#9f4a33]",
   },
+  system: {
+    icon: Bell,
+    label: "Система",
+    className: "bg-[#efeeea] text-[#6b6861]",
+  },
 };
 
-const initialNotifications: AppNotification[] = [];
+function normalizedKind(kind: string): NotificationKind {
+  return kind in kindMeta ? (kind as NotificationKind) : "system";
+}
+
+function initialsOf(name: string) {
+  if (!name) return "D";
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function timeLabel(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const diff = Date.now() - date.getTime();
+  const minutes = Math.round(diff / 60000);
+  if (minutes < 1) return "только что";
+  if (minutes < 60) return `${minutes} мин назад`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} ч назад`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days} дн назад`;
+  return `${date.getDate()}.${String(date.getMonth() + 1).padStart(2, "0")}.${date.getFullYear()}`;
+}
 
 interface NotificationsScreenProps {
   onClose: () => void;
 }
 
 export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
-  const [items, setItems] = useState(initialNotifications);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const [items, setItems] = useState<AppNotification[]>([]);
   const [filter, setFilter] = useState<"all" | "unread">("all");
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase || !userId) {
+      setItems([]);
+      return;
+    }
+    const client = supabase;
+    let cancelled = false;
+
+    const load = async () => {
+      const { data, error } = await client
+        .from("notifications")
+        .select("*")
+        .eq("owner_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (cancelled || error || !data) return;
+      setItems(
+        (data as NotificationRow[]).map((row) => {
+          const kind = normalizedKind(row.kind);
+          return {
+            id: row.id,
+            kind,
+            title: row.title,
+            text: row.body,
+            from: row.from_name || "Donely",
+            fromRole:
+              kind === "contact"
+                ? "по вашему объявлению"
+                : kind === "message"
+                  ? "сообщение"
+                  : "система",
+            initials: initialsOf(row.from_name || "Donely"),
+            time: timeLabel(row.created_at),
+            unread: !row.read,
+          } satisfies AppNotification;
+        })
+      );
+    };
+
+    void load();
+    const channel = client
+      .channel("donely-notifications")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "notifications",
+          filter: `owner_id=eq.${userId}`,
+        },
+        () => void load()
+      )
+      .subscribe();
+    return () => {
+      cancelled = true;
+      void client.removeChannel(channel);
+    };
+  }, [userId]);
 
   const unreadCount = items.filter((item) => item.unread).length;
   const visible = filter === "unread" ? items.filter((item) => item.unread) : items;
 
-  const markAllRead = () =>
+  const markAllRead = () => {
     setItems((prev) => prev.map((item) => ({ ...item, unread: false })));
+    if (supabase && userId) {
+      void supabase
+        .from("notifications")
+        .update({ read: true })
+        .eq("owner_id", userId)
+        .eq("read", false);
+    }
+  };
 
-  const markRead = (id: string) =>
+  const markRead = (id: string) => {
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, unread: false } : item))
     );
+    if (supabase) {
+      void supabase.from("notifications").update({ read: true }).eq("id", id);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
@@ -158,10 +289,12 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
             <div className="mt-3 text-sm font-bold">
               {items.length === 0 ? "Пока нет уведомлений" : "Нет непрочитанных"}
             </div>
-            <p className="mt-1 text-xs text-[#8a877f]">
-              {items.length === 0
-                ? "Здесь появятся сообщения о бронированиях, отзывах и оплатах."
-                : "Новые уведомления появятся здесь."}
+            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[#8a877f]">
+              {!userId
+                ? "Войдите в аккаунт — здесь появятся сообщения и отклики по вашим объявлениям."
+                : items.length === 0
+                  ? "Здесь появятся сообщения, отклики по объявлениям и системные новости."
+                  : "Новые уведомления появятся здесь."}
             </p>
           </div>
         ) : (
@@ -207,13 +340,19 @@ export function NotificationsScreen({ onClose }: NotificationsScreenProps) {
                     <h2 className="mt-0.5 text-[14px] font-bold leading-snug tracking-tight">
                       {item.title}
                     </h2>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-[#77746d]">
-                      {item.text}
-                    </p>
+                    {item.text && (
+                      <p className="mt-1 text-[12.5px] leading-relaxed text-[#77746d]">
+                        {item.text}
+                      </p>
+                    )}
 
                     <div className="mt-2 flex items-center gap-2 border-t border-[#efede8] pt-2">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f1efe9] text-[9.5px] font-bold text-[#6b6861]">
-                        {item.initials}
+                        {item.kind === "system" ? (
+                          <User className="h-3 w-3" />
+                        ) : (
+                          item.initials
+                        )}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-[11.5px]">
                         <b className="font-semibold">{item.from}</b>

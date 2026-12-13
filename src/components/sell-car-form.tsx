@@ -20,6 +20,7 @@ import {
 import { locationLabel, regions } from "@/lib/locations";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { uploadPhotos } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
 const bodyTypes = [
@@ -105,21 +106,21 @@ export function SellCarForm({
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
-  const addPhotos = (event: ChangeEvent<HTMLInputElement>) => {
+  const [uploading, setUploading] = useState(false);
+
+  const addPhotos = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []).slice(
       0,
       Math.max(0, 30 - photos.length)
     );
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === "string") {
-          setPhotos((prev) => [...prev, reader.result as string].slice(0, 30));
-        }
-      };
-      reader.readAsDataURL(file);
-    });
     event.target.value = "";
+    if (files.length === 0) return;
+    setUploading(true);
+    const urls = await uploadPhotos(files, user?.id ?? null);
+    setUploading(false);
+    if (urls.length > 0) {
+      setPhotos((prev) => [...prev, ...urls].slice(0, 30));
+    }
   };
 
   const toggleChannel = (id: ChannelId) =>
@@ -146,6 +147,7 @@ export function SellCarForm({
     const next = validate();
     setErrors(next);
     if (next.length > 0) return;
+    if (uploading) return;
 
     if (supabase) {
       setSaving(true);
@@ -179,7 +181,12 @@ export function SellCarForm({
       });
       setSaving(false);
       if (error) {
-        setErrors([`Не удалось сохранить: ${error.message}`]);
+        const friendly = error.message.includes("listing_limit")
+          ? "Достигнут лимит — 20 объявлений. Удалите лишние, чтобы добавить новое."
+          : error.message.includes("listing_rate_limit")
+            ? "Слишком много новых объявлений за час. Попробуйте позже."
+            : `Не удалось сохранить: ${error.message}`;
+        setErrors([friendly]);
         return;
       }
     }
@@ -441,7 +448,7 @@ export function SellCarForm({
                 type="file"
                 accept="image/*"
                 multiple
-                onChange={addPhotos}
+                onChange={(event) => void addPhotos(event)}
                 className="hidden"
               />
             </label>

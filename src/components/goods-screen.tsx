@@ -13,11 +13,14 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
+import { AuthModal } from "@/components/auth-modal";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import { ReportButton } from "@/components/ui/report-button";
 import { LanguageSelect } from "@/components/ui/language-select";
 import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
 import { trackListingContact, trackListingView } from "@/lib/listing-events";
+import { startChat, type ChatTarget } from "@/lib/chat";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { cn } from "@/lib/utils";
 
@@ -173,6 +176,9 @@ function GoodsDetail({
           <MessageSquare className="h-4 w-4" />
           Написать
         </button>
+        <div className="mt-3 flex justify-center">
+          <ReportButton listingId={item.id} />
+        </div>
       </div>
 
       {lightbox && (
@@ -236,7 +242,7 @@ function GoodsDetail({
 interface GoodsScreenProps {
   onOpenCabinet: () => void;
   onOpenNotifications?: () => void;
-  onOpenChat: (payload: { name: string; service: string; message?: string }) => void;
+  onOpenChat: (payload: ChatTarget) => void;
 }
 
 function GoodsScreen({
@@ -250,6 +256,7 @@ function GoodsScreen({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | GoodsKind>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -312,18 +319,38 @@ function GoodsScreen({
 
   if (selected) {
     return (
-      <GoodsDetail
-        item={selected}
-        index={items.findIndex((item) => item.id === selected.id)}
-        onBack={() => setSelectedId(null)}
-        onWrite={(item) =>
-          onOpenChat({
-            name: user ? "Продавец" : "Автор объявления",
-            service: item.title,
-            message: `Здравствуйте! Интересует: ${item.title}`,
-          })
-        }
-      />
+      <>
+        <GoodsDetail
+          item={selected}
+          index={items.findIndex((item) => item.id === selected.id)}
+          onBack={() => setSelectedId(null)}
+          onWrite={(item) => {
+            if (!user) {
+              setAuthOpen(true);
+              return;
+            }
+            void (async () => {
+              const message = `Здравствуйте! Интересует: ${item.title}`;
+              const chatId = await startChat({
+                userId: user.id,
+                peerId: item.ownerId,
+                listingId: item.id,
+                listingTitle: item.title,
+                peerName: "Автор объявления",
+                message,
+                city: item.city,
+              });
+              onOpenChat({
+                chatId,
+                name: "Автор объявления",
+                service: item.title,
+                message,
+              });
+            })();
+          }}
+        />
+        <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      </>
     );
   }
 
@@ -430,7 +457,6 @@ function GoodsScreen({
               description={item.category || item.city}
               price={item.price}
               badge={item.kind === "service" ? "Услуга" : "Товар"}
-              verified
               tags={[item.city]}
               surface="#f2f2ef"
               ariaLabel={`Открыть ${item.title}`}
@@ -464,4 +490,4 @@ function GoodsScreen({
   );
 }
 
-export { GoodsScreen };
+export { GoodsScreen, GoodsDetail };

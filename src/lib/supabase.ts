@@ -29,6 +29,9 @@ export interface ListingRow {
 
 export interface ChatRow {
   id: string;
+  owner_id: string | null;
+  peer_id: string | null;
+  listing_id: string | null;
   initials: string;
   name: string;
   service: string;
@@ -43,6 +46,7 @@ export interface ChatRow {
 export interface MessageRow {
   id: string;
   chat_id: string;
+  sender_id: string | null;
   out: boolean;
   text: string;
   read: boolean;

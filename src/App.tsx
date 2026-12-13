@@ -13,8 +13,10 @@ import { ChatsScreen } from "@/components/chats-screen";
 import { GoodsScreen } from "@/components/goods-screen";
 import { MarketplaceScreen } from "@/components/marketplace-screen";
 import { NotificationsScreen } from "@/components/notifications-screen";
+import { CookieBanner, LegalScreen } from "@/components/legal-screen";
 import { ServiceSearch } from "@/components/service-search";
 import { cn } from "@/lib/utils";
+import type { ChatTarget } from "@/lib/chat";
 
 type Tab = "search" | "chats" | "goods" | "cabinet" | "estate" | "auto";
 
@@ -32,12 +34,12 @@ export default function App() {
   const [role, setRole] = useState<AccountRole>("performer");
   const [navHidden, setNavHidden] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [chatRequest, setChatRequest] = useState<{
-    name: string;
-    service: string;
-    message?: string;
-    nonce: number;
-  } | null>(null);
+  const [legalDoc, setLegalDoc] = useState<"terms" | "privacy" | "cookies" | null>(
+    null
+  );
+  const [chatRequest, setChatRequest] = useState<
+    (ChatTarget & { nonce: number }) | null
+  >(null);
 
   const isAccount = tab === "cabinet";
   const isMarket = tab === "estate" || tab === "auto";
@@ -147,6 +149,10 @@ export default function App() {
             setNotificationsOpen(true);
             setNavHidden(true);
           }}
+          onOpenLegal={(doc) => {
+            setLegalDoc(doc);
+            setNavHidden(true);
+          }}
         />
       )}
 
@@ -155,7 +161,21 @@ export default function App() {
           kind={tab === "estate" ? "estate" : "auto"}
           onClose={() => go("search")}
           onOpenCabinet={() => go("cabinet")}
+          onOpenChat={(payload) => {
+            setChatRequest({ ...payload, nonce: Date.now() });
+            go("chats");
+          }}
         />
+      )}
+
+      {legalDoc && (
+        <div className="fixed inset-0 z-[80] overflow-y-auto bg-[#f2f2ef]">
+          <LegalScreen doc={legalDoc} onClose={() => setLegalDoc(null)} />
+        </div>
+      )}
+
+      {!legalDoc && !notificationsOpen && (
+        <CookieBanner onOpenPrivacy={() => setLegalDoc("privacy")} />
       )}
 
       {notificationsOpen && (

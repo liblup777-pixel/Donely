@@ -24,6 +24,7 @@ import {
   type MessageRow,
 } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import type { ChatTarget } from "@/lib/chat";
 
 type ChatStatus = "open" | "pending" | "closed";
 type Lang = "ru" | "en" | "tr";
@@ -150,12 +151,7 @@ function timeFromIso(iso: string) {
 interface ChatsScreenProps {
   onClose: () => void;
   onOpenCabinet?: () => void;
-  openTarget?: {
-    name: string;
-    service: string;
-    message?: string;
-    nonce: number;
-  } | null;
+  openTarget?: (ChatTarget & { nonce: number }) | null;
   onOpenTargetHandled?: () => void;
 }
 
@@ -201,17 +197,39 @@ export function ChatsScreen({
         client
           .from("chats")
           .select("*")
-          .eq("owner_id", userId)
+          .or(`owner_id.eq.${userId},peer_id.eq.${userId}`)
           .order("updated_at", { ascending: false }),
         client.from("messages").select("*").order("created_at", { ascending: true }),
       ]);
+      if (cancelled) return;
+
+      const rows = (chatRows as ChatRow[] | null) ?? [];
+      const otherIds = [
+        ...new Set(
+          rows
+            .flatMap((chat) => [chat.owner_id, chat.peer_id])
+            .filter((id): id is string => Boolean(id) && id !== userId)
+        ),
+      ];
+      const nameById = new Map<string, string>();
+      if (otherIds.length > 0) {
+        const { data: profiles } = await client
+          .from("profiles")
+          .select("owner_id, name")
+          .in("owner_id", otherIds);
+        for (const profile of profiles ?? []) {
+          if (profile.owner_id && profile.name) {
+            nameById.set(profile.owner_id, profile.name);
+          }
+        }
+      }
       if (cancelled) return;
 
       const byChat = new Map<string, Message[]>();
       (messageRows as MessageRow[] | null)?.forEach((message) => {
         const list = byChat.get(message.chat_id) ?? [];
         list.push({
-          out: message.out,
+          out: message.sender_id ? message.sender_id === userId : message.out,
           read: message.read,
           text: message.text,
           time: timeFromIso(message.created_at),
@@ -219,13 +237,18 @@ export function ChatsScreen({
         byChat.set(message.chat_id, list);
       });
 
-      const mapped = (chatRows as ChatRow[]).map((chat) => {
+      const mapped = rows.map((chat) => {
         const messages = byChat.get(chat.id) ?? [];
         const last = messages[messages.length - 1];
+        const counterpart =
+          chat.owner_id === userId ? chat.peer_id : chat.owner_id;
+        const isOwner = chat.owner_id === userId;
         return {
           id: chat.id,
           initials: chat.initials,
-          name: chat.name,
+          name: isOwner
+            ? chat.name
+            : nameById.get(counterpart ?? "") ?? "Пользователь Donely",
           service: chat.service,
           city: chat.city,
           status: chat.status as ChatStatus,
@@ -274,6 +297,12 @@ export function ChatsScreen({
 
   useEffect(() => {
     if (!openTarget) return;
+    if (openTarget.chatId) {
+      setActiveId(openTarget.chatId);
+      setSyncTick((tick) => tick + 1);
+      onOpenTargetHandled?.();
+      return;
+    }
     const time = new Date().toLocaleTimeString("ru-RU", {
       hour: "2-digit",
       minute: "2-digit",
@@ -443,7 +472,13 @@ export function ChatsScreen({
     if (supabase && userId) {
       supabase
         .from("messages")
-        .insert({ chat_id: chatId, out: true, text, read: false })
+        .insert({
+          chat_id: chatId,
+          sender_id: userId,
+          out: true,
+          text,
+          read: false,
+        })
         .then(() => undefined);
       supabase
         .from("chats")

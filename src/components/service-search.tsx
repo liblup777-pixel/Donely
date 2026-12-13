@@ -1,7 +1,7 @@
 "use client";
 
 import { BrandLogo } from "@/components/ui/brand";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Bell,
@@ -29,7 +29,6 @@ import {
   type Action,
 } from "@/components/ui/action-search-bar";
 import { ServiceCard } from "@/components/ui/service-card";
-import { ServiceDetail } from "@/components/ui/service-detail";
 import {
   ServiceFilters,
   countActiveFilters,
@@ -37,12 +36,17 @@ import {
   type ServiceFilterState,
 } from "@/components/ui/service-filters";
 import { AppleSelect, PriceSelect } from "@/components/ui/filter-select";
+import { AuthModal } from "@/components/auth-modal";
+import { GoodsDetail } from "@/components/goods-screen";
 import { LocationSelect } from "@/components/ui/location-select";
 import { TariffScreen } from "@/components/tariff-screen";
 import { LanguageSelect } from "@/components/ui/language-select";
-import { districts, formatMoney, prices, providers } from "@/lib/providers";
+import { districts, prices } from "@/lib/providers";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
-import { defaultLocation } from "@/lib/locations";
+import { defaultLocation, locationLabel } from "@/lib/locations";
+import { useAuth } from "@/lib/auth";
+import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
+import { startChat, type ChatTarget } from "@/lib/chat";
 
 const popular: Action[] = [
   {
@@ -263,6 +267,24 @@ const clusterServices: Action[] = clusters.flatMap((cluster, clusterIndex) =>
 
 const services: Action[] = [...popular, ...clusterServices];
 
+const fallbackPhoto =
+  "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80";
+
+interface ServiceListing {
+  id: string;
+  ownerId: string | null;
+  title: string;
+  price: string;
+  priceValue: number | null;
+  city: string;
+  category: string;
+  description: string;
+  photos: string[];
+  image: string;
+  unit: string;
+  features: string[];
+}
+
 function plural(count: number, one: string, few: string, many: string) {
   const mod10 = count % 10;
   const mod100 = count % 100;
@@ -275,11 +297,7 @@ function plural(count: number, one: string, few: string, many: string) {
 interface ServiceSearchProps {
   onOpenCabinet?: () => void;
   onOpenNotifications?: () => void;
-  onOpenChat?: (payload: {
-    name: string;
-    service: string;
-    message?: string;
-  }) => void;
+  onOpenChat?: (payload: ChatTarget) => void;
 }
 
 function ServiceSearch({
@@ -297,6 +315,61 @@ function ServiceSearch({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tariffOpen, setTariffOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [serviceListings, setServiceListings] = useState<ServiceListing[]>([]);
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const client = supabase;
+    let cancelled = false;
+    const load = async () => {
+      const { data, error } = await client
+        .from("listings")
+        .select("*")
+        .eq("kind", "service")
+        .order("created_at", { ascending: false });
+      if (cancelled || error || !data) return;
+      setServiceListings(
+        (data as ListingRow[]).map((row) => {
+          const details = (row.details ?? {}) as Record<string, unknown>;
+          const photos = (row.photos ?? []).filter(Boolean);
+          const features = Array.isArray(details.features)
+            ? (details.features as string[])
+            : [];
+          return {
+            id: row.id,
+            ownerId: row.owner_id,
+            title: row.title,
+            price: row.price
+              ? `€${row.price.toLocaleString("ru-RU")}`
+              : "Цена по договорённости",
+            priceValue: row.price,
+            city: row.city,
+            category: (details.category as string) ?? "",
+            description: row.description ?? "",
+            photos,
+            image: photos[0] ?? fallbackPhoto,
+            unit: (details.unit as string) ?? "",
+            features,
+          } satisfies ServiceListing;
+        })
+      );
+    };
+    void load();
+    const channel = client
+      .channel("search-service-listings")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "listings" },
+        () => void load()
+      )
+      .subscribe();
+    return () => {
+      cancelled = true;
+      void client.removeChannel(channel);
+    };
+  }, []);
 
   const updateFilters = (patch: Partial<ServiceFilterState>) =>
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -306,50 +379,30 @@ function ServiceSearch({
     updateFilters({ district: value });
   };
 
-  const selected = providers.find((provider) => provider.id === selectedId);
+  const selected = serviceListings.find((item) => item.id === selectedId);
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    const exactService = services.find(
-      (service) => service.label.toLowerCase() === normalized
-    )?.label;
+    const districtLabel =
+      filters.district === "all" ? null : locationLabel(filters.district);
 
-    return providers
-      .filter((provider) => {
-        if (exactService && provider.service !== exactService) return false;
-
-        if (
-          !exactService &&
-          normalized &&
-          !`${provider.name} ${provider.service}`
-            .toLowerCase()
-            .includes(normalized)
-        ) {
-          return false;
-        }
-
-        if (filters.district !== "all" && provider.district !== filters.district) {
-          return false;
-        }
-        if (filters.minPrice && provider.price < filters.minPrice) return false;
-        if (filters.maxPrice && provider.price > filters.maxPrice) return false;
-        if (filters.tag !== "all" && !provider.tags.includes(filters.tag)) {
-          return false;
-        }
-        if (filters.gender !== "all" && provider.gender !== filters.gender) {
-          return false;
-        }
-        if (filters.format !== "all" && provider.format !== filters.format) {
-          return false;
-        }
-        if (filters.minRating && provider.rating < filters.minRating) {
-          return false;
-        }
-
-        return true;
-      })
-      .sort((a, b) => a.distance - b.distance);
-  }, [query, filters]);
+    return serviceListings.filter((item) => {
+      if (districtLabel && item.city !== districtLabel) return false;
+      if (filters.minPrice && (item.priceValue ?? 0) < filters.minPrice) {
+        return false;
+      }
+      if (filters.maxPrice && (item.priceValue ?? 0) > filters.maxPrice) {
+        return false;
+      }
+      if (filters.tag !== "all" && !item.features.includes(filters.tag)) {
+        return false;
+      }
+      if (!normalized) return true;
+      return `${item.title} ${item.city} ${item.category} ${item.description}`
+        .toLowerCase()
+        .includes(normalized);
+    });
+  }, [serviceListings, query, filters]);
 
   const activeCount = countActiveFilters(filters);
   const activeFilters = activeCount > 0;
@@ -483,26 +536,18 @@ function ServiceSearch({
 
       {filtered.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
-          {filtered.map((provider) => (
+          {filtered.map((item) => (
             <ServiceCard
-              key={provider.id}
-              imageUrl={provider.imageUrl}
-              service={provider.service}
-              person={provider.name}
-              meta={`${
-                provider.online
-                  ? "онлайн"
-                  : `${provider.distance.toLocaleString("ru-RU")} км`
-              } · ${provider.metro}`}
-              price={`от ${formatMoney(provider.price)}`}
-              rating={provider.rating.toFixed(1)}
-              themeColor={provider.themeColor}
-              verified={provider.verified}
-              tags={[
-                provider.format === "group" ? "Группа" : "Индивидуально",
-                provider.online ? "Онлайн" : "Выезд",
-              ]}
-              onOpen={() => setSelectedId(provider.id)}
+              key={item.id}
+              imageUrl={item.image}
+              service={item.title}
+              person={item.category || "Частный специалист"}
+              meta={item.city}
+              price={item.price}
+              rating=""
+              themeColor="150 42% 26%"
+              tags={[item.category, item.unit].filter(Boolean) as string[]}
+              onOpen={() => setSelectedId(item.id)}
             />
           ))}
         </div>
@@ -510,14 +555,16 @@ function ServiceSearch({
         <div className="col-span-2 flex flex-col items-center rounded-xl border border-dashed px-4 py-12 text-center">
           <SearchX className="h-6 w-6 text-muted-foreground" />
           <div className="mt-3 text-sm font-semibold">
-            {providers.length === 0 ? "Пока нет исполнителей" : "Ничего не нашлось"}
+            {serviceListings.length === 0
+              ? "Пока нет исполнителей"
+              : "Ничего не нашлось"}
           </div>
           <div className="mt-1 text-sm text-muted-foreground">
-            {providers.length === 0
-              ? "Как только исполнители зарегистрируются, они появятся здесь."
+            {serviceListings.length === 0
+              ? "Как только исполнители зарегистрируются, они появятся здесь. Выложите услугу в кабинете — и вас найдут."
               : "Попробуйте изменить запрос, район или цену"}
           </div>
-          {providers.length > 0 && (
+          {serviceListings.length > 0 && (
             <button
               type="button"
               onClick={resetFilters}
@@ -530,11 +577,50 @@ function ServiceSearch({
       )}
 
       {selected && (
-        <ServiceDetail
-          provider={selected}
-          onClose={() => setSelectedId(null)}
-          onOpenChat={onOpenChat}
-        />
+        <>
+          <GoodsDetail
+            item={{
+              id: selected.id,
+              ownerId: selected.ownerId,
+              kind: "service",
+              title: selected.title,
+              price: selected.price,
+              city: selected.city,
+              category: selected.category,
+              description: selected.description,
+              photos: selected.photos,
+              image: selected.image,
+              unit: selected.unit,
+            }}
+            index={0}
+            onBack={() => setSelectedId(null)}
+            onWrite={(item) => {
+              if (!user) {
+                setAuthOpen(true);
+                return;
+              }
+              void (async () => {
+                const message = `Здравствуйте! Интересует: ${item.title}`;
+                const chatId = await startChat({
+                  userId: user.id,
+                  peerId: item.ownerId,
+                  listingId: item.id,
+                  listingTitle: item.title,
+                  peerName: "Автор объявления",
+                  message,
+                  city: item.city,
+                });
+                onOpenChat?.({
+                  chatId,
+                  name: "Автор объявления",
+                  service: item.title,
+                  message,
+                });
+              })();
+            }}
+          />
+          <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+        </>
       )}
 
       <TariffScreen open={tariffOpen} onClose={() => setTariffOpen(false)} />

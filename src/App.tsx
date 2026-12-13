@@ -4,23 +4,26 @@ import {
   Car,
   MessageSquare,
   Search,
+  ShoppingBag,
   User,
 } from "lucide-react";
 
 import { AccountScreen, type AccountRole } from "@/components/account-screen";
 import { ChatsScreen } from "@/components/chats-screen";
+import { GoodsScreen } from "@/components/goods-screen";
 import { MarketplaceScreen } from "@/components/marketplace-screen";
 import { NotificationsScreen } from "@/components/notifications-screen";
 import { ServiceSearch } from "@/components/service-search";
 import { cn } from "@/lib/utils";
 
-type Tab = "search" | "chats" | "cabinet" | "estate" | "auto";
+type Tab = "search" | "chats" | "goods" | "cabinet" | "estate" | "auto";
 
 const tabs: Array<{ id: Tab; label: string; icon: typeof Search }> = [
   { id: "search", label: "Поиск", icon: Search },
   { id: "chats", label: "Чаты", icon: MessageSquare },
+  { id: "goods", label: "Товары", icon: ShoppingBag },
   { id: "cabinet", label: "Кабинет", icon: User },
-  { id: "estate", label: "Недвижимость", icon: Building2 },
+  { id: "estate", label: "Жильё", icon: Building2 },
   { id: "auto", label: "Авто", icon: Car },
 ];
 
@@ -117,6 +120,22 @@ export default function App() {
           openTarget={chatRequest}
           onOpenTargetHandled={() => setChatRequest(null)}
         />
+      )}
+
+      {tab === "goods" && (
+        <div className="pb-24">
+          <GoodsScreen
+            onOpenCabinet={() => go("cabinet")}
+            onOpenNotifications={() => {
+              setNotificationsOpen(true);
+              setNavHidden(true);
+            }}
+            onOpenChat={(payload) => {
+              setChatRequest({ ...payload, nonce: Date.now() });
+              go("chats");
+            }}
+          />
+        </div>
       )}
 
       {isAccount && (

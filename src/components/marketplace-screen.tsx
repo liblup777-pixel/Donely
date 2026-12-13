@@ -72,6 +72,7 @@ function ListingCard({
       description={listing.meta}
       price={listing.price}
       badge={listing.badge}
+      verified
       tags={listing.tags}
       surface="#f2f2ef"
       ariaLabel={`Открыть ${listing.name}`}

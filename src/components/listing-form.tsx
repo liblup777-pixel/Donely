@@ -15,16 +15,29 @@ import {
   X,
 } from "lucide-react";
 
+import { useAuth } from "@/lib/auth";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
-const categories = [
+const serviceCategories = [
   "Ремонт и быт",
   "Красота и здоровье",
   "Обучение",
   "Клининг",
   "IT и дизайн",
   "Транспорт",
-  "Недвижимость",
+  "Фото и видео",
+  "Другое",
+];
+
+const productCategories = [
+  "Электроника",
+  "Мебель и интерьер",
+  "Одежда и аксессуары",
+  "Дом и сад",
+  "Детские товары",
+  "Спорт и отдых",
+  "Автотовары",
   "Другое",
 ];
 
@@ -39,7 +52,7 @@ const cities = [
   "Фамагуста",
 ];
 
-const units = [
+const serviceUnits = [
   "за услугу",
   "за час",
   "за выезд",
@@ -47,6 +60,8 @@ const units = [
   "за м²",
   "за месяц",
 ];
+
+const productUnits = ["за штуку", "за комплект", "за набор", "за кг", "за пару"];
 
 const features = [
   "Выезд к клиенту",
@@ -156,15 +171,25 @@ function Toggle({
   );
 }
 
-export function ListingForm({ onClose }: { onClose: () => void }) {
+export function ListingForm({
+  onClose,
+  initialKind = "service",
+  onPublished,
+}: {
+  onClose: () => void;
+  initialKind?: "service" | "product";
+  onPublished?: () => void;
+}) {
+  const { user } = useAuth();
   const photoInput = useRef<HTMLInputElement>(null);
-  const [kind, setKind] = useState<"service" | "product">("service");
+  const [kind, setKind] = useState<"service" | "product">(initialKind);
+  const [saving, setSaving] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
   const [category, setCategory] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-  const [unit, setUnit] = useState(units[0]);
+  const [unit, setUnit] = useState(serviceUnits[0]);
   const [negotiable, setNegotiable] = useState(false);
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
@@ -172,17 +197,19 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([
     "Выезд к клиенту",
   ]);
+
+  const units = kind === "service" ? serviceUnits : productUnits;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [published, setPublished] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
 
   const readPhotos = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []).slice(0, 8 - photos.length);
+    const files = Array.from(event.target.files || []).slice(0, 30 - photos.length);
     files.forEach((file) => {
       const reader = new FileReader();
       reader.onload = () => {
         if (typeof reader.result === "string") {
-          setPhotos((prev) => [...prev, reader.result as string].slice(0, 8));
+          setPhotos((prev) => [...prev, reader.result as string].slice(0, 30));
           setErrors((prev) => ({ ...prev, photos: "" }));
         }
       };
@@ -218,8 +245,58 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
     return Object.keys(next).length === 0;
   };
 
-  const publish = () => {
+  const publish = async () => {
     if (!validate()) return;
+    if (!user || !supabase) {
+      setErrors((prev) => ({
+        ...prev,
+        form: "Войдите в аккаунт, чтобы опубликовать объявление.",
+      }));
+      return;
+    }
+    setErrors((prev) => ({ ...prev, form: "" }));
+
+    setSaving(true);
+    const { count } = await supabase
+      .from("listings")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", user.id);
+    if ((count ?? 0) >= 20) {
+      setSaving(false);
+      setErrors((prev) => ({
+        ...prev,
+        form: "Достигнут лимит Business — 20 объявлений. Удалите лишние, чтобы добавить новое.",
+      }));
+      return;
+    }
+
+    const { error } = await supabase.from("listings").insert({
+      owner_id: user.id,
+      kind: kind === "service" ? "service" : "goods",
+      deal: "sell",
+      title: title.trim(),
+      city: city,
+      address: district.trim() || null,
+      price: Number(price.replace(/\s/g, "")) || null,
+      description: description.trim(),
+      photos,
+      details: {
+        category,
+        unit,
+        features: selectedFeatures,
+        negotiable,
+      },
+      contacts: { phone },
+    });
+    setSaving(false);
+    if (error) {
+      setErrors((prev) => ({
+        ...prev,
+        form: `Не удалось сохранить: ${error.message}`,
+      }));
+      return;
+    }
+    onPublished?.();
     setPublished(true);
   };
 
@@ -245,7 +322,7 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
             Объявление опубликовано
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-[#77746d]">
-            Мы проверим данные и покажем объявление в поиске в течение 15 минут.
+            Оно уже доступно всем на вкладке «Товары и услуги».
           </p>
           <div className="mt-5 rounded-2xl bg-[#f7f6f2] p-3.5 text-left">
             <div className="flex items-center justify-between gap-2">
@@ -316,7 +393,12 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
                 <button
                   key={value}
                   type="button"
-                  onClick={() => setKind(value)}
+                  onClick={() => {
+                    setKind(value);
+                    setUnit(
+                      value === "service" ? serviceUnits[0] : productUnits[0]
+                    );
+                  }}
                   className={cn(
                     "h-8 rounded-[9px] px-3.5 text-xs font-semibold transition",
                     kind === value
@@ -340,7 +422,7 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
             <Section
               step={1}
               title="Фотографии"
-              hint="До 8 фото. Первое станет обложкой."
+              hint="До 30 фото. Первое станет обложкой."
             >
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {photos.map((src, index) => (
@@ -369,7 +451,7 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
                   </div>
                 ))}
 
-                {photos.length < 8 && (
+                {photos.length < 30 && (
                   <button
                     type="button"
                     onClick={() => photoInput.current?.click()}
@@ -378,7 +460,7 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
                     <ImagePlus className="h-5 w-5" />
                     <span className="text-[10.5px] font-semibold">Добавить</span>
                     <span className="text-[9.5px] text-[#a3a099]">
-                      {photos.length}/8
+                      {photos.length}/30
                     </span>
                   </button>
                 )}
@@ -417,7 +499,10 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
                       )}
                     >
                       <option value="">Выберите категорию</option>
-                      {categories.map((item) => (
+                      {(kind === "service"
+                        ? serviceCategories
+                        : productCategories
+                      ).map((item) => (
                         <option key={item} value={item}>
                           {item}
                         </option>
@@ -457,7 +542,7 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
                     setDescription(event.target.value.slice(0, 600));
                     setErrors((prev) => ({ ...prev, description: "" }));
                   }}
-                  placeholder="Опишите услугу или товар: что входит, как проходит работа, что важно знать клиенту."
+                  placeholder={kind === "service" ? "Опишите услугу: что входит, как проходит работа, что важно знать клиенту." : "Опишите товар: состояние, комплектация, размеры, причину продажи."}
                   className="min-h-[132px] w-full resize-y rounded-xl border border-[#dcd9d3] bg-white px-3 py-2.5 text-[14px] leading-relaxed outline-none transition placeholder:text-[#a3a099] focus:border-[#9fbfae] focus:ring-2 focus:ring-[#1f4d36]/10"
                 />
               </Field>
@@ -617,7 +702,13 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="flex-none border-t border-[#e4e2dc] bg-white/95 px-4 py-3 backdrop-blur md:px-6">
-        <div className="mx-auto flex max-w-3xl items-center gap-2">
+        <div className="mx-auto max-w-3xl">
+          {errors.form && (
+            <p className="mb-2 rounded-xl bg-[#fdecea] px-3 py-2 text-[12px] text-[#b42318]">
+              {errors.form}
+            </p>
+          )}
+          <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={saveDraft}
@@ -627,11 +718,13 @@ export function ListingForm({ onClose }: { onClose: () => void }) {
           </button>
           <button
             type="button"
-            onClick={publish}
-            className="h-11 flex-1 rounded-xl bg-[#1f4d36] text-[14px] font-semibold text-white shadow-[0_10px_20px_-12px_rgba(31,77,54,0.9)] transition hover:bg-[#173a29]"
+            onClick={() => void publish()}
+            disabled={saving}
+            className="h-11 flex-1 rounded-xl bg-[#1f4d36] text-[14px] font-semibold text-white shadow-[0_10px_20px_-12px_rgba(31,77,54,0.9)] transition hover:bg-[#173a29] disabled:opacity-60"
           >
-            Опубликовать объявление
+            {saving ? "Публикуем…" : "Опубликовать объявление"}
           </button>
+          </div>
         </div>
       </div>
     </div>

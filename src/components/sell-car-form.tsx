@@ -108,13 +108,13 @@ export function SellCarForm({
   const addPhotos = (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []).slice(
       0,
-      Math.max(0, 5 - photos.length)
+      Math.max(0, 30 - photos.length)
     );
     files.forEach((file) => {
       const reader = new FileReader();
       reader.onload = () => {
         if (typeof reader.result === "string") {
-          setPhotos((prev) => [...prev, reader.result as string].slice(0, 5));
+          setPhotos((prev) => [...prev, reader.result as string].slice(0, 30));
         }
       };
       reader.readAsDataURL(file);
@@ -403,7 +403,7 @@ export function SellCarForm({
       <div className="mt-3">
         <div className="mb-1.5 flex items-center justify-between text-[11.5px] font-semibold text-[#55524c]">
           <span>Фотографии</span>
-          <span className="font-normal text-[#8a877f]">{photos.length}/5</span>
+          <span className="font-normal text-[#8a877f]">{photos.length}/30</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {photos.map((src, index) => (
@@ -433,7 +433,7 @@ export function SellCarForm({
               )}
             </div>
           ))}
-          {photos.length < 5 && (
+          {photos.length < 30 && (
             <label className="flex h-[74px] w-[74px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-[#c9c6bf] bg-[#f7f6f2] text-[#77746d] hover:border-[#1f4d36]/40">
               <ImagePlus className="h-5 w-5" />
               <span className="text-[9.5px] font-semibold">Добавить</span>

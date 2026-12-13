@@ -15,7 +15,9 @@ import {
   Pencil,
   Phone,
   Plus,
-  UserPlus,
+  ShieldCheck,
+  Store,
+  Wrench,
   X,
 } from "lucide-react";
 
@@ -425,6 +427,11 @@ function AccountScreen({
   onOpenNotifications,
 }: AccountScreenProps) {
   const [showForm, setShowForm] = useState(false);
+  const [postKind, setPostKind] = useState<"service" | "product" | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [listingsCount, setListingsCount] = useState(0);
+  const [myPhotosCount, setMyPhotosCount] = useState(0);
+  const [statsTick, setStatsTick] = useState(0);
   const { email, signOut, ready, user } = useAuth();
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
   const userId = user?.id ?? null;
@@ -476,6 +483,33 @@ function AccountScreen({
     };
   }, [userId, user]);
 
+  useEffect(() => {
+    if (!userId || !supabase) {
+      setListingsCount(0);
+      setMyPhotosCount(0);
+      return;
+    }
+    let active = true;
+    (async () => {
+      const { data } = await supabase
+        .from("listings")
+        .select("photos")
+        .eq("owner_id", userId);
+      if (!active) return;
+      setListingsCount(data?.length ?? 0);
+      setMyPhotosCount(
+        (data ?? []).reduce(
+          (total, row) =>
+            total + (Array.isArray(row.photos) ? row.photos.length : 0),
+          0
+        )
+      );
+    })();
+    return () => {
+      active = false;
+    };
+  }, [userId, statsTick]);
+
   const saveProfile = async (targetRole: AccountRole, next: Profile) => {
     setProfiles((prev) => ({ ...prev, [targetRole]: next }));
     if (!userId || !supabase) return;
@@ -508,7 +542,13 @@ function AccountScreen({
   };
 
   if (showForm) {
-    return <ListingForm onClose={() => setShowForm(false)} />;
+    return (
+      <ListingForm
+        onClose={() => setShowForm(false)}
+        initialKind={postKind ?? "service"}
+        onPublished={() => setStatsTick((tick) => tick + 1)}
+      />
+    );
   }
 
   return (
@@ -547,22 +587,17 @@ function AccountScreen({
             </h1>
             <p className="mt-2 text-[13.5px] text-[#77746d]">
               {isPerformer
-                ? "Управляйте записями, ценами и подпиской"
-                : "Бронирования, диалоги и избранные мастера"}
+                ? "Ваш профиль, объявления и статистика"
+                : "Объявления, бронирования и диалоги"}
             </p>
           </div>
           <button
             type="button"
-            onClick={isPerformer ? () => setShowForm(true) : onSearch}
-            className={cn(
-              "inline-flex h-[42px] items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold",
-              isPerformer
-                ? "bg-[#1f4d36] text-white shadow-[0_8px_18px_-10px_rgba(31,77,54,0.8)]"
-                : "border border-[#dcd9d3] bg-white text-[#171717]"
-            )}
+            onClick={() => setPickerOpen(true)}
+            className="inline-flex h-[42px] items-center gap-1.5 rounded-full bg-[#1f4d36] px-4 text-[13.5px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(31,77,54,0.8)]"
           >
-            {isPerformer ? <Plus className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-            {isPerformer ? "Новая запись" : "Найти мастера"}
+            <Plus className="h-4 w-4" />
+            Выложить объявление
           </button>
         </div>
 
@@ -604,6 +639,52 @@ function AccountScreen({
           profile={profiles[role]}
           onSave={(next) => void saveProfile(role, next)}
         />
+
+        <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[14px] font-bold tracking-tight">Статистика</h2>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#e6efe9] px-2 py-0.5 text-[10.5px] font-bold text-[#1f4d36]">
+              <ShieldCheck className="h-3 w-3" />
+              Business
+            </span>
+          </div>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">
+              <div className="text-[11px] text-[#8a877f]">Объявления</div>
+              <div className="mt-0.5 text-lg font-bold leading-none">
+                {listingsCount}
+                <span className="text-[11.5px] font-medium text-[#a3a099]">
+                  {" "}
+                  / 20
+                </span>
+              </div>
+            </div>
+            <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">
+              <div className="text-[11px] text-[#8a877f]">Фотографии</div>
+              <div className="mt-0.5 text-lg font-bold leading-none">
+                {myPhotosCount}
+                <span className="text-[11.5px] font-medium text-[#a3a099]">
+                  {" "}
+                  всего
+                </span>
+              </div>
+            </div>
+          </div>
+          <ul className="mt-2.5 grid gap-1.5 text-[11.5px] text-[#77746d]">
+            <li className="flex items-center gap-1.5">
+              <Check className="h-3 w-3 text-[#1f4d36]" />
+              До 20 объявлений и 30 фото в каждом
+            </li>
+            <li className="flex items-center gap-1.5">
+              <Check className="h-3 w-3 text-[#1f4d36]" />
+              Бейдж «Проверен» и приоритет в поиске
+            </li>
+            <li className="flex items-center gap-1.5">
+              <Check className="h-3 w-3 text-[#1f4d36]" />
+              Бесплатно, пока оплата не подключена
+            </li>
+          </ul>
+        </section>
 
         <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-3.5">
           {email ? (
@@ -699,6 +780,84 @@ function AccountScreen({
           Данные обновлены только что
         </div>
       </div>
+
+      {pickerOpen && (
+        <div
+          className="fixed inset-0 z-[75] flex items-end justify-center bg-black/40 p-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:items-center"
+          onClick={() => setPickerOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white p-4 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.5)]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold tracking-tight">
+                  Что выложить?
+                </h2>
+                <p className="mt-1 text-[12.5px] text-[#77746d]">
+                  Товар или услугу — выберите и заполните форму.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPickerOpen(false)}
+                aria-label="Закрыть"
+                className="grid h-8 w-8 place-items-center rounded-full border border-[#e6e4df] bg-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-3 grid gap-2">
+              {(
+                [
+                  {
+                    kind: "product" as const,
+                    icon: Store,
+                    title: "Товар",
+                    text: "Техника, мебель, одежда, детские вещи и другое",
+                  },
+                  {
+                    kind: "service" as const,
+                    icon: Wrench,
+                    title: "Услуга",
+                    text: "Ремонт, уборка, красота, обучение и другое",
+                  },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.kind}
+                    type="button"
+                    onClick={() => {
+                      setPostKind(item.kind);
+                      setPickerOpen(false);
+                      setShowForm(true);
+                    }}
+                    className="flex items-center gap-3 rounded-2xl border border-[#eae8e3] bg-[#f7f6f2] px-3 py-3 text-left transition hover:border-[#1f4d36]/40"
+                  >
+                    <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[#e6efe9] text-[#1f4d36]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[13.5px] font-bold">
+                        {item.title}
+                      </span>
+                      <span className="mt-0.5 block text-[11.5px] leading-snug text-[#77746d]">
+                        {item.text}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-center text-[10.5px] text-[#a3a099]">
+              Бесплатно · до 20 объявлений и 30 фото в каждом
+            </p>
+          </div>
+        </div>
+      )}
 
       <AuthModal
         open={authOpen}

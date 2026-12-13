@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowUpRight, Star } from "lucide-react";
 
+import { thumbnail } from "@/lib/thumbnail";
 import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { cn } from "@/lib/utils";
 
@@ -100,7 +101,7 @@ export function NotchedProjectCard({
     if (preview === null || !photos) return;
     for (const neighbor of [index - 1, index + 1]) {
       const url = photos[neighbor];
-      if (url && !url.startsWith("data:")) new Image().src = url;
+      if (url && !url.startsWith("data:")) new Image().src = thumbnail(url);
     }
   }, [photos, index, preview]);
 
@@ -119,10 +120,13 @@ export function NotchedProjectCard({
       <div className="relative">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] bg-[#e9e8e4]">
           <img
-            src={photos?.[index] || image}
+            loading="lazy"
+            decoding="async"
+            src={thumbnail(photos?.[index] || image)}
             onError={event => {
-              if (event.currentTarget.getAttribute("src") !== image) {
-                event.currentTarget.src = image;
+              const original = photos?.[index] || image;
+              if (event.currentTarget.getAttribute("src") !== original) {
+                event.currentTarget.src = original;
               }
             }}
             alt={screen ? "" : imageAlt || title}

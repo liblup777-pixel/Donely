@@ -1,90 +1,74 @@
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 
-const MAX_SIDE = 1600;
-const QUALITY = 0.82;
-const BUCKET = "photos";
+function encode(
+  image: ImageBitmap | HTMLImageElement,
+  side: number,
+  quality: number,
+) {
+  const scale = Math.min(1, side / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("encode"))),
+      "image/jpeg",
+      quality,
+    ),
+  );
+}
 
-/**
- * Downscale a photo in the browser before uploading. A 4–8 MB phone picture
- * becomes a few hundred kilobytes, which keeps listings fast and the storage
- * bucket small.
- */
-async function compress(file: File): Promise<Blob> {
-  if (!file.type.startsWith("image/")) return file;
-
+async function resize(file: File) {
+  const url = URL.createObjectURL(file);
+  let image: ImageBitmap | HTMLImageElement | undefined;
   try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) return file;
-    context.drawImage(bitmap, 0, 0, width, height);
-    bitmap.close?.();
-
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", QUALITY)
-    );
-    return blob ?? file;
-  } catch {
-    return file;
+    try {
+      image = await createImageBitmap(file);
+    } catch {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      image = img;
+    }
+    return await Promise.all([
+      encode(image, 1600, 0.82),
+      encode(image, 480, 0.74),
+    ]);
+  } finally {
+    URL.revokeObjectURL(url);
+    if (image && "close" in image) image.close();
   }
 }
 
-function fileToDataUrl(file: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () =>
-      typeof reader.result === "string"
-        ? resolve(reader.result)
-        : reject(new Error("read_failed"));
-    reader.onerror = () => reject(reader.error ?? new Error("read_failed"));
-    reader.readAsDataURL(file);
-  });
-}
-
-/**
- * Uploads photos to Supabase Storage and returns public URLs.
- * If storage is unavailable the file is inlined as a data URL so posting an ad
- * never silently loses the picture.
- */
 export async function uploadPhotos(
   files: File[],
-  ownerId: string | null
+  owner: string | null,
 ): Promise<string[]> {
-  const urls: string[] = [];
-
+  const uploaded: string[] = [];
+  if (!supabase || !owner) return uploaded;
+  const bucket = supabase.storage.from("photos");
   for (const file of files) {
-    const blob = await compress(file);
-
-    if (isSupabaseConfigured && supabase && ownerId) {
-      const ext = blob.type === "image/png" ? "png" : "jpg";
-      const path = `${ownerId}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
-        contentType: blob.type || "image/jpeg",
+    try {
+      const [full, small] = await resize(file);
+      const path = owner + "/" + crypto.randomUUID();
+      const options = {
+        contentType: "image/jpeg",
         cacheControl: "31536000",
         upsert: false,
-      });
-
-      if (!error) {
-        const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-        if (data.publicUrl) {
-          urls.push(data.publicUrl);
-          continue;
-        }
-      }
-    }
-
-    try {
-      urls.push(await fileToDataUrl(blob));
+      };
+      const preview = await bucket.upload(path + ".thumb.jpg", small, options);
+      if (preview.error) continue;
+      const result = await bucket.upload(path + ".jpg", full, options);
+      if (!result.error)
+        uploaded.push(bucket.getPublicUrl(path + ".jpg").data.publicUrl);
     } catch {
-      // skip an unreadable file
+      /* The form reports partial uploads and preserves successful files. */
     }
   }
-
-  return urls;
+  return uploaded;
 }

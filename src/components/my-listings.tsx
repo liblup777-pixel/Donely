@@ -1,3 +1,5 @@
+import { thumbnail } from "@/lib/thumbnail";
+import { invalidateFeed } from "@/lib/listing-feed";
 import { useState } from "react";
 import { Eye, ImageIcon, MessageCircle, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { ListingForm } from "@/components/listing-form";
@@ -31,6 +33,7 @@ export function MyListings({ items, ownerId, refresh }: {
       setFailed(true);
       return;
     }
+    invalidateFeed();
     setConfirmId(null);
     refresh();
   }
@@ -58,7 +61,7 @@ export function MyListings({ items, ownerId, refresh }: {
           <li key={item.id} className="py-3 last:pb-0">
             <div className="flex items-center gap-3">
               {item.photos?.[0] ? (
-                <img alt="" loading="lazy" src={item.photos[0]} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+                <img alt="" loading="lazy" src={thumbnail(item.photos[0])} onError={e => { if (e.currentTarget.getAttribute("src") !== item.photos![0]) e.currentTarget.src = item.photos![0]!; }} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
               ) : (
                 <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-[#f7f6f2]"><ImageIcon /></div>
               )}

@@ -211,6 +211,7 @@ export function ListingForm({
       setPhotos((prev) => [...prev, ...urls].slice(0, 30));
       setErrors((prev) => ({ ...prev, photos: "" }));
     }
+    if (urls.length !== files.length) setErrors(prev => ({ ...prev, photos: "Не все фотографии загрузились. Проверьте соединение и добавьте недостающие фото ещё раз." }));
   };
 
   const removePhoto = (index: number) => {

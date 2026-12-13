@@ -56,6 +56,9 @@ interface Chat {
   time: string;
   unread: number;
   messages: Message[];
+  older: boolean;
+  newer: boolean;
+  pageKey: string;
 }
 
 const statusMeta: Record<ChatStatus, { label: string; className: string }> = {
@@ -206,11 +209,12 @@ export function ChatsScreen({
   }, []);
   const [listingFilter, setListingFilter] = useState<string | null>(null);
   const [peers, setPeers] = useState<Peer[]>([]);
+  const [cursor,setCursor] = useState<{anchor:string;direction:"older"|"newer"} | null>(null);
   const [jump, setJump] = useState<{ messageId?: string } | null>(null);
   const thread = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setChats([]); setActiveId(null); setProfileId(null); setPeers([]);
-    setListingFilter(null); setJump(null);
+    setListingFilter(null); setJump(null); setCursor(null);
   }, [userId]);
 
   const peerKey = chats.map(c => c.id).sort().join("|");
@@ -243,30 +247,17 @@ export function ChatsScreen({
     const client = supabase;
     let cancelled = false;
 
-    const history = async () => {
-      const rows: MessageRow[] = [];
-      while (!cancelled) {
-        const { data, error } = await client.from("messages").select("*")
-          .order("created_at").order("id").range(rows.length, rows.length + 499);
-        if (error) throw error;
-        rows.push(...data);
-        if (data.length < 500) break;
-      }
-      return { data: rows };
-    };
     const load = async () => {
-      const [{ data: chatRows, error: chatError }, { data: messageRows }] = await Promise.all([
-        client
-          .from("chats")
-          .select("*")
-          .or(`owner_id.eq.${userId},peer_id.eq.${userId}`)
-          .order("updated_at", { ascending: false }),
-        history(),
+      const anchor = cursor?.anchor ?? jump?.messageId;
+      const direction = cursor?.direction ?? (anchor ? "around" : "latest");
+      const [overview, history] = await Promise.all([
+        client.rpc("chat_overview"),
+        activeId ? client.rpc("chat_page", {room:activeId,anchor:anchor ?? null,direction}) : null,
       ]);
       if (cancelled) return;
-
-      if (chatError) throw chatError;
-      const rows = (chatRows as ChatRow[] | null) ?? [];
+      if (overview.error || history?.error) throw overview.error || history?.error;
+      const rows = overview.data as (ChatRow & {preview:string|null;sent_at:string|null;pending_count:number})[];
+      const messageRows = history?.data?.rows;
       const byChat = new Map<string, Message[]>();
       (messageRows as MessageRow[] | null)?.forEach((message) => {
         const list = byChat.get(message.chat_id) ?? [];
@@ -282,7 +273,7 @@ export function ChatsScreen({
 
       const mapped = rows.map((chat) => {
         const messages = byChat.get(chat.id) ?? [];
-        const last = messages[messages.length - 1];
+
         const counterpart =
           chat.owner_id === userId ? chat.peer_id : chat.owner_id;
         const isOwner = chat.owner_id === userId;
@@ -297,9 +288,12 @@ export function ChatsScreen({
           status: chat.status as ChatStatus,
           subject: chat.subject,
           tags: chat.tags ?? [],
-          last: last?.text ?? "Диалог начат",
-          time: last?.time ?? "",
-          unread: messages.filter(m => m.canRead && !m.out && !m.read).length,
+          last: chat.preview ?? "Диалог начат",
+          time: chat.sent_at ? timeFromIso(chat.sent_at) : "",
+          unread: chat.pending_count,
+          older: chat.id === activeId && !!history?.data?.older,
+          newer: chat.id === activeId && !!history?.data?.newer,
+          pageKey: chat.id === activeId ? direction + (anchor ?? "") : "",
           messages,
         } satisfies Chat;
       });
@@ -311,10 +305,10 @@ export function ChatsScreen({
     return () => {
       cancelled = true;
     };
-  }, [syncTick, userId]);
+  }, [syncTick, userId, activeId, cursor, jump]);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase || !userId) return;
     const client = supabase;
     const bump = () => {
       if (syncTimer.current) window.clearTimeout(syncTimer.current);
@@ -337,7 +331,7 @@ export function ChatsScreen({
       if (syncTimer.current) window.clearTimeout(syncTimer.current);
       client.removeChannel(channel);
     };
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     if (!openTarget || !userId) return;
@@ -346,6 +340,7 @@ export function ChatsScreen({
     setStatusFilter("all");
     setListingFilter("listingId" in openTarget ? openTarget.listingId : null);
     setActiveId("chatId" in openTarget ? openTarget.chatId : null);
+    setCursor(null);
     setJump("chatId" in openTarget ? openTarget : null);
     setSyncTick(tick => tick + 1);
     onOpenTargetHandled?.();
@@ -362,14 +357,14 @@ export function ChatsScreen({
   const room = activeChat?.id;
   useEffect(() => {
     const el = thread.current;
-    if (!room || !el) return;
+    if (!room || !el || !activeChat?.pageKey) return;
     const target = Array.from(el.children).find(child => child.id === jump?.messageId);
     if (target) target.scrollIntoView({ block: "center" });
     else {
-      el.scrollTop = el.scrollHeight;
+      el.scrollTop = cursor?.direction === "newer" ? 0 : el.scrollHeight;
       el.parentElement?.scrollIntoView?.({ block: "nearest" });
     }
-  }, [room, jump]);
+  }, [room, activeChat?.pageKey, jump]);
 
   const counts = useMemo(() => {
     const result = { all: chats.length, open: 0, pending: 0, closed: 0 };
@@ -396,6 +391,7 @@ export function ChatsScreen({
     if (profileId || !selected || !userId || !supabase || !selected.unread) return;
     const client = supabase;
     const ids = selected.messages.filter(m => m.canRead && !m.out && !m.read).map(m => m.id);
+    if (!ids.length) return;
     let stopped = false;
     let busy = false;
     const mark = async () => {
@@ -442,7 +438,7 @@ export function ChatsScreen({
           await bucket.remove([attachment.path]);
         throw result.error;
       }
-      if (current.current === activeId) { setDraft(""); setFile(null); }
+      if (current.current === activeId) { setDraft(""); setFile(null); setCursor(null); setJump(null); }
       setSyncTick(t => t + 1);
     } catch {
       if (current.current === activeId) setFailure("Не удалось подтвердить отправку. Проверьте чат и соединение.");
@@ -606,7 +602,7 @@ export function ChatsScreen({
                   <button className="self-start" aria-label={"Профиль: " + chat.name} onClick={() => openProfile(chat.id)}>
                     <Avatar person={chat} />
                   </button>
-                  <button className="min-w-0 flex-1 text-left" onClick={() => { setJump(null); setActiveId(chat.id); }}>
+                  <button className="min-w-0 flex-1 text-left" onClick={() => { setCursor(null); setJump(null); setActiveId(chat.id); }}>
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="truncate text-[12.5px] font-bold">{chat.name}</span>
                       <span className="flex-none text-[10.5px] text-[#a3a099]">
@@ -712,6 +708,9 @@ export function ChatsScreen({
                 <div ref={thread} onScroll={({currentTarget: el}) => {
                   atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
                 }} className="flex max-h-[50dvh] flex-1 flex-col gap-3 overflow-y-auto bg-[#fcfbf9] p-4">
+                  {activeChat.older && <button className="self-center text-xs font-semibold text-[#1f4d36]" onClick={()=>{
+                    setJump(null); setCursor({direction:"older",anchor:activeChat.messages[0].id});
+                  }}>← Предыдущие сообщения</button>}
                   {activeChat.messages.map((message) => {
                     const isTranslated =
                       lang !== "ru" && Boolean(translations[message.text]);
@@ -749,6 +748,10 @@ export function ChatsScreen({
                       </div>
                     );
                   })}
+                  {activeChat.newer && <div className="flex flex-wrap justify-center gap-4 text-xs font-semibold text-[#1f4d36]">
+                    <button onClick={()=>{setJump(null); setCursor({direction:"newer",anchor:activeChat.messages[activeChat.messages.length-1].id});}}>Следующие сообщения →</button>
+                    <button onClick={()=>{setCursor(null); setJump(null);}}>К последним ↓</button>
+                  </div>}
                 </div>
 
                 <input hidden ref={input} type="file" onChange={event => {

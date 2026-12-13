@@ -123,6 +123,7 @@ export function SellListingForm({
     if (urls.length > 0) {
       setPhotos((prev) => [...prev, ...urls].slice(0, 30));
     }
+    if (urls.length !== files.length) setErrors(["Не все фотографии загрузились. Проверьте соединение и добавьте недостающие фото ещё раз."]);
   };
 
   const toggleChannel = (id: ChannelId) =>

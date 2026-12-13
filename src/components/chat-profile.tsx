@@ -1,3 +1,4 @@
+import { thumbnail } from "@/lib/thumbnail";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, BadgeCheck, Star, ImageIcon, CircleCheck } from "lucide-react";
 import { locationLabel } from "@/lib/locations";
@@ -91,7 +92,7 @@ export function ChatProfile({ person, close }: { person: Person; close: () => vo
               {data.listings.map(l => <a key={l.id} className="overflow-hidden rounded-2xl bg-white transition hover:shadow-md" target="_blank" rel="noopener noreferrer"
                 href={"/?listing=" + encodeURIComponent(l.id)}>
                 <div className="grid aspect-[4/3] place-items-center bg-[#e1ebe4] text-[#44634f]">
-                  {l.photo ? <img loading="lazy" referrerPolicy="no-referrer" alt="" className="aspect-[4/3] w-full object-cover" src={l.photo}/> : <ImageIcon size={34}/>}
+                  {l.photo ? <img loading="lazy" referrerPolicy="no-referrer" alt="" className="aspect-[4/3] w-full object-cover" src={thumbnail(l.photo)} onError={e => { if (e.currentTarget.getAttribute("src") !== l.photo) e.currentTarget.src = l.photo!; }}/> : <ImageIcon size={34}/>}
                 </div>
                 <div className="space-y-1 p-3">
                   <p className="text-xs text-stone-500">{categories[l.kind]} · {locationLabel(l.city)}</p>

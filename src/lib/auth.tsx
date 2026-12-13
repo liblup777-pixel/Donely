@@ -81,6 +81,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [session?.access_token]);
 
+  useEffect(() => {
+    if (!session?.user.id || navigator.doNotTrack === "1" || !supabase) return;
+    const client = supabase;
+    let last = 0;
+    const pulse = () => {
+      if (document.hidden || Date.now()-last < 40000) return;
+      last = Date.now();
+      void client.rpc("account_pulse").then(()=>undefined,()=>undefined);
+    };
+    pulse();
+    const timer = window.setInterval(pulse, 60000);
+    document.addEventListener("visibilitychange", pulse);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", pulse);
+    };
+  },[session?.user.id]);
+
   const signInWithEmail = useCallback(async (email: string) => {
     if (!supabase) {
       return { ok: false, error: "База ещё не подключена." };

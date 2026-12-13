@@ -24,13 +24,15 @@ import { ListingMessage } from "./listing-message";
 import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
 import { SellCarForm } from "@/components/sell-car-form";
-import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
+import { useListingFeed } from "@/lib/listing-feed";
+import type { ListingRow } from "@/lib/supabase";
 import { SellListingForm } from "@/components/sell-listing-form";
 import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { trackListingView } from "@/lib/listing-events";
 import type { ChatTarget } from "@/lib/chat";
+import { PhotoViewer } from "./ui/photo-viewer";
 import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation, locationLabel } from "@/lib/locations";
@@ -316,59 +318,8 @@ function ListingDetail({
       </div>
 
       {lightbox && (
-        <div
-          {...swipe}
-          className="[touch-action:pan-y_pinch-zoom] fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
-          onClick={() => setLightbox(false)}
-        >
-          <button
-            type="button"
-            aria-label="Закрыть"
-            onClick={() => setLightbox(false)}
-            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-xl text-white backdrop-blur-md"
-          >
-            ×
-          </button>
-          <div
-            className="relative flex h-full w-full items-center justify-center"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <img
-              src={photos[photoIndex]}
-              alt={`${listing.name} — фото ${photoIndex + 1}`}
-              className="max-h-full max-w-full rounded-xl object-contain"
-            />
-            {photos.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Предыдущее фото"
-                  onClick={() =>
-                    setPhotoIndex(
-                      (index) => (index - 1 + photos.length) % photos.length
-                    )
-                  }
-                  className="absolute left-1 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-2xl text-white backdrop-blur-md md:left-4"
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
-                  aria-label="Следующее фото"
-                  onClick={() =>
-                    setPhotoIndex((index) => (index + 1) % photos.length)
-                  }
-                  className="absolute right-1 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-2xl text-white backdrop-blur-md md:right-4"
-                >
-                  ›
-                </button>
-                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
-                  {photoIndex + 1} / {photos.length}
-                </span>
-              </>
-            )}
-          </div>
-        </div>
+        <PhotoViewer photos={photos} index={photoIndex} title={listing.name}
+          select={setPhotoIndex} close={() => setLightbox(false)} />
       )}
 
 
@@ -395,8 +346,7 @@ export function MarketplaceScreen({
   const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">(linked && linked.deal !== "rent" ? "buy" : "rent");
   const [autoTab, setAutoTab] = useState<"rent" | "buy" | "sell">(linked && linked.deal !== "rent" ? "buy" : "rent");
   const { selected, initialPhoto, openListing, closeListing } = useListingSelection<Listing>();
-  const [dbListings, setDbListings] = useState<Listing[]>([]);
-  const [syncTick, setSyncTick] = useState(0);
+
   const [authOpen, setAuthOpen] = useState(false);
   const { user } = useAuth();
   const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
@@ -423,86 +373,53 @@ export function MarketplaceScreen({
       ? ["sale", "sell"]
       : [autoTab];
 
+  const feed = useListingFeed(activeTab==="sell"
+    ? {kinds:[kind],owner:user?.id ?? "signed-out",location:"all"}
+    : {kinds:[kind],deals:dbDeals,location});
+  const mapListing = (row: ListingRow) => {
+    const details = (row.details ?? {}) as Record<string, string>;
+    const tags = isEstate
+      ? [
+          details.area && `${details.area} м²`,
+          details.rooms &&
+            (details.rooms === "studio"
+              ? "студия"
+              : `${details.rooms} спальни`),
+          details.owners && `${details.owners} собственник(а)`,
+        ].filter(Boolean) as string[]
+      : [
+          details.year,
+          details.mileage && `${details.mileage} км`,
+          details.fuel,
+          details.gearbox,
+        ].filter(Boolean) as string[];
+    const photos = (row.photos ?? []).filter(Boolean);
+    const price = row.price
+      ? `€${row.price.toLocaleString("ru-RU")}${
+          row.deal === "rent" ? " / мес" : ""
+        }`
+      : "Цена по запросу";
+    return {
+      id: row.id,
+      ownerId: row.owner_id,
+      description: row.description,
+      badge: row.deal === "rent" ? "Аренда" : "Продажа",
+      price,
+      name: row.title,
+      meta: [locationLabel(row.city), row.address].filter(Boolean).join(" · "),
+      tags: tags.slice(0, 3),
+      photos,
+      image:
+        photos[0] ??
+        (kind === "estate"
+          ? "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"
+          : "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"),
+    } satisfies Listing;
+  };
+  const dbListings = feed.rows.map(mapListing);
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
-      setDbListings([]);
-      return;
-    }
-    const client = supabase;
-    let cancelled = false;
-    const load = async () => {
-      const { data, error } = await client
-        .from("listings")
-        .select("*")
-        .eq("kind", kind)
-        .in("deal", dbDeals)
-        .order("created_at", { ascending: false });
-      if (cancelled || error || !data) return;
-      const mapped = (linked && !data.some(r => r.id === linked.id) ? [...data,linked] : data as ListingRow[]).map((row) => {
-          const details = (row.details ?? {}) as Record<string, string>;
-          const tags = isEstate
-            ? [
-                details.area && `${details.area} м²`,
-                details.rooms &&
-                  (details.rooms === "studio"
-                    ? "студия"
-                    : `${details.rooms} спальни`),
-                details.owners && `${details.owners} собственник(а)`,
-              ].filter(Boolean) as string[]
-            : [
-                details.year,
-                details.mileage && `${details.mileage} км`,
-                details.fuel,
-                details.gearbox,
-              ].filter(Boolean) as string[];
-          const photos = (row.photos ?? []).filter(Boolean);
-          const price = row.price
-            ? `€${row.price.toLocaleString("ru-RU")}${
-                row.deal === "rent" ? " / мес" : ""
-              }`
-            : "Цена по запросу";
-          return {
-            id: row.id,
-            ownerId: row.owner_id,
-            description: row.description,
-            badge: row.deal === "rent" ? "Аренда" : "Продажа",
-            price,
-            name: row.title,
-            meta: [locationLabel(row.city), row.address].filter(Boolean).join(" · "),
-            tags: tags.slice(0, 3),
-            photos,
-            image:
-              photos[0] ??
-              (kind === "estate"
-                ? "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"
-                : "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"),
-          } satisfies Listing;
-        });
-      setDbListings(mapped);
-      const target = mapped.find(row => row.id === linked?.id);
-      if (target && new URLSearchParams(window.location.search).has("listing")) openListing(target, 0);
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [kind, dbDeals.join(","), isEstate, syncTick]);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
-    const client = supabase;
-    const channel = client
-      .channel("donely-listings-sync")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "listings" },
-        () => setSyncTick((t) => t + 1)
-      )
-      .subscribe();
-    return () => {
-      client.removeChannel(channel);
-    };
-  }, []);
+    if (linked && new URLSearchParams(window.location.search).has("listing")) openListing(mapListing(linked), 0);
+  },[linked]);
 
   const myListings = dbListings.filter(
     (listing) => listing.ownerId && listing.ownerId === user?.id
@@ -609,7 +526,6 @@ export function MarketplaceScreen({
             <SellListingForm
               key={location}
               defaultCity={location === "all" ? defaultLocation : location}
-              onPublished={() => setSyncTick((t) => t + 1)}
             />
             {myListings.length > 0 && (
               <section className="mt-8">
@@ -657,7 +573,6 @@ export function MarketplaceScreen({
             <SellCarForm
               key={location}
               defaultCity={location === "all" ? defaultLocation : location}
-              onPublished={() => setSyncTick((t) => t + 1)}
             />
             {myListings.length > 0 && (
               <section className="mt-8">
@@ -682,7 +597,7 @@ export function MarketplaceScreen({
           )
         ) : (
           <>
-            {listings.length === 0 && (
+            {!feed.busy && !feed.error && listings.length === 0 && (
               <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-8 text-center">
                 <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
                   <Building2 className="h-5 w-5" />
@@ -709,6 +624,7 @@ export function MarketplaceScreen({
         )}
       </div>
 
+      {feed.controls}
       {selected && (
         <ListingOverlay title={selected.name} onClose={closeListing}>
           <ErrorBoundary
@@ -732,7 +648,7 @@ export function MarketplaceScreen({
             <ListingDetail
               listing={selected}
               initialPhoto={initialPhoto}
-              index={Math.max(0, listings.indexOf(selected))}
+              index={Math.max(0, listings.findIndex(item => item.id === selected.id))}
               isEstate={isEstate}
               onBack={closeListing}
               onOpenChat={onOpenChat}

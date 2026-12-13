@@ -1,3 +1,4 @@
+import { invalidateFeed } from "./listing-feed";
 import { supabase, type ListingRow } from "@/lib/supabase";
 
 type ListingInput = Omit<ListingRow, "id" | "created_at">;
@@ -6,10 +7,14 @@ export async function saveListing(input: ListingInput, original?: ListingRow) {
   if (!supabase || !input.owner_id) {
     return { error: { message: "Войдите в аккаунт." } };
   }
-  if (!original) return supabase.from("listings").insert(input);
+  if (!original) {
+    const result = await supabase.from("listings").insert(input);
+    if (!result.error) invalidateFeed();
+    return result;
+  }
 
   const { owner_id, title, city, address, price, description, photos } = input;
-  return supabase
+  const result = await supabase
     .from("listings")
     .update({
       title, city, address, price, description, photos,
@@ -20,6 +25,8 @@ export async function saveListing(input: ListingInput, original?: ListingRow) {
     .eq("owner_id", owner_id)
     .select("id")
     .single();
+  if (!result.error) invalidateFeed();
+  return result;
 }
 
 export function contactChannelsFor(listing?: ListingRow) {

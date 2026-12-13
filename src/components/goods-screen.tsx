@@ -13,8 +13,9 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import { findCity, locationLabel, citySearchText } from "@/lib/locations";
+import { findCity, locationLabel } from "@/lib/locations";
 import { LocationSelect } from "@/components/ui/location-select";
+import { PhotoViewer } from "./ui/photo-viewer";
 import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
@@ -22,7 +23,8 @@ import { ListingMessage } from "./listing-message";
 import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
 import { LanguageSelect } from "@/components/ui/language-select";
-import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
+import { useListingFeed } from "@/lib/listing-feed";
+import type { ListingRow } from "@/lib/supabase";
 import { trackListingView } from "@/lib/listing-events";
 import type { ChatTarget } from "@/lib/chat";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
@@ -193,59 +195,8 @@ function GoodsDetail({
       </div>
 
       {lightbox && (
-        <div
-          {...swipe}
-          className="[touch-action:pan-y_pinch-zoom] fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4"
-          onClick={() => setLightbox(false)}
-        >
-          <button
-            type="button"
-            aria-label="Закрыть"
-            onClick={() => setLightbox(false)}
-            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-xl text-white backdrop-blur-md"
-          >
-            ×
-          </button>
-          <div
-            className="relative flex h-full w-full items-center justify-center"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <img
-              src={photos[photoIndex]}
-              alt={`${item.title} — фото ${photoIndex + 1}`}
-              className="max-h-full max-w-full rounded-xl object-contain"
-            />
-            {photos.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Предыдущее фото"
-                  onClick={() =>
-                    setPhotoIndex(
-                      (value) => (value - 1 + photos.length) % photos.length
-                    )
-                  }
-                  className="absolute left-1 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-2xl text-white backdrop-blur-md md:left-4"
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
-                  aria-label="Следующее фото"
-                  onClick={() =>
-                    setPhotoIndex((value) => (value + 1) % photos.length)
-                  }
-                  className="absolute right-1 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-2xl text-white backdrop-blur-md md:right-4"
-                >
-                  ›
-                </button>
-                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
-                  {photoIndex + 1} / {photos.length}
-                </span>
-              </>
-            )}
-          </div>
-        </div>
+        <PhotoViewer photos={photos} index={photoIndex} title={item.title}
+          select={setPhotoIndex} close={() => setLightbox(false)} />
       )}
     </div>
   );
@@ -265,72 +216,35 @@ function GoodsScreen({
   onOpenChat,
 }: GoodsScreenProps) {
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
-  const [items, setItems] = useState<GoodsItem[]>([]);
+
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("all");
   const [filter, setFilter] = useState<"all" | GoodsKind>("all");
   const { selected: selectedId, initialPhoto, openListing, closeListing } = useListingSelection<string>();
   useEffect(() => { if (linked) openListing(linked.id, 0); }, [linked]);
 
-  useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
-    const client = supabase;
-    let cancelled = false;
-    const load = async () => {
-      const { data, error } = await client
-        .from("listings")
-        .select("*")
-        .in("kind", ["goods", "service"])
-        .order("created_at", { ascending: false });
-      if (cancelled || error || !data) return;
-      setItems(
-        (linked && !data.some(r => r.id === linked.id) ? [...data, linked] : data as ListingRow[]).map((row) => {
-          const details = (row.details ?? {}) as Record<string, string>;
-          const photos = (row.photos ?? []).filter(Boolean);
-          return {
-            id: row.id,
-            ownerId: row.owner_id,
-            kind: row.kind === "service" ? "service" : "goods",
-            title: row.title,
-            price: priceLabel(row),
-            city: locationLabel(row.city),
-            category: details.category ?? "",
-            description: row.description ?? "",
-            photos,
-            image: photos[0] ?? fallbackPhoto,
-            unit: details.unit ?? "",
-          } satisfies GoodsItem;
-        })
-      );
-    };
-    load();
-    const channel = client
-      .channel("goods-listings")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "listings" },
-        () => void load()
-      )
-      .subscribe();
-    return () => {
-      cancelled = true;
-      void client.removeChannel(channel);
-    };
-  }, []);
-
-  const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (location !== "all" && item.city !== locationLabel(location)) return false;
-      if (filter !== "all" && item.kind !== filter) return false;
-      if (!normalized) return true;
-      return `${item.title} ${citySearchText(item.city)} ${item.category} ${item.description}`
-        .toLowerCase()
-        .includes(normalized);
-    });
-  }, [items, filter, query, location]);
-
-  const selected = items.find((item) => item.id === selectedId);
+  const feed = useListingFeed({kinds: filter==="all" ? ["goods","service"] : [filter],location,query});
+  const mapRow = (row: ListingRow) => {
+      const details = (row.details ?? {}) as Record<string, string>;
+      const photos = (row.photos ?? []).filter(Boolean);
+      return {
+        id: row.id,
+        ownerId: row.owner_id,
+        kind: row.kind === "service" ? "service" : "goods",
+        title: row.title,
+        price: priceLabel(row),
+        city: locationLabel(row.city),
+        category: details.category ?? "",
+        description: row.description ?? "",
+        photos,
+        image: photos[0] ?? fallbackPhoto,
+        unit: details.unit ?? "",
+      } satisfies GoodsItem;
+  };
+  const items = useMemo(() => feed.rows.map(mapRow), [feed.rows]);
+  const filtered = items;
+  const selected = items.find(item=>item.id===selectedId) ??
+    (linked && linked.id===selectedId ? mapRow(linked) : undefined);
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 pb-24 pt-3.5 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
@@ -418,13 +332,13 @@ function GoodsScreen({
 
       <div className="mb-2.5 mt-5 flex items-baseline justify-between text-xs text-[#8a877f]">
         <span>
-          <b className="font-semibold text-[#171717]">{filtered.length}</b>{" "}
+          <b className="font-semibold text-[#171717]">{filtered.length}{feed.more ? "+" : ""}</b>{" "}
           {filtered.length === 1 ? "объявление" : "объявлений"}
         </span>
         <span>сначала новые</span>
       </div>
 
-      {filtered.length > 0 ? (
+      {!filtered.length && (feed.busy || feed.error) ? null : filtered.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
           {filtered.map((item) => (
             <NotchedProjectCard
@@ -449,10 +363,10 @@ function GoodsScreen({
             <ShoppingBag className="h-5 w-5" />
           </div>
           <div className="mt-3 text-sm font-semibold">
-            {items.length === 0 ? "Пока нет объявлений" : "Ничего не нашлось"}
+            {!query && filter==="all" && location==="all" ? "Пока нет объявлений" : "Ничего не нашлось"}
           </div>
           <p className="mx-auto mt-1 max-w-sm text-[13px] text-[#77746d]">
-            {items.length === 0
+            {!query && filter==="all" && location==="all"
               ? "Станьте первым — выложите товар или услугу, это бесплатно."
               : "Попробуйте изменить запрос или фильтр."}
           </p>
@@ -466,11 +380,12 @@ function GoodsScreen({
           </button>
         </div>
       )}
+      {feed.controls}
       {selected && (
         <ListingOverlay title={selected.title} onClose={closeListing}>
           <GoodsDetail
             item={selected}
-            index={items.findIndex((item) => item.id === selected.id)}
+            index={Math.max(0,items.findIndex((item) => item.id === selected.id))}
             initialPhoto={initialPhoto}
             onBack={closeListing}
             onOpenChat={onOpenChat}

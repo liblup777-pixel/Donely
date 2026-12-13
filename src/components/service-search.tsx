@@ -2,7 +2,7 @@
 
 import { ListingOverlay, useListingSelection } from "@/components/ui/listing-overlay";
 import { BrandLogo } from "@/components/ui/brand";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Bell,
@@ -43,8 +43,8 @@ import { TariffScreen } from "@/components/tariff-screen";
 import { LanguageSelect } from "@/components/ui/language-select";
 import { prices } from "@/lib/providers";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
-import { citySearchText, locationLabel } from "@/lib/locations";
-import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
+import { locationLabel } from "@/lib/locations";
+import { useListingFeed } from "@/lib/listing-feed";
 import type { ChatTarget } from "@/lib/chat";
 
 const popular: Action[] = [
@@ -310,59 +310,31 @@ function ServiceSearch({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { selected: selectedId, initialPhoto, openListing, closeListing } = useListingSelection<string>();
   const [tariffOpen, setTariffOpen] = useState(false);
-  const [serviceListings, setServiceListings] = useState<ServiceListing[]>([]);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
-    const client = supabase;
-    let cancelled = false;
-    const load = async () => {
-      const { data, error } = await client
-        .from("listings")
-        .select("*")
-        .eq("kind", "service")
-        .order("created_at", { ascending: false });
-      if (cancelled || error || !data) return;
-      setServiceListings(
-        (data as ListingRow[]).map((row) => {
-          const details = (row.details ?? {}) as Record<string, unknown>;
-          const photos = (row.photos ?? []).filter(Boolean);
-          const features = Array.isArray(details.features)
-            ? (details.features as string[])
-            : [];
-          return {
-            id: row.id,
-            ownerId: row.owner_id,
-            title: row.title,
-            price: row.price
-              ? `€${row.price.toLocaleString("ru-RU")}`
-              : "Цена по договорённости",
-            priceValue: row.price,
-            city: locationLabel(row.city),
-            category: (details.category as string) ?? "",
-            description: row.description ?? "",
-            photos,
-            image: photos[0] ?? fallbackPhoto,
-            unit: (details.unit as string) ?? "",
-            features,
-          } satisfies ServiceListing;
-        })
-      );
-    };
-    void load();
-    const channel = client
-      .channel("search-service-listings")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "listings" },
-        () => void load()
-      )
-      .subscribe();
-    return () => {
-      cancelled = true;
-      void client.removeChannel(channel);
-    };
-  }, []);
+  const feed = useListingFeed({kinds:["service"],location:filters.district,query,
+    minimum:filters.minPrice,maximum:filters.maxPrice,feature:filters.tag});
+  const filtered = useMemo(() => feed.rows.map(row => {
+      const details = (row.details ?? {}) as Record<string, unknown>;
+      const photos = (row.photos ?? []).filter(Boolean);
+      const features = Array.isArray(details.features)
+        ? (details.features as string[])
+        : [];
+      return {
+        id: row.id,
+        ownerId: row.owner_id,
+        title: row.title,
+        price: row.price
+          ? `€${row.price.toLocaleString("ru-RU")}`
+          : "Цена по договорённости",
+        priceValue: row.price,
+        city: locationLabel(row.city),
+        category: (details.category as string) ?? "",
+        description: row.description ?? "",
+        photos,
+        image: photos[0] ?? fallbackPhoto,
+        unit: (details.unit as string) ?? "",
+        features,
+      } satisfies ServiceListing;
+  }), [feed.rows]);
 
   const updateFilters = (patch: Partial<ServiceFilterState>) =>
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -371,30 +343,7 @@ function ServiceSearch({
     updateFilters({ district: value });
   };
 
-  const selected = serviceListings.find((item) => item.id === selectedId);
-
-  const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    const districtLabel =
-      filters.district === "all" ? null : locationLabel(filters.district);
-
-    return serviceListings.filter((item) => {
-      if (districtLabel && item.city !== districtLabel) return false;
-      if (filters.minPrice && (item.priceValue ?? 0) < filters.minPrice) {
-        return false;
-      }
-      if (filters.maxPrice && (item.priceValue ?? 0) > filters.maxPrice) {
-        return false;
-      }
-      if (filters.tag !== "all" && !item.features.includes(filters.tag)) {
-        return false;
-      }
-      if (!normalized) return true;
-      return `${item.title} ${citySearchText(item.city)} ${item.category} ${item.description}`
-        .toLowerCase()
-        .includes(normalized);
-    });
-  }, [serviceListings, query, filters]);
+  const selected = filtered.find((item) => item.id === selectedId);
 
   const activeCount = countActiveFilters(filters);
   const activeFilters = activeCount > 0;
@@ -511,14 +460,14 @@ function ServiceSearch({
 
       <div className="mb-2.5 mt-6 flex items-baseline justify-between text-xs text-muted-foreground">
         <span>
-          <b className="font-semibold text-foreground">{filtered.length}</b>{" "}
+          <b className="font-semibold text-foreground">{filtered.length}{feed.more ? "+" : ""}</b>{" "}
           {plural(filtered.length, "исполнитель", "исполнителя", "исполнителей")}{" "}
           {filters.district !== "all" && (" · " + locationLabel(filters.district))}
         </span>
         <span className="shrink-0">сначала новые</span>
       </div>
 
-      {filtered.length > 0 ? (
+      {!filtered.length && (feed.busy || feed.error) ? null : filtered.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
           {filtered.map((item) => (
             <ServiceCard
@@ -540,16 +489,16 @@ function ServiceSearch({
         <div className="col-span-2 flex flex-col items-center rounded-xl border border-dashed px-4 py-12 text-center">
           <SearchX className="h-6 w-6 text-muted-foreground" />
           <div className="mt-3 text-sm font-semibold">
-            {serviceListings.length === 0
+            {!query && !activeFilters
               ? "Пока нет исполнителей"
               : "Ничего не нашлось"}
           </div>
           <div className="mt-1 text-sm text-muted-foreground">
-            {serviceListings.length === 0
+            {!query && !activeFilters
               ? "Как только исполнители зарегистрируются, они появятся здесь. Выложите услугу в кабинете — и вас найдут."
               : "Попробуйте изменить запрос, район или цену"}
           </div>
-          {serviceListings.length > 0 && (
+          {(query || activeFilters) && (
             <button
               type="button"
               onClick={resetFilters}
@@ -561,6 +510,7 @@ function ServiceSearch({
         </div>
       )}
 
+      {feed.controls}
       {selected && (
         <ListingOverlay title={selected.title} onClose={closeListing}>
           <GoodsDetail

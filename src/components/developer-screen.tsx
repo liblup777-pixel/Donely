@@ -108,7 +108,10 @@ function Chart({ series }: { series: Day[] }) {
   </div>;
 }
 
+type Health = { online: number; connections: number; capacity: number; active: number; errors: number };
+
 function Dashboard() {
+  const [health,setHealth] = useState<Health | null>(null);
   const [days,setDays] = useState(30);
   const [page,setPage] = useState(0);
   const [refresh,setRefresh] = useState(0);
@@ -117,6 +120,9 @@ function Dashboard() {
     let active = true;
     const load = () => {
       if (!supabase) return;
+      supabase.rpc("developer_health").then(({data,error})=>{
+        if (active) setHealth(error || !data ? null : data);
+      });
       supabase.rpc("developer_stats",{days,page_no:page}).then(({data,error}) => {
         if (active) setReport(error?.code==="42501" ? "denied" : error || !data ? "error" : data);
       });
@@ -148,6 +154,14 @@ function Dashboard() {
         {([["Аккаунты",r.users],["Почта подтверждена",r.confirmed],["Авторы объявлений",r.authors],["Объявления",r.listings]] as const).map(([label,value])=>
           <div key={label}><div className="text-3xl font-semibold tabular-nums">{value}</div><div className="mt-1 text-xs text-white/80">{label}</div></div>)}
       </div>
+    </section>
+    <section className={panel+" space-y-3"}>
+      <h2 className="text-xl font-bold">Нагрузка сейчас</h2>
+      {health ? <>
+        <Cards items={[["Аккаунты онлайн",health.online],["Соединения с БД",health.connections+" / "+health.capacity],
+          ["Активные запросы БД",health.active],["Ошибки за час",health.errors]]}/>
+        <p className="text-xs text-stone-500">Онлайн — уникальные аккаунты с видимой вкладкой за последние 2 минуты, без гостей и Do Not Track. Соединения включают служебные подключения. Ошибки учитываются по отчётам приложения.</p>
+      </> : <p className="text-sm">Нет данных о нагрузке</p>}
     </section>
     <Daily series={r.series} key={r.series[0].day}/>
     <section className={panel+" space-y-5"}>

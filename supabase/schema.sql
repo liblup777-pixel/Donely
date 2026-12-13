@@ -116,3 +116,12 @@ begin
   exception when duplicate_object then null;
   end;
 end $$;
+
+-- ---------------------------------------------------------------- listing_events
+create table if not exists public.listing_events (
+  id text primary key default gen_random_uuid()::text,
+  listing_id text not null references public.listings(id) on delete cascade,
+  owner_id uuid,
+  kind text not null check (kind in ('view', 'contact')),
+  created_at timestamptz not null default now()
+);

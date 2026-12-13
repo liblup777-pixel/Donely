@@ -431,6 +431,17 @@ function AccountScreen({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [listingsCount, setListingsCount] = useState(0);
   const [myPhotosCount, setMyPhotosCount] = useState(0);
+  const [totalViews, setTotalViews] = useState(0);
+  const [totalContacts, setTotalContacts] = useState(0);
+  const [myListings, setMyListings] = useState<
+    Array<{
+      id: string;
+      title: string;
+      kind: string;
+      views: number;
+      contacts: number;
+    }>
+  >([]);
   const [statsTick, setStatsTick] = useState(0);
   const { email, signOut, ready, user } = useAuth();
   const { photo: avatarPhoto, initial: avatarInitial } = useProfileAvatar();
@@ -487,22 +498,55 @@ function AccountScreen({
     if (!userId || !supabase) {
       setListingsCount(0);
       setMyPhotosCount(0);
+      setTotalViews(0);
+      setTotalContacts(0);
+      setMyListings([]);
       return;
     }
     let active = true;
     (async () => {
-      const { data } = await supabase
-        .from("listings")
-        .select("photos")
-        .eq("owner_id", userId);
+      const [listingsRes, eventsRes] = await Promise.all([
+        supabase
+          .from("listings")
+          .select("id, title, kind, photos")
+          .eq("owner_id", userId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("listing_events")
+          .select("listing_id, kind")
+          .eq("owner_id", userId),
+      ]);
       if (!active) return;
-      setListingsCount(data?.length ?? 0);
+
+      const events = eventsRes.data ?? [];
+      const views = new Map<string, number>();
+      const contacts = new Map<string, number>();
+      for (const event of events) {
+        const target =
+          event.kind === "view" ? views : event.kind === "contact" ? contacts : null;
+        if (!target) continue;
+        target.set(event.listing_id, (target.get(event.listing_id) ?? 0) + 1);
+      }
+
+      const rows = listingsRes.data ?? [];
+      setListingsCount(rows.length);
       setMyPhotosCount(
-        (data ?? []).reduce(
+        rows.reduce(
           (total, row) =>
             total + (Array.isArray(row.photos) ? row.photos.length : 0),
           0
         )
+      );
+      setTotalViews(events.filter((event) => event.kind === "view").length);
+      setTotalContacts(events.filter((event) => event.kind === "contact").length);
+      setMyListings(
+        rows.map((row) => ({
+          id: row.id,
+          title: row.title,
+          kind: row.kind,
+          views: views.get(row.id) ?? 0,
+          contacts: contacts.get(row.id) ?? 0,
+        }))
       );
     })();
     return () => {
@@ -648,7 +692,7 @@ function AccountScreen({
               Business
             </span>
           </div>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">
               <div className="text-[11px] text-[#8a877f]">Объявления</div>
               <div className="mt-0.5 text-lg font-bold leading-none">
@@ -660,16 +704,55 @@ function AccountScreen({
               </div>
             </div>
             <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">
-              <div className="text-[11px] text-[#8a877f]">Фотографии</div>
+              <div className="text-[11px] text-[#8a877f]">Просмотры</div>
+              <div className="mt-0.5 text-lg font-bold leading-none">
+                {totalViews}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">
+              <div className="text-[11px] text-[#8a877f]">Контакты</div>
+              <div className="mt-0.5 text-lg font-bold leading-none">
+                {totalContacts}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[#f7f6f2] px-3 py-2.5">
+              <div className="text-[11px] text-[#8a877f]">Фото всего</div>
               <div className="mt-0.5 text-lg font-bold leading-none">
                 {myPhotosCount}
-                <span className="text-[11.5px] font-medium text-[#a3a099]">
-                  {" "}
-                  всего
-                </span>
               </div>
             </div>
           </div>
+          {myListings.length > 0 && (
+            <div className="mt-3 border-t border-[#f0eeea] pt-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#a3a099]">
+                По объявлениям
+              </div>
+              <ul className="mt-1.5 grid gap-1">
+                {myListings.slice(0, 8).map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center gap-2 rounded-lg px-1 py-1"
+                  >
+                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">
+                      {item.title}
+                    </span>
+                    <span
+                      className="shrink-0 text-[11px] text-[#8a877f]"
+                      title="Просмотры"
+                    >
+                      👁 {item.views}
+                    </span>
+                    <span
+                      className="shrink-0 text-[11px] text-[#8a877f]"
+                      title="Нажатия «Написать»"
+                    >
+                      ✉ {item.contacts}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <ul className="mt-2.5 grid gap-1.5 text-[11.5px] text-[#77746d]">
             <li className="flex items-center gap-1.5">
               <Check className="h-3 w-3 text-[#1f4d36]" />

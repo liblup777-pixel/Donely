@@ -67,3 +67,57 @@ drop policy if exists "profiles owner" on public.profiles;
 create policy "profiles owner" on public.profiles
   for all to authenticated
   using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+-- ---------------------------------------------------------------- listing_events
+create or replace function public.set_listing_event_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  select l.owner_id into new.owner_id
+  from public.listings l
+  where l.id = new.listing_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists listing_events_owner on public.listing_events;
+create trigger listing_events_owner
+  before insert on public.listing_events
+  for each row execute function public.set_listing_event_owner();
+
+alter table public.listing_events enable row level security;
+
+drop policy if exists "events insert anyone" on public.listing_events;
+drop policy if exists "events read owner" on public.listing_events;
+
+create policy "events read owner" on public.listing_events
+  for select to authenticated using (owner_id = auth.uid());
+
+revoke insert on public.listing_events from anon, authenticated;
+
+-- Пишем события только через функцию: она сама подставляет владельца
+-- объявления и не даёт накрутить чужую статистику.
+create or replace function public.track_listing_event(p_listing_id text, p_kind text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_kind not in ('view', 'contact') then
+    return;
+  end if;
+
+  insert into public.listing_events (listing_id, kind)
+  select l.id, p_kind
+  from public.listings l
+  where l.id = p_listing_id;
+end;
+$$;
+
+revoke all on function public.track_listing_event(text, text) from public;
+grant execute on function public.track_listing_event(text, text) to anon, authenticated;
+grant select on public.listing_events to anon, authenticated;

@@ -16,6 +16,7 @@ import {
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { useAuth } from "@/lib/auth";
 import { isSupabaseConfigured, supabase, type ListingRow } from "@/lib/supabase";
+import { trackListingContact, trackListingView } from "@/lib/listing-events";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +64,8 @@ function GoodsDetail({
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, []);
+    void trackListingView(item.id);
+  }, [item.id]);
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
@@ -161,7 +163,10 @@ function GoodsDetail({
 
         <button
           type="button"
-          onClick={() => onWrite(item)}
+          onClick={() => {
+            void trackListingContact(item.id);
+            onWrite(item);
+          }}
           className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1f4d36] text-[14px] font-semibold text-white shadow-[0_10px_20px_-12px_rgba(31,77,54,0.9)]"
         >
           <MessageSquare className="h-4 w-4" />

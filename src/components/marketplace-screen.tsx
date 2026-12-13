@@ -25,6 +25,7 @@ import { SellListingForm } from "@/components/sell-listing-form";
 import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
+import { trackListingContact, trackListingView } from "@/lib/listing-events";
 import { ServiceMap } from "@/components/ui/service-map";
 import { defaultLocation } from "@/lib/locations";
 import {
@@ -45,6 +46,7 @@ const listingThemes = [
 ];
 
 interface Listing {
+  id?: string;
   badge: string;
   price: string;
   name: string;
@@ -123,6 +125,10 @@ function ListingDetail({
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
+
+  useEffect(() => {
+    if (listing.id) void trackListingView(listing.id);
+  }, [listing.id]);
 
   useEffect(() => {
     if (!toast) return;
@@ -308,7 +314,10 @@ function ListingDetail({
         <div className="mx-auto flex w-full max-w-xl gap-2 px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
           <button
             type="button"
-            onClick={() => setComposerOpen(true)}
+            onClick={() => {
+              setComposerOpen(true);
+              if (listing.id) void trackListingContact(listing.id);
+            }}
             className="flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-[11px] bg-[#1f4d36] text-sm font-semibold text-white"
           >
             <MessageSquare className="h-4 w-4" />
@@ -509,6 +518,7 @@ export function MarketplaceScreen({
               }`
             : "Цена по запросу";
           return {
+            id: row.id,
             ownerId: row.owner_id,
             description: row.description,
             badge: row.deal === "rent" ? "Аренда" : "Продажа",

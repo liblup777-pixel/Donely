@@ -1,3 +1,4 @@
+import { MarketPost } from "./market-post";
 import { BookingMetrics } from "./bookings";
 import { CurrencySelect, useCurrency } from "@/lib/currency";
 import { signupName } from "@/lib/signup-name";
@@ -14,6 +15,8 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
   Bell,
+  Building2,
+  Car,
   CalendarDays,
   Check,
   ImagePlus,
@@ -440,8 +443,7 @@ function AccountScreen({
   const [linkExpired] = useState(() =>
     new URLSearchParams(window.location.hash.slice(1)).get("error_code") === "otp_expired"
   );
-  const [showForm, setShowForm] = useState(false);
-  const [postKind, setPostKind] = useState<"service" | "product" | null>(null);
+  const [postKind, setPostKind] = useState<"service" | "product" | "estate" | "auto" | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [myListings, setMyListings] = useState<OwnedListing[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
@@ -591,11 +593,11 @@ function AccountScreen({
     }
   };
 
-  if (showForm) {
+  if (postKind === "service" || postKind === "product") {
     return (
       <ListingForm
-        onClose={() => setShowForm(false)}
-        initialKind={postKind ?? "service"}
+        onClose={() => setPostKind(null)}
+        initialKind={postKind}
         onPublished={refreshListings}
       />
     );
@@ -645,7 +647,7 @@ function AccountScreen({
           </div>
           <button
             type="button"
-            onClick={() => setPickerOpen(true)}
+            onClick={() => { if (userId) setPickerOpen(true); else { setAuthMode("login"); setAuthOpen(true); } }}
             className="inline-flex h-[42px] items-center gap-1.5 rounded-full bg-[#1f4d36] px-4 text-[13.5px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(31,77,54,0.8)]"
           >
             <Plus className="h-4 w-4" />
@@ -872,13 +874,18 @@ function AccountScreen({
         </div>
       </div>
 
+      {(postKind === "estate" || postKind === "auto") && (
+        <MarketPost kind={postKind} city={profiles[role].city}
+          onClose={() => setPostKind(null)}
+          onPublished={() => { setPostKind(null); refreshListings(); }} />
+      )}
       {pickerOpen && (
         <div
           className="fixed inset-0 z-[75] flex items-end justify-center bg-black/40 p-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:items-center"
           onClick={() => setPickerOpen(false)}
         >
           <div
-            className="w-full max-w-sm rounded-3xl bg-white p-4 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.5)]"
+            className="max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-3xl bg-white p-4 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.5)]"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -887,7 +894,7 @@ function AccountScreen({
                   Что выложить?
                 </h2>
                 <p className="mt-1 text-[12.5px] text-[#77746d]">
-                  Товар или услугу — выберите и заполните форму.
+                  Выберите категорию
                 </p>
               </div>
               <button
@@ -914,6 +921,8 @@ function AccountScreen({
                     title: "Услуга",
                     text: "Ремонт, уборка, красота, обучение и другое",
                   },
+                  { kind: "estate", icon: Building2, title: "Недвижимость", text: "Продажа и аренда недвижимости" },
+                  { kind: "auto", icon: Car, title: "Авто", text: "Продажа и аренда автомобилей" },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -924,7 +933,6 @@ function AccountScreen({
                     onClick={() => {
                       setPostKind(item.kind);
                       setPickerOpen(false);
-                      setShowForm(true);
                     }}
                     className="flex items-center gap-3 rounded-2xl border border-[#eae8e3] bg-[#f7f6f2] px-3 py-3 text-left transition hover:border-[#1f4d36]/40"
                   >

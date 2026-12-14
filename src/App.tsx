@@ -209,7 +209,7 @@ export default function App() {
       )}
 
       {isMarket && (
-        <MarketplaceScreen linked={linked}
+        <MarketplaceScreen key={tab} linked={linked}
           kind={tab === "estate" ? "estate" : "auto"}
           onClose={() => go("search")}
           onOpenCabinet={() => go("cabinet")}

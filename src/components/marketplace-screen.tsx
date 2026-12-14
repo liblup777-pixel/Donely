@@ -9,7 +9,7 @@ import type { CSSProperties } from "react";
 import {
   ArrowLeft,
   Building2,
-  LogIn,
+  Plus,
   MapPin,
   Navigation,
 } from "lucide-react";
@@ -26,10 +26,9 @@ import { ListingMessage } from "./listing-message";
 import { PriceComparison } from "./price-comparison";
 import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
-import { SellCarForm } from "@/components/sell-car-form";
+import { MarketPost } from "./market-post";
 import { useListingFeed } from "@/lib/listing-feed";
 import type { ListingRow } from "@/lib/supabase";
-import { SellListingForm } from "@/components/sell-listing-form";
 import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
@@ -39,7 +38,7 @@ import { Verified, useVerifiedAuthor } from "./verification";
 import { PhotoViewer } from "./ui/photo-viewer";
 import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
-import { defaultLocation, locationLabel } from "@/lib/locations";
+import { locationLabel } from "@/lib/locations";
 import {
   cyprusUserCoords,
   cyprusUserLabel,
@@ -357,40 +356,28 @@ export function MarketplaceScreen({
   onOpenChat,
 }: MarketplaceScreenProps) {
   const [location, setLocation] = useState("all");
-  const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">(linked && linked.deal !== "rent" ? "buy" : "rent");
-  const [autoTab, setAutoTab] = useState<"rent" | "buy" | "sell">(linked && linked.deal !== "rent" ? "buy" : "rent");
+  const [estateTab, setEstateTab] = useState<"rent" | "buy" | "mine">(linked && linked.deal !== "rent" ? "buy" : "rent");
+  const [autoTab, setAutoTab] = useState<"rent" | "buy" | "mine">(linked && linked.deal !== "rent" ? "buy" : "rent");
   const fx = useCurrency();
   const { selected, initialPhoto, openListing, closeListing } = useListingSelection<Listing>();
 
+  const [posting, setPosting] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const { user } = useAuth();
   const { photo: profilePhoto, initial: profileInitial } = useProfileAvatar();
   const isEstate = kind === "estate";
 
-  const tabs = isEstate
-    ? [
-        { id: "rent", label: "Снять" },
-        { id: "buy", label: "Купить" },
-        { id: "sell", label: "Продать" },
-      ]
-    : [
-        { id: "rent", label: "Аренда" },
-        { id: "buy", label: "Купить" },
-        { id: "sell", label: "Продать" },
-      ];
-
-  const activeTab = isEstate ? estateTab : autoTab;
-  const dbDeals = isEstate
-    ? estateTab === "buy"
-      ? ["buy", "sell"]
-      : [estateTab]
-    : autoTab === "buy"
-      ? ["sale", "sell"]
-      : [autoTab];
-
-  const feed = useListingFeed(activeTab==="sell"
-    ? {kinds:[kind],owner:user?.id ?? "signed-out",location:"all"}
-    : {kinds:[kind],deals:dbDeals,location});
+  const tabs = [
+    { id: "rent", label: isEstate ? "Снять" : "Аренда" },
+    { id: "buy", label: "Купить" },
+    ...(user ? [{ id: "mine" as const, label: "Мои объявления" }] : []),
+  ] as const;
+  const current = isEstate ? estateTab : autoTab;
+  const activeTab = current === "mine" && !user ? "rent" : current;
+  const setTab = isEstate ? setEstateTab : setAutoTab;
+  const feed = useListingFeed(activeTab === "mine"
+    ? { kinds: [kind], owner: user!.id, location: "all" }
+    : { kinds: [kind], deals: activeTab === "rent" ? ["rent"] : [isEstate ? "buy" : "sale", "sell"], location });
   const mapListing = (row: ListingRow) => {
     const details = (row.details ?? {}) as Record<string, string>;
     const tags = isEstate
@@ -437,13 +424,9 @@ export function MarketplaceScreen({
     if (linked && new URLSearchParams(window.location.search).has("listing")) openListing(mapListing(linked), 0);
   },[linked]);
 
-  const myListings = dbListings.filter(
-    (listing) => listing.ownerId && listing.ownerId === user?.id
-  );
-
-  const listings = dbListings.filter(listing =>
-    activeTab !== "sell" && (location === "all" || listing.meta.split(" · ")[0] === locationLabel(location))
-  );
+  const listings = dbListings.filter(listing => activeTab === "mine"
+    ? listing.ownerId === user?.id
+    : location === "all" || listing.meta.split(" · ")[0] === locationLabel(location));
 
   return (
     <div className="min-h-screen bg-[#f2f2ef] pb-28 text-[#171717]">
@@ -484,15 +467,14 @@ export function MarketplaceScreen({
           </div>
         </header>
 
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-[32px] font-bold leading-none tracking-[-0.045em] sm:text-4xl">
             {isEstate ? "Недвижимость" : "Авто"}
           </h1>
-          <p className="mt-2 text-[13.5px] text-[#77746d]">
-            {isEstate
-              ? "Квартиры и виллы от собственников и проверенных агентств"
-              : "Аренда и продажа автомобилей на Кипре"}
-          </p>
+          <button type="button" onClick={() => user ? setPosting(true) : setAuthOpen(true)}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#1f4d36] px-4 text-[13.5px] font-semibold text-white sm:w-auto">
+            <Plus size={16} /> Выложить объявление
+          </button>
         </div>
 
         <div className="segments mt-4 inline-flex gap-1 rounded-xl bg-[#e9e8e4] p-1">
@@ -500,11 +482,7 @@ export function MarketplaceScreen({
             <button
               key={tab.id}
               type="button"
-              onClick={() =>
-                isEstate
-                  ? setEstateTab(tab.id as "rent" | "buy" | "sell")
-                  : setAutoTab(tab.id as "rent" | "buy" | "sell")
-              }
+              onClick={() => setTab(tab.id)}
               className={cn(
                 "h-8 rounded-[9px] px-3.5 text-xs font-semibold",
                 activeTab === tab.id
@@ -517,130 +495,31 @@ export function MarketplaceScreen({
           ))}
         </div>
 
-        {isEstate && estateTab === "sell" ? (
-          !user ? (
-            <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
-                <LogIn className="h-5 w-5" />
-              </div>
-              <h2 className="mt-3 text-lg font-semibold tracking-tight">
-                Войдите, чтобы разместить объект
-              </h2>
-              <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-                Понадобится только e-mail — пришлём ссылку для входа.
-                Объявление появится у всех покупателей.
-              </p>
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-[#1f4d36] px-5 text-[13.5px] font-semibold text-white"
-              >
-                Войти по e-mail
-              </button>
+        {!feed.busy && !feed.error && listings.length === 0 && (
+          <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-8 text-center">
+            <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
+              <Building2 className="h-5 w-5" />
             </div>
-          ) : (
-          <>
-            <SellListingForm
-              key={location}
-              defaultCity={location === "all" ? defaultLocation : location}
-            />
-            {myListings.length > 0 && (
-              <section className="mt-8">
-                <h2 className="text-lg font-semibold tracking-tight">
-                  Опубликованные объекты
-                </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Видны всем покупателям на вкладке «Купить»
-                </p>
-                <div className="mt-3 grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                  {myListings.map((listing, index) => (
-                    <ListingCard
-                      key={listing.id ?? `${listing.name}-${index}`}
-                      listing={listing}
-                      onOpen={openListing}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-          </>
-          )
-        ) : !isEstate && autoTab === "sell" ? (
-          !user ? (
-            <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
-                <LogIn className="h-5 w-5" />
-              </div>
-              <h2 className="mt-3 text-lg font-semibold tracking-tight">
-                Войдите, чтобы продать автомобиль
-              </h2>
-              <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-                Понадобится только e-mail — пришлём ссылку для входа.
-              </p>
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-[#1f4d36] px-5 text-[13.5px] font-semibold text-white"
-              >
-                Войти по e-mail
-              </button>
-            </div>
-          ) : (
-          <>
-            <SellCarForm
-              key={location}
-              defaultCity={location === "all" ? defaultLocation : location}
-            />
-            {myListings.length > 0 && (
-              <section className="mt-8">
-                <h2 className="text-lg font-semibold tracking-tight">
-                  Опубликованные автомобили
-                </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Видны всем покупателям на вкладке «Купить»
-                </p>
-                <div className="mt-3 grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                  {myListings.map((listing, index) => (
-                    <ListingCard
-                      key={listing.id ?? `${listing.name}-${index}`}
-                      listing={listing}
-                      onOpen={openListing}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-          </>
-          )
-        ) : (
-          <>
-            {!feed.busy && !feed.error && listings.length === 0 && (
-              <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-8 text-center">
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
-                  <Building2 className="h-5 w-5" />
-                </div>
-                <h2 className="mt-3 text-lg font-semibold tracking-tight">
-                  Пока нет объявлений
-                </h2>
-                <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-                  Здесь появятся реальные объекты, которые разместят
-                  пользователи. Станьте первым — нажмите «Продать».
-                </p>
-              </div>
-            )}
-            <div className="mt-4 grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
-              {listings.map((listing) => (
-                <ListingCard
-                  key={listing.id ?? listing.name}
-                  listing={listing}
-                  onOpen={openListing}
-                />
-              ))}
-            </div>
-          </>
+            <h2 className="mt-3 text-lg font-semibold tracking-tight">
+              Пока нет объявлений
+            </h2>
+          </div>
         )}
+        <div className="mt-4 grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
+          {listings.map((listing) => (
+            <ListingCard
+              key={listing.id ?? listing.name}
+              listing={listing}
+              onOpen={openListing}
+            />
+          ))}
+        </div>
       </div>
 
+      {posting && user && (
+        <MarketPost kind={kind} city={location} onClose={() => setPosting(false)}
+          onPublished={() => { setPosting(false); setTab("mine"); }} />
+      )}
       {feed.controls}
       {selected && (
         <ListingOverlay title={selected.name} onClose={closeListing}>

@@ -8,7 +8,6 @@ import type { ChangeEvent } from "react";
 import {
   Building2,
   Check,
-  CheckCircle2,
   Home,
   ImagePlus,
   Mail,
@@ -52,6 +51,7 @@ type ChannelId = (typeof contactChannels)[number]["id"];
 
 interface SellListingFormProps {
   defaultCity: string;
+  deal?: "rent" | "sell";
   onPublished?: () => void;
   listing?: ListingRow;
   onCancel?: () => void;
@@ -84,6 +84,7 @@ export function SellListingForm({
   defaultCity,
   onPublished,
   listing,
+  deal = listing?.deal === "rent" ? "rent" : "sell",
   onCancel,
 }: SellListingFormProps) {
   const { user } = useAuth();
@@ -106,7 +107,6 @@ export function SellListingForm({
   );
   const [phone, setPhone] = useState(String(listing?.contacts?.phone ?? "+357 "));
   const [email, setEmail] = useState(String(listing?.contacts?.email ?? ""));
-  const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -162,12 +162,17 @@ export function SellListingForm({
           ? `Студия · ${typeLabel.toLowerCase()}`
           : `${rooms}-комн. ${typeLabel.toLowerCase()}`;
 
-    if (supabase || listing) {
+    if (!user || !supabase) {
+      setErrors(["Войдите в аккаунт."]);
+      return;
+    }
+    if (saving) return;
+    try {
       setSaving(true);
       const { error } = await saveListing({
-        owner_id: user?.id ?? null,
+        owner_id: user.id,
         kind: "estate",
-        deal: "sell",
+        deal,
         title,
         city: listing && city === defaultCity ? listing.city : locationLabel(city),
         address: address.trim(),
@@ -189,7 +194,6 @@ export function SellListingForm({
           email,
         },
       }, listing);
-      setSaving(false);
       if (error) {
         const friendly = error.message.includes("photo_limit") ? "Можно добавить до 30 фото. Проверьте текущий тариф." : error.message.includes("listing_limit")
           ? "Достигнут лимит — 20 объявлений. Удалите лишние, чтобы добавить новое."
@@ -199,53 +203,14 @@ export function SellListingForm({
         setErrors([friendly]);
         return;
       }
+    } catch {
+      setErrors(["Не удалось сохранить. Проверьте соединение и повторите."]);
+      return;
+    } finally {
+      setSaving(false);
     }
     onPublished?.();
-    if (listing) return;
-    setSubmitted(true);
   };
-
-  const reset = () => {
-    setSubmitted(false);
-    setPropertyType("apartment");
-    setRooms("2");
-    setArea("");
-    setLandArea("");
-    setCity(defaultCity);
-    setAddress("");
-    setPrice("");
-    setOwners("1");
-    setDescription("");
-    setPhotos([]);
-    setChannels({ phone: true, whatsapp: true, telegram: false, email: false });
-    setPhone("+357 ");
-    setEmail("");
-    setErrors([]);
-  };
-
-  if (submitted) {
-    return (
-      <div className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
-          <CheckCircle2 className="h-7 w-7" />
-        </span>
-        <h3 className="mt-3 text-lg font-bold tracking-tight">
-          Объект отправлен на проверку
-        </h3>
-        <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] leading-relaxed text-[#77746d]">
-          Мы проверим данные и опубликуем объявление в течение дня. Уведомление
-          придёт в личный кабинет.
-        </p>
-        <button
-          type="button"
-          onClick={reset}
-          className="mt-4 h-10 rounded-xl bg-[#1f4d36] px-5 text-[13px] font-semibold text-white"
-        >
-          Разместить ещё объект
-        </button>
-      </div>
-    );
-  }
 
   return (
     <div className="mt-4 max-w-2xl rounded-2xl border border-[#eae8e3] bg-white p-4">
@@ -255,10 +220,7 @@ export function SellListingForm({
         </button>
       )}
       <h3 className="text-base font-bold tracking-tight">{listing ? "Редактировать объект" : "Разместить объект"}</h3>
-      <p className="mt-1 text-[12.5px] leading-relaxed text-[#77746d]">
-        Бесплатная оценка и размещение. Чем подробнее описание, тем быстрее
-        найдётся покупатель.
-      </p>
+
 
       <div className="mt-4">
         <span className="mb-1.5 block text-[11.5px] font-semibold text-[#55524c]">
@@ -367,7 +329,7 @@ export function SellListingForm({
         </Field>
 
         <div className="sm:col-span-2"><CurrencySelect details /></div>
-        <Field label={"Цена, " + fx.sign}>
+        <Field label={"Цена, " + fx.sign} hint={deal === "rent" ? "/ мес" : undefined}>
           <div className="relative">
             <Wallet className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8a877f]" />
             <input
@@ -382,7 +344,7 @@ export function SellListingForm({
 
         <div className="sm:col-span-2">
           <DraftComparison price={String(eur ?? "")} city={listing && city === defaultCity ? listing.city : locationLabel(city)}
-            draft={{ id: listing?.id, rent: listing?.deal === "rent", kind: "estate", propertyType, rooms, area }} />
+            draft={{ id: listing?.id, rent: deal === "rent", kind: "estate", propertyType, rooms, area }} />
         </div>
         <Field label="Количество собственников">
           <div className="relative">
@@ -410,7 +372,7 @@ export function SellListingForm({
             value={description}
             onChange={(event) => setDescription(event.target.value.slice(0, 600))}
             rows={4}
-            placeholder="Расскажите о ремонте, виде, инфраструктуре, состоянии документов и причине продажи."
+            placeholder={deal === "rent" ? "Опишите условия аренды" : "Расскажите о ремонте, виде, инфраструктуре, состоянии документов и причине продажи."}
             className="w-full resize-y rounded-xl border border-[#dcd9d3] bg-white px-3 py-2.5 text-[13px] leading-relaxed outline-none transition focus:border-[#1f4d36] focus:ring-1 focus:ring-[#1f4d36]/15"
           />
         </Field>

@@ -766,6 +766,16 @@ function LanguageProvider({ children }: { children: ReactNode }) {
   });
   const langRef = useRef(lang);
 
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key !== storageKey) return;
+      const next = event.newValue as Lang | null;
+      if (next && languages.includes(next)) setLangState(next);
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
   const setLang = (next: Lang) => {
     setLangState(next);
     try {

@@ -1526,5 +1526,17 @@
   "Показать": {
     "en": "Show",
     "tr": "Göster"
+  },
+  "Продажа и аренда недвижимости": {
+    "en": "Property for sale or rent",
+    "tr": "Satılık ve kiralık emlak"
+  },
+  "Продажа и аренда автомобилей": {
+    "en": "Cars for sale or rent",
+    "tr": "Satılık ve kiralık araçlar"
+  },
+  "Опишите условия аренды": {
+    "en": "Describe the rental terms",
+    "tr": "Kiralama koşullarını yazın"
   }
 }

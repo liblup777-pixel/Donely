@@ -29,7 +29,12 @@ const overrides: Record<string, Entry> = {
   "Минимум": {"en": "Minimum", "tr": "En düşük"},
   "Максимум": {"en": "Maximum", "tr": "En yüksek"},
   "Средняя": {"en": "Average", "tr": "Ortalama"},
-  "На уровне средней": {"en": "About average", "tr": "Ortalama düzeyinde"},
+  "На уровне рынка": {en:"At market price",tr:"Piyasa seviyesinde"},
+  "Цена объявления": {en:"Asking price",tr:"İlan fiyatı"},
+  "Рынок": {en:"Market",tr:"Piyasa"},
+  "Ниже": {en:"Below",tr:"Altında"},
+  "Выше": {en:"Above",tr:"Üstünde"},
+  "Рынок — средняя цена похожих объявлений на Donely": {en:"Market price is the average of similar listings on Donely",tr:"Piyasa fiyatı Donely’deki benzer ilanların ortalamasıdır"},
   "Для сравнения нужна цена в объявлении.": {"en": "Add a price to compare listings.", "tr": "Karşılaştırma için ilan fiyatı gerekli."},
   "Пока мало похожих объявлений в этом городе.": {"en": "Too few similar listings in this city.", "tr": "Bu şehirde henüz yeterli benzer ilan yok."},
   "Не удалось сравнить цены. Повторить": {"en": "Could not compare prices. Retry", "tr": "Fiyatlar karşılaştırılamadı. Tekrar dene"},
@@ -479,10 +484,12 @@ function patternTranslate(value: string, lang: Lang): string | null {
       : `${n} hizmet veren`;
   }
 
-  const priceDiff = core.match(/^(Ниже|Выше) средней на (\d+%)$/);
+  const priceDiff = core.match(/^(Ниже|Выше) рынка на (\d+(?:,\d+)?)%$/);
   if (priceDiff) {
-    const below=priceDiff[1]==="Ниже";
-    return lang==="en" ? priceDiff[2]+(below?" below average":" above average") : "Ortalamanın %"+priceDiff[2].slice(0,-1)+(below?" altında":" üstünde");
+    const below = priceDiff[1] === "Ниже";
+    return lang === "en"
+      ? priceDiff[2].replace(",", ".") + (below ? "% below market" : "% above market")
+      : "Piyasanın %" + priceDiff[2] + (below ? " altında" : " üstünde");
   }
   const scores = core.match(/^★ ([\d.]+) · Отзывы \((\d+)\)$/);
   if(scores) return "★ "+scores[1]+" · "+(lang==="en"?"Reviews":"Yorumlar")+" ("+scores[2]+")";

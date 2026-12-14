@@ -56,24 +56,6 @@ export function PriceComparison({
         </button>
       ) : !stats.price ? (
         <p>Для сравнения нужна цена в объявлении.</p>
-      ) : stats.count < 3 ? (
-        <div className="space-y-2">
-          <p>Пока мало похожих объявлений в этом городе.</p>
-          <div className="flex gap-1">
-            {[0, 1, 2].map((n) => (
-              <div
-                key={n}
-                className={
-                  "h-1.5 flex-1 rounded-full " +
-                  (n < stats.count ? "bg-[#204c39]" : "bg-stone-100")
-                }
-              />
-            ))}
-          </div>
-          <p className="text-xs text-stone-500">
-            <span>Похожие объявления</span> · {stats.count} / 3
-          </p>
-        </div>
       ) : (
         <Scale stats={stats} />
       )}
@@ -83,64 +65,110 @@ export function PriceComparison({
 
 function Scale({ stats }: { stats: Comparison }) {
   const { price, avg, min, max } = stats;
-  if (!price || !avg || !min || !max) return null;
-  const diff = Math.round((price / avg - 1) * 100);
-  const lo = Math.min(price, min),
-    hi = Math.max(price, max);
-  const pos = (n: number) =>
-    hi === lo ? "50%" : ((n - lo) / (hi - lo)) * 100 + "%";
+  if (!price) return null;
+  const average = stats.count >= 3 && avg && avg > 0 ? avg : null;
+  const delta = average ? ((price - average) / average) * 100 : 0;
+  const percent =
+    Math.abs(delta) < 0.05 ? 0 : Number(Math.abs(delta).toFixed(1));
+  // Keep the average centered, even when all other asking prices are equal.
+  const extent = average
+    ? Math.max(
+        average * 0.3,
+        average - (min ?? average),
+        (max ?? average) - average,
+        Math.abs(price - average),
+      )
+    : 1;
+  const position =
+    average && percent ? 50 + 50 * ((price - average) / extent) : 50;
+  const verdict = !percent
+    ? "На уровне рынка"
+    : (delta < 0 ? "Ниже рынка на " : "Выше рынка на ") +
+      String(percent).replace(".", ",") +
+      "%";
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <b className="break-all text-xl">{euros(price)}</b>
-        <span
-          className={
-            "rounded-xl px-2.5 py-1 text-xs font-semibold " +
-            (diff > 0
-              ? "bg-orange-50 text-orange-900"
-              : "bg-[#edf4ef] text-[#204c39]")
-          }
-        >
-          {diff === 0
-            ? "На уровне средней"
-            : diff < 0
-              ? "Ниже средней на " + Math.abs(diff) + "%"
-              : "Выше средней на " + diff + "%"}
-        </span>
-      </div>
-      <div
-        aria-hidden
-        className="relative mx-2 my-5 h-2 rounded-full bg-gradient-to-r from-emerald-300 via-amber-200 to-orange-300"
-      >
-        <div
-          style={{ left: pos(avg) }}
-          className="absolute -top-1.5 h-5 w-0.5 bg-stone-700"
-        />
-        <div
-          style={{ left: pos(price) }}
-          className="absolute -top-1 size-4 -translate-x-1/2 rounded-full border-[3px] border-[#204c39] bg-white shadow"
-        />
-      </div>
-      <p className="mb-2 text-xs text-stone-500">
-        <span>Похожие объявления</span> · {stats.count}
-      </p>
-      <div className="grid grid-cols-3 gap-1 text-xs">
-        {(
-          [
-            ["Минимум", min],
-            ["Средняя", avg],
-            ["Максимум", max],
-          ] as const
-        ).map(([label, n]) => (
-          <div
-            key={label}
-            className="min-w-0 break-words text-center first:text-left last:text-right"
+        <div className="min-w-0">
+          <span className="flex items-center gap-1.5 text-xs text-stone-600">
+            {average && (
+              <span
+                aria-hidden
+                className="size-3 rounded-full border-[3px] border-stone-800 bg-white"
+              />
+            )}
+            Цена объявления
+          </span>
+          <b className="block break-words text-xl">{euros(price)}</b>
+        </div>
+        {average && (
+          <span
+            className={
+              "rounded-xl px-3 py-1.5 text-sm font-bold " +
+              (!percent
+                ? "bg-amber-50 text-amber-900"
+                : delta < 0
+                  ? "bg-emerald-50 text-emerald-900"
+                  : "bg-orange-50 text-orange-900")
+            }
           >
-            {label}
-            <b className="mt-1 block text-sm">{euros(n)}</b>
-          </div>
-        ))}
+            {verdict}
+          </span>
+        )}
       </div>
+      <div aria-hidden className={average ? "mt-5" : "mt-5 opacity-60"}>
+        <div className="relative mx-2 h-3 rounded-full bg-gradient-to-r from-emerald-500 via-amber-300 to-orange-500">
+          {average && (
+            <>
+              <span className="absolute -top-1.5 left-1/2 h-6 w-0.5 -translate-x-1/2 bg-stone-700" />
+              <span
+                style={{ left: position + "%" }}
+                className="absolute -top-1 size-5 -translate-x-1/2 rounded-full border-[4px] border-stone-800 bg-white shadow-sm"
+              />
+            </>
+          )}
+        </div>
+        <div className="mt-2.5 grid grid-cols-3 text-xs font-semibold">
+          <span className="text-emerald-800">Ниже</span>
+          <span className="text-center">Рынок</span>
+          <span className="text-right text-orange-800">Выше</span>
+        </div>
+      </div>
+      {!average ? (
+        <div className="mt-3 border-t pt-3">
+          <p>Пока мало похожих объявлений в этом городе.</p>
+          <p className="mt-1 text-xs text-stone-500">
+            <span>Похожие объявления</span> · {stats.count} / 3
+          </p>
+        </div>
+      ) : (
+        <>
+          <p className="mt-4 border-t pt-3 text-xs text-stone-600">
+            <span>Рынок — средняя цена похожих объявлений на Donely</span> (
+            {stats.count})
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-1 text-xs">
+            {(
+              [
+                ["Минимум", min],
+                ["Средняя", average],
+                ["Максимум", max],
+              ] as const
+            ).map(([label, n]) => (
+              <div
+                key={label}
+                className="min-w-0 break-words text-center first:text-left last:text-right"
+              >
+                {label}
+                <b className="mt-1 block text-sm">
+                  {n == null ? "—" : euros(n)}
+                </b>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </>
   );
 }

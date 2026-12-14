@@ -1,6 +1,6 @@
 import { useLanguage } from "@/lib/i18n";
 import { useAmount, useCurrency, formatEUR } from "@/lib/currency";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Wallet } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -45,14 +45,36 @@ export function useIncome(owner: string, enabled: boolean) {
       ? new Date(now.getFullYear(),now.getMonth(),i+1).toLocaleDateString("ru-RU",{day:"numeric",month:"long"})
       : monthLabel(now),
   };
-  async function save(day: string, cents: number) {
-    if (!supabase || day < start || day > today || !Number.isSafeInteger(cents)) throw new Error();
-    const table = supabase.from("performer_income");
-    const query = cents === 0 ? table.delete().eq("owner_id",owner).eq("day",day)
-      : table.upsert({owner_id:owner,day,cents},{onConflict:"owner_id,day"});
-    const { error } = await query.select("day").single();
-    if (error) throw error;
-    setEntries(prev => ({...prev, [day]:cents}));
+  // Only write against the total we saw. Retry an addition after a concurrent
+  // insert or update, but never clear a day whose total changed elsewhere.
+  async function save(day: string, delta: number | null) {
+    if (!supabase || !day || day < start || day > today ||
+        (delta !== null && !Number.isSafeInteger(delta))) throw new Error();
+    const db = supabase;
+    let previous = entries[day] ?? 0;
+    const record = (total: number) => setEntries(prev => ({ ...prev, [day]: total }));
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const total = delta === null ? 0 : previous + delta;
+      if (total < 0 || total > 99999999999) throw new RangeError();
+      const table = db.from("performer_income");
+      const query = previous === 0
+        ? table.insert({ owner_id: owner, day, cents: total })
+        : (total ? table.update({ cents: total }) : table.delete())
+            .eq("owner_id", owner).eq("day", day).eq("cents", previous);
+      const { data, error } = await query.select("cents").maybeSingle();
+      if (error && !(previous === 0 && error.code === "23505")) throw error;
+      if (data) {
+        record(total ? data.cents : 0);
+        return;
+      }
+      const latest = await db.from("performer_income").select("cents")
+        .eq("owner_id", owner).eq("day", day).maybeSingle();
+      if (latest.error) throw latest.error;
+      previous = latest.data?.cents ?? 0;
+      record(previous);
+      if (delta === null || delta < 0) throw new Error("changed");
+    }
+    throw new Error("changed");
   }
   return { entries, start, today, chart, status, save, reload: () => setRetry(n => n+1) };
 }
@@ -61,35 +83,51 @@ export function IncomeEditor({ income }: { income: ReturnType<typeof useIncome> 
   const { t } = useLanguage();
   const { entries, start, today, save } = income;
   const [day, setDay] = useState(today);
-  const display = (date: string) => entries[date] ? entries[date]/100 : null;
-  const {value, change:setValue, reset, eur, fx} = useAmount(display(today));
+  const {value, change:setValue, reset, eur, fx} = useAmount();
   const [busy,setBusy] = useState(false);
+  const pending = useRef(false);
+  const [last, setLast] = useState<number | null>(null);
   const [note,setNote] = useState("");
-  async function submit(remove: boolean) {
-    if (busy) return;
-    if (remove && !confirm(t("Удалить сумму за выбранный день?"))) return;
+  async function submit(action: "add" | "undo" | "clear") {
+    if (pending.current || !day) return;
+    if (action === "clear" && !confirm(t("Удалить весь доход за выбранный день?"))) return;
     const raw = value.trim().replace(",",".");
-    if (!remove && (!/^\d{1,9}(\.\d{1,2})?$/.test(raw) || Number(raw)<=0))
+    if (action === "add" && (!/^\d{1,9}(\.\d{1,2})?$/.test(raw) || Number(raw)<=0))
       return setNote("Введите положительную сумму с точностью до двух знаков после запятой.");
+    const cents = Math.round((eur ?? 0) * 100);
+    if (action === "add" && cents < 1) return setNote("Сумма вне допустимого диапазона.");
+    if (action === "undo" && !last) return;
+    pending.current = true;
     setBusy(true);
     setNote("");
     try {
-      const cents = Math.round((eur ?? 0) * 100);
-      if (!remove && (cents < 1 || cents > 99999999999)) return setNote("Сумма вне допустимого диапазона.");
-      await save(day, remove ? 0 : cents);
-      reset(remove ? null : cents / 100);
-      setNote(remove ? "Запись удалена" : "Сумма сохранена");
-    } catch { setNote("Не удалось сохранить. Проверьте соединение и повторите."); }
-    finally { setBusy(false); }
+      await save(day, action === "clear" ? null : action === "undo" ? -last! : cents);
+      reset(null);
+      setLast(action === "add" ? cents : null);
+      setNote(action === "add" ? "Доход добавлен" : action === "undo" ? "Добавление отменено" : "Запись удалена");
+    } catch (error) {
+      if (error instanceof Error && error.message === "changed") {
+        setLast(null);
+        setNote("Итог изменился. Проверьте сумму за день.");
+      } else {
+        setNote(error instanceof RangeError ? "Сумма вне допустимого диапазона." : "Не удалось сохранить. Проверьте соединение и повторите.");
+      }
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
-  return <form className="my-3 rounded-2xl bg-white p-3 text-sm" onSubmit={e=>{e.preventDefault(); void submit(false);}}>
-    <b>Доход за день</b>
-    <p className="mt-1 text-xs text-stone-500">Укажите общую сумму за выбранную дату. Она видна только вам.</p>
+  return <form className="my-3 rounded-2xl bg-white p-3 text-sm" onSubmit={e=>{e.preventDefault(); void submit("add");}}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <b>Доход за день</b>
+      <output className="font-bold tabular-nums text-[#1f4d36]">{formatIncome(entries[day] ?? 0)}</output>
+    </div>
+    <p className="mt-1 text-xs text-stone-500">Каждая сумма прибавляется к доходу за выбранный день.</p>
     <div className="my-3 grid grid-cols-2 gap-2">
       <label className="text-xs">Дата
         <input required disabled={busy} type="date" min={start} max={today} value={day}
           className="mt-1 block h-11 w-full min-w-0 rounded-xl border px-2 text-sm"
-          onChange={e=>{setDay(e.target.value); reset(display(e.target.value)); setNote("");}}/>
+          onChange={e=>{setDay(e.target.value); reset(null); setLast(null); setNote("");}}/>
       </label>
       <label className="text-xs">Сумма, {fx.sign}
         <input required disabled={busy} inputMode="decimal" placeholder="0,00" value={value}
@@ -101,9 +139,12 @@ export function IncomeEditor({ income }: { income: ReturnType<typeof useIncome> 
       <p className="mb-2 text-xs text-stone-600"><span>Сумма после округления</span> · {fx.money(Math.round(eur * 100) / 100)}</p>}
     <div className="flex flex-wrap items-center gap-3">
       <button disabled={busy} className="rounded-xl bg-[#1f4d36] px-4 py-2 font-semibold text-white">
-        {busy ? "Сохраняем…" : entries[day] ? "Обновить сумму" : "Сохранить доход"}
+        {busy ? "Сохраняем…" : "Добавить доход"}
       </button>
-      {!!entries[day] && <button type="button" disabled={busy} className="text-red-700" onClick={()=>submit(true)}>Удалить</button>}
+      {last !== null && <button type="button" disabled={busy} className="font-semibold text-[#1f4d36]" onClick={()=>submit("undo")}>
+        <span>Отменить добавление</span> · {formatIncome(last)}
+      </button>}
+      {!!entries[day] && <button type="button" disabled={busy} className="text-xs text-red-700" onClick={()=>submit("clear")}>Очистить день</button>}
     </div>
     {note && <p role="status" className="mt-2 text-xs">{note}</p>}
   </form>;

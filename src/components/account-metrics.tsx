@@ -261,7 +261,7 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
         {totalPrev > 0 && hover === null && <Delta value={delta} dark />}
       </div>
       <div className="px-4 pt-3 text-xs text-white/75">
-        {expanded ? "Суммы за день можно менять ниже" : <span className="inline-block rounded-full bg-white/15 px-3 py-2 font-semibold text-white">+ Внести доход</span>}
+        {expanded ? "Добавьте доход ниже" : <span className="inline-block rounded-full bg-white/15 px-3 py-2 font-semibold text-white">+ Внести доход</span>}
       </div>
 
       <div

@@ -1538,5 +1538,41 @@
   "Опишите условия аренды": {
     "en": "Describe the rental terms",
     "tr": "Kiralama koşullarını yazın"
+  },
+  "Добавьте доход ниже": {
+    "en": "Add income below",
+    "tr": "Aşağıdan gelir ekleyin"
+  },
+  "Добавить доход": {
+    "en": "Add income",
+    "tr": "Gelir ekle"
+  },
+  "Доход добавлен": {
+    "en": "Income added",
+    "tr": "Gelir eklendi"
+  },
+  "Каждая сумма прибавляется к доходу за выбранный день.": {
+    "en": "Each amount is added to the selected day’s income.",
+    "tr": "Her tutar seçilen günün gelirine eklenir."
+  },
+  "Очистить день": {
+    "en": "Clear day",
+    "tr": "Günü temizle"
+  },
+  "Удалить весь доход за выбранный день?": {
+    "en": "Delete all income for this day?",
+    "tr": "Seçilen günün tüm geliri silinsin mi?"
+  },
+  "Отменить добавление": {
+    "en": "Undo addition",
+    "tr": "Eklemeyi geri al"
+  },
+  "Добавление отменено": {
+    "en": "Addition undone",
+    "tr": "Ekleme geri alındı"
+  },
+  "Итог изменился. Проверьте сумму за день.": {
+    "en": "The total changed. Check the daily amount.",
+    "tr": "Toplam değişti. Günlük tutarı kontrol edin."
   }
 }

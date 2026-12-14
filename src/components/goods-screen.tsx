@@ -183,7 +183,7 @@ function GoodsDetail({
         <div className="mt-5">
           <ListingMessage id={item.id} owner={item.ownerId} title={item.title} onOpenChat={onOpenChat}/>
         </div>
-        {item.kind === "service" && <BookService key={item.id} id={item.id} owner={item.ownerId}/>}
+        {item.kind === "service" && <BookService title={item.title} price={item.price} unit={item.unit} key={item.id} id={item.id} owner={item.ownerId}/>}
         <ListingActions key={item.id} id={item.id} owner={item.ownerId}/>
         <PriceComparison key={"price"+item.id} id={item.id} city={item.city} unit={item.unit}/>
         <section>

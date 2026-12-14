@@ -1,5 +1,12 @@
+import {
+  AppointmentPrice,
+  BookingEditor,
+  localMinute,
+  type Appointment,
+} from "./booking-editor";
+import type { ListingRow } from "@/lib/supabase";
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronDown, RefreshCw } from "lucide-react";
+import { CalendarDays, ChevronDown, RefreshCw, Plus } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { signupName } from "@/lib/signup-name";
 import { supabase } from "@/lib/supabase";
@@ -13,13 +20,8 @@ const labels = {
   cancelled: "Запись отменена",
   expired: "Время заявки истекло",
 };
-type Booking = {
-  id: string;
-  listing_id: string | null;
-  client_name: string;
+type Booking = Appointment & {
   performer_name: string;
-  service_title: string;
-  starts_at: string;
   status: keyof typeof labels;
 };
 type Report = {
@@ -32,16 +34,16 @@ const button =
   "rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50";
 const primary = button + " border-transparent bg-[#1f4d36] text-white";
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-function localMinute(date: Date) {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
-}
-
 export function BookService({
   id,
   owner,
+  title,
+  price,
+  unit,
 }: {
+  title: string;
+  price: string;
+  unit: string;
   id: string;
   owner: string | null;
 }) {
@@ -65,6 +67,9 @@ export function BookService({
           <RequestForm
             key={id + user.id}
             id={id}
+            title={title}
+            price={price}
+            unit={unit}
             initialName={signupName(user.user_metadata?.donely_signup_name)}
           />
         ) : (
@@ -74,7 +79,19 @@ export function BookService({
   );
 }
 
-function RequestForm({ id, initialName }: { id: string; initialName: string }) {
+function RequestForm({
+  id,
+  initialName,
+  title,
+  price,
+  unit,
+}: {
+  id: string;
+  initialName: string;
+  title: string;
+  price: string;
+  unit: string;
+}) {
   const [name, setName] = useState(initialName);
   const [when, setWhen] = useState("");
   const [busy, setBusy] = useState(false);
@@ -128,6 +145,12 @@ function RequestForm({ id, initialName }: { id: string; initialName: string }) {
         void submit();
       }}
     >
+      <div className="rounded-xl bg-[#f6f8f5] p-3">
+        <p className="font-bold">{title}</p>
+        <p className="mt-1 text-[#204c39]">
+          {price} <span>{unit}</span> · <span>60 мин</span>
+        </p>
+      </div>
       <label className="block">
         Ваше имя
         <input
@@ -166,7 +189,14 @@ function RequestForm({ id, initialName }: { id: string; initialName: string }) {
   );
 }
 
-export function BookingMetrics({ performer }: { performer: boolean }) {
+export function BookingMetrics({
+  performer,
+  services = [],
+}: {
+  performer: boolean;
+  services?: ListingRow[];
+}) {
+  const [editor, setEditor] = useState<Booking | "new" | null>(null);
   const { lang } = useLanguage();
   const [report, setReport] = useState<Report>();
   const [history, setHistory] = useState(false);
@@ -236,7 +266,7 @@ export function BookingMetrics({ performer }: { performer: boolean }) {
         booking_id: row.id,
         next_status: status,
       });
-      if (error?.code === "23505")
+      if (error?.code === "23505" || error?.message === "slot_taken")
         return setNote("На это время уже подтверждена другая запись.");
       if (error || data !== status) throw error;
       setNote(labels[status]);
@@ -276,6 +306,36 @@ export function BookingMetrics({ performer }: { performer: boolean }) {
           <RefreshCw size={15} />
         </button>
       </div>
+      {performer && !editor && (
+        <button
+          className={
+            primary +
+            " mt-3 flex min-h-11 w-full items-center justify-center gap-2 sm:w-auto"
+          }
+          onClick={() => {
+            setEditor("new");
+            setNote("");
+          }}
+        >
+          <Plus size={17} />
+          Записать клиента
+        </button>
+      )}
+      {performer && editor && (
+        <BookingEditor
+          initial={editor === "new" ? undefined : editor}
+          services={services}
+          close={() => setEditor(null)}
+          saved={() => {
+            setNote(editor === "new" ? "Запись добавлена" : "Запись обновлена");
+            setEditor(null);
+            setHistory(false);
+            setPage(0);
+            setExpanded(true);
+            reload();
+          }}
+        />
+      )}
       {failed && (
         <button className="mt-2 text-red-700 underline" onClick={reload}>
           Не удалось загрузить записи. Повторить
@@ -387,8 +447,40 @@ export function BookingMetrics({ performer }: { performer: boolean }) {
                         ? row.client_name
                         : row.performer_name || "Исполнитель"}
                     </p>
-                    {!history && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <AppointmentPrice row={row} />
+                      <span className="text-xs text-stone-600">
+                        {row.duration_minutes} <span>мин</span> ·{" "}
+                        <span>до</span>{" "}
+                        {new Date(
+                          new Date(row.starts_at).getTime() +
+                            row.duration_minutes * 60000,
+                        ).toLocaleTimeString(lang, {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: false,
+                        })}
+                      </span>
+                      {performer && !row.linked && (
+                        <span className="text-xs text-stone-500">
+                          Без аккаунта
+                        </span>
+                      )}
+                    </div>
+                    {!history && !editor && (
                       <div className="flex flex-wrap gap-2">
+                        {performer && row.status === "confirmed" && (
+                          <button
+                            disabled={busy}
+                            className={button}
+                            onClick={() => {
+                              setNote("");
+                              setEditor(row);
+                            }}
+                          >
+                            Изменить запись
+                          </button>
+                        )}
                         {performer && row.status === "pending" ? (
                           <>
                             <button

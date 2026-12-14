@@ -699,7 +699,7 @@ function AccountScreen({
         {userId && (
           <section aria-label="Метрика" className="mt-5">
             <h2 className="text-lg font-bold tracking-tight">Метрика</h2>
-            <BookingMetrics key={userId + role} performer={isPerformer}/>
+            <BookingMetrics key={userId + role} performer={isPerformer} services={owned.filter(item=>item.kind==="service")}/>
             {loadState === "ready" && (metrics ? <AccountMetrics owner={userId} performer={isPerformer} key={"metrics"+userId+role} data={metrics} count={listingsCount} /> :
               <button onClick={refreshListings} className="text-sm text-red-700">Не удалось загрузить метрику. Повторить</button>)}
           </section>

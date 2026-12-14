@@ -146,10 +146,22 @@ main {
   .segments { width: 100%; }
   .segments button { padding-inline: 5px; }
 }
-@media (max-width: 699px) {
-  .market-header { position: relative; padding-bottom: 46px; }
-  .market-header .city-select { position: absolute; inset: auto 0 0; }
+/* The catalog is capped at 576px on small tablets, even in a wider viewport. */
+.market-header {
+  container: market / inline-size;
+  flex-wrap: wrap;
+  overflow-wrap: normal;
+}
+.market-header > div:last-child > * { flex-shrink: 0; }
+@container market (max-width: 644px) {
+  .market-header > div:last-child { display: contents; }
+  .market-header > div:first-child { margin-right: auto; }
+  .market-header .city-select { order: 1; flex: 1 0 calc(100% - 120px); }
   .market-header .city-select select { width: 100%; max-width: none; }
+  .market-header .market-plan { order: 2; }
+}
+@container market (max-width: 355px) {
+  .market-header > div:first-child > span { display: none; }
 }
 @media (pointer: coarse), (max-width: 1024px) {
   :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]), textarea) {

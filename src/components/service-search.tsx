@@ -363,12 +363,12 @@ function ServiceSearch({
         <BrandLogo />
         <div className="flex items-center gap-1.5 sm:gap-2">
           <CurrencySelect />
-            <LanguageSelect compact />
+          <LanguageSelect compact />
           <LocationSelect value={filters.district} onChange={changeLocation} />
           <button
             type="button"
             onClick={() => setTariffOpen(true)}
-            className="hidden h-8 items-center gap-1.5 rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36] min-[560px]:inline-flex"
+            className="market-plan inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#cfe0d5] bg-[#e6efe9] px-3 text-[12.5px] font-bold text-[#1f4d36]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Тариф

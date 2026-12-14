@@ -1,0 +1,448 @@
+import { useEffect, useState } from "react";
+import { CalendarDays, ChevronDown, RefreshCw } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { signupName } from "@/lib/signup-name";
+import { supabase } from "@/lib/supabase";
+import { useLanguage } from "@/lib/i18n";
+import { AuthModal } from "./auth-modal";
+
+const labels = {
+  pending: "Ожидает подтверждения",
+  confirmed: "Запись подтверждена",
+  declined: "Заявка отклонена",
+  cancelled: "Запись отменена",
+  expired: "Время заявки истекло",
+};
+type Booking = {
+  id: string;
+  listing_id: string | null;
+  client_name: string;
+  performer_name: string;
+  service_title: string;
+  starts_at: string;
+  status: keyof typeof labels;
+};
+type Report = {
+  pending: number;
+  confirmed: number;
+  archived: number;
+  items: Booking[];
+};
+const button =
+  "rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50";
+const primary = button + " border-transparent bg-[#1f4d36] text-white";
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+function localMinute(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+}
+
+export function BookService({
+  id,
+  owner,
+}: {
+  id: string;
+  owner: string | null;
+}) {
+  const { user, ready } = useAuth();
+  const [open, setOpen] = useState(false);
+  if (!owner || user?.id === owner) return null;
+  return (
+    <div className="mt-2 text-sm text-stone-900">
+      <button
+        type="button"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#e6efe9] font-semibold text-[#204c39]"
+        aria-expanded={open}
+        disabled={!ready}
+        onClick={() => setOpen(!open)}
+      >
+        <CalendarDays size={17} />
+        Записаться на услугу
+      </button>
+      {open &&
+        (user ? (
+          <RequestForm
+            key={id + user.id}
+            id={id}
+            initialName={signupName(user.user_metadata?.donely_signup_name)}
+          />
+        ) : (
+          <AuthModal open onClose={() => setOpen(false)} />
+        ))}
+    </div>
+  );
+}
+
+function RequestForm({ id, initialName }: { id: string; initialName: string }) {
+  const [name, setName] = useState(initialName);
+  const [when, setWhen] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  async function submit() {
+    if (!supabase || busy) return;
+    const date = new Date(when);
+    if (
+      !Number.isFinite(date.getTime()) ||
+      date.getTime() <= Date.now() ||
+      localMinute(date) !== when
+    )
+      return setError("Выберите дату и время в будущем.");
+    setBusy(true);
+    setError("");
+    try {
+      const { data, error } = await supabase.rpc("request_service_booking", {
+        service_id: id,
+        requested_at: date.toISOString(),
+        customer_name: name.trim(),
+      });
+      if (error?.code === "23505")
+        return setError("Вы уже записаны на это время.");
+      if (error?.message === "slot_taken")
+        return setError("Время занято. Выберите другое.");
+      if (error || !data) throw error;
+      setSent(true);
+    } catch {
+      setError("Не удалось отправить заявку. Проверьте записи в кабинете.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (sent)
+    return (
+      <div role="status" className="mt-2 rounded-xl bg-amber-50 p-4">
+        <b>Ожидает подтверждения</b>
+        <p className="mt-1">
+          Заявка отправлена. Статус можно проверить в кабинете заказчика.
+        </p>
+      </div>
+    );
+  const field =
+    "mt-1 block min-h-11 w-full min-w-0 rounded-xl border bg-white px-2 text-base";
+  return (
+    <form
+      className="mt-2 space-y-3 rounded-2xl border bg-white p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <label className="block">
+        Ваше имя
+        <input
+          className={field}
+          required
+          maxLength={60}
+          value={name}
+          disabled={busy}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </label>
+      <label className="block">
+        Дата и время
+        <input
+          className={field}
+          type="datetime-local"
+          required
+          min={localMinute(new Date())}
+          value={when}
+          disabled={busy}
+          onChange={(e) => setWhen(e.target.value)}
+        />
+      </label>
+      <p className="text-xs text-stone-500">
+        <span>Ваш часовой пояс</span> · {zone}
+      </p>
+      {error && (
+        <p role="alert" className="text-red-700">
+          {error}
+        </p>
+      )}
+      <button className={primary} disabled={busy || !name.trim() || !when}>
+        Отправить заявку
+      </button>
+    </form>
+  );
+}
+
+export function BookingMetrics({ performer }: { performer: boolean }) {
+  const { lang } = useLanguage();
+  const [report, setReport] = useState<Report>();
+  const [history, setHistory] = useState(false);
+  const [page, setPage] = useState(0);
+  const [expanded, setExpanded] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [version, refresh] = useState(0);
+  const reload = () => refresh((v) => v + 1);
+  useEffect(() => {
+    if (!supabase) return;
+    const db = supabase;
+    let active = true;
+    let loading = false;
+    async function load() {
+      if (document.hidden || loading) return;
+      loading = true;
+      try {
+        const { data, error } = await db.rpc("my_service_bookings", {
+          as_performer: performer,
+          history,
+          page_no: page,
+        });
+        if (!active) return;
+        if (error || !data) throw error;
+        if (page && !data.items.length) {
+          setPage(0);
+          return;
+        }
+        setReport(data);
+        setFailed(false);
+      } catch {
+        if (active) setFailed(true);
+      } finally {
+        loading = false;
+      }
+    }
+    void load();
+    const timer = window.setInterval(load, 30000);
+    document.addEventListener("visibilitychange", load);
+    window.addEventListener("focus", load);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", load);
+      window.removeEventListener("focus", load);
+    };
+  }, [performer, history, page, version]);
+
+  async function change(
+    row: Booking,
+    status: "confirmed" | "cancelled" | "declined",
+  ) {
+    if (!supabase || busy) return;
+    if (
+      status !== "confirmed" &&
+      !window.confirm(
+        status === "declined" ? "Отклонить заявку?" : "Отменить запись?",
+      )
+    )
+      return;
+    setBusy(true);
+    setNote("");
+    try {
+      const { error, data } = await supabase.rpc("change_service_booking", {
+        booking_id: row.id,
+        next_status: status,
+      });
+      if (error?.code === "23505")
+        return setNote("На это время уже подтверждена другая запись.");
+      if (error || data !== status) throw error;
+      setNote(labels[status]);
+    } catch {
+      setNote("Не удалось изменить запись. Проверьте её статус.");
+    } finally {
+      setBusy(false);
+      reload();
+    }
+  }
+
+  const total = report ? report.pending + report.confirmed : 0;
+  const count = history ? (report?.archived ?? 0) : total;
+  function navigate(archive: boolean, index: number) {
+    setHistory(archive);
+    setPage(index);
+    setNote("");
+    setReport(undefined);
+  }
+  return (
+    <section className="mt-3 min-w-0 rounded-[20px] border border-stone-200 bg-white p-4 text-sm text-stone-900">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          className="flex min-w-0 items-center gap-2 text-left text-base font-bold"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <CalendarDays className="shrink-0 text-[#204c39]" size={19} />
+          {performer ? "Записи клиентов" : "Мои записи на услуги"}
+          <ChevronDown size={16} className={expanded ? "rotate-180" : ""} />
+        </button>
+        <button
+          className="rounded-full bg-stone-100 p-2"
+          aria-label="Обновить записи"
+          onClick={reload}
+        >
+          <RefreshCw size={15} />
+        </button>
+      </div>
+      {failed && (
+        <button className="mt-2 text-red-700 underline" onClick={reload}>
+          Не удалось загрузить записи. Повторить
+        </button>
+      )}
+      {!report && !failed && <p role="status">Загружаем записи…</p>}
+      {report && (
+        <>
+          <div className="mt-3 grid grid-cols-1 gap-2 min-[390px]:grid-cols-2 sm:grid-cols-3">
+            {[
+              [
+                total,
+                "Предстоящие",
+                "min-[390px]:col-span-2 bg-[#204c39] text-white sm:col-span-1",
+              ],
+              [
+                report.pending,
+                "Ожидают подтверждения",
+                "bg-amber-50 text-amber-900",
+              ],
+              [report.confirmed, "Подтверждены", "bg-[#e6efe9] text-[#204c39]"],
+            ].map(([n, title, style]) => (
+              <div
+                key={title}
+                className={
+                  "flex items-center justify-between gap-2 rounded-2xl p-3 min-[390px]:block " +
+                  style
+                }
+              >
+                <b className="block text-2xl tabular-nums">{n}</b>
+                <span className="text-xs [overflow-wrap:normal]">{title}</span>
+              </div>
+            ))}
+          </div>
+          {expanded && (
+            <>
+              <div className="my-3 flex flex-wrap gap-2">
+                {[false, true].map((archive) => (
+                  <button
+                    key={String(archive)}
+                    disabled={busy}
+                    aria-pressed={history === archive}
+                    className={history === archive ? primary : button}
+                    onClick={() => {
+                      if (history !== archive) navigate(archive, 0);
+                    }}
+                  >
+                    {archive ? "История" : "Предстоящие"}
+                  </button>
+                ))}
+              </div>
+              {note && (
+                <p role="status" className="my-2 rounded-xl bg-stone-100 p-3">
+                  {note}
+                </p>
+              )}
+              {!count ? (
+                <p className="text-stone-500">
+                  {history
+                    ? "История пуста"
+                    : performer
+                      ? "Пока нет записей"
+                      : "Пока нет бронирований"}
+                </p>
+              ) : (
+                <p className="text-xs text-stone-500">
+                  <span>Ваш часовой пояс</span> · {zone}
+                </p>
+              )}
+              <ul className="divide-y">
+                {report.items.map((row) => (
+                  <li key={row.id} className="space-y-2 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <time dateTime={row.starts_at} className="font-semibold">
+                        {new Date(row.starts_at).toLocaleString(lang, {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </time>
+                      <span
+                        className={
+                          "rounded-lg px-2 py-1 text-xs font-semibold " +
+                          (row.status === "pending"
+                            ? "bg-amber-50 text-amber-900"
+                            : row.status === "confirmed"
+                              ? "bg-emerald-50 text-emerald-900"
+                              : "bg-stone-100 text-stone-600")
+                        }
+                      >
+                        {labels[row.status]}
+                      </span>
+                    </div>
+                    <div className="font-bold">
+                      {row.listing_id ? (
+                        <a
+                          className="hover:underline"
+                          href={
+                            "/?listing=" + encodeURIComponent(row.listing_id)
+                          }
+                        >
+                          {row.service_title}
+                        </a>
+                      ) : (
+                        row.service_title
+                      )}
+                    </div>
+                    <p className="text-stone-600">
+                      {performer
+                        ? row.client_name
+                        : row.performer_name || "Исполнитель"}
+                    </p>
+                    {!history && (
+                      <div className="flex flex-wrap gap-2">
+                        {performer && row.status === "pending" ? (
+                          <>
+                            <button
+                              disabled={busy}
+                              className={primary}
+                              onClick={() => change(row, "confirmed")}
+                            >
+                              Подтвердить
+                            </button>
+                            <button
+                              disabled={busy}
+                              className={button}
+                              onClick={() => change(row, "declined")}
+                            >
+                              Отклонить
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            disabled={busy}
+                            className={button}
+                            onClick={() => change(row, "cancelled")}
+                          >
+                            Отменить запись
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {count > 10 && (
+                <div className="flex items-center justify-between">
+                  <button
+                    className={button}
+                    disabled={busy || !page}
+                    onClick={() => navigate(history, page - 1)}
+                  >
+                    Назад
+                  </button>
+                  {page + 1} / {Math.ceil(count / 10)}
+                  <button
+                    className={button}
+                    disabled={busy || (page + 1) * 10 >= count}
+                    onClick={() => navigate(history, page + 1)}
+                  >
+                    Далее
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

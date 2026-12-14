@@ -1,3 +1,4 @@
+import { BookingMetrics } from "./bookings";
 import { CurrencySelect, useCurrency } from "@/lib/currency";
 import { signupName } from "@/lib/signup-name";
 import { usePlan, planNames, planPrice, discountTerm } from "@/lib/plan";
@@ -695,11 +696,12 @@ function AccountScreen({
           ))}
         </div>
 
-        {userId && loadState === "ready" && (
+        {userId && (
           <section aria-label="Метрика" className="mt-5">
             <h2 className="text-lg font-bold tracking-tight">Метрика</h2>
-            {metrics ? <AccountMetrics owner={userId} performer={isPerformer} key={"metrics"+userId+role} data={metrics} count={listingsCount} /> :
-              <button onClick={refreshListings} className="text-sm text-red-700">Не удалось загрузить метрику. Повторить</button>}
+            <BookingMetrics key={userId + role} performer={isPerformer}/>
+            {loadState === "ready" && (metrics ? <AccountMetrics owner={userId} performer={isPerformer} key={"metrics"+userId+role} data={metrics} count={listingsCount} /> :
+              <button onClick={refreshListings} className="text-sm text-red-700">Не удалось загрузить метрику. Повторить</button>)}
           </section>
         )}
 
@@ -859,30 +861,10 @@ function AccountScreen({
         )}
 
         <DeviceSettings key={"device"+userId} loggedIn={!!userId} />
-        <section className="mt-4 rounded-2xl border border-[#eae8e3] bg-white p-6 text-center">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6efe9] text-[#1f4d36]">
-            <CalendarDays className="h-5 w-5" />
-          </div>
-          <h2 className="mt-3 text-lg font-semibold tracking-tight">
-            {isPerformer
-              ? "Пока нет записей"
-              : "Пока нет бронирований"}
-          </h2>
-          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-            {isPerformer
-              ? "Когда клиенты начнут записываться через Donely, здесь появятся записи."
-              : "Когда вы запишетесь к исполнителю или начнёте диалог, всё появится здесь."}
-          </p>
-          {!isPerformer && (
-            <button
-              type="button"
-              onClick={onSearch}
-              className="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-[#1f4d36] px-5 text-[13px] font-semibold text-white"
-            >
-              Найти исполнителя
-            </button>
-          )}
-        </section>
+        {!isPerformer && <button type="button" onClick={onSearch}
+          className="mt-4 rounded-xl bg-[#1f4d36] px-5 py-3 text-sm font-semibold text-white">
+          Найти исполнителя
+        </button>}
 
         <div className="mt-6 flex items-center gap-2 text-xs text-[#8a877f]">
           <Check className="h-3.5 w-3.5" />

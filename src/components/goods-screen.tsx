@@ -1,3 +1,4 @@
+import { BookService } from "./bookings";
 import { CurrencySelect, useCurrency, formatEUR } from "@/lib/currency";
 import { FavoriteButton } from "./favorite-button";
 "use client";
@@ -182,6 +183,7 @@ function GoodsDetail({
         <div className="mt-5">
           <ListingMessage id={item.id} owner={item.ownerId} title={item.title} onOpenChat={onOpenChat}/>
         </div>
+        {item.kind === "service" && <BookService key={item.id} id={item.id} owner={item.ownerId}/>}
         <ListingActions key={item.id} id={item.id} owner={item.ownerId}/>
         <PriceComparison key={"price"+item.id} id={item.id} city={item.city} unit={item.unit}/>
         <section>

@@ -110,6 +110,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   },[session?.user.id]);
 
   const accountId = session?.user.id;
+  useEffect(() => {
+    if (!accountId || !supabase) return;
+    const db = supabase;
+    let synced = "";
+    const syncZone = async () => {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (!zone || zone === synced || document.hidden) return;
+      const { error } = await db.rpc("remember_booking_zone", {zone_name: zone});
+      if (!error) synced = zone;
+    };
+    void syncZone();
+    document.addEventListener("visibilitychange", syncZone);
+    window.addEventListener("online", syncZone);
+    return () => {
+      document.removeEventListener("visibilitychange", syncZone);
+      window.removeEventListener("online", syncZone);
+    };
+  },[accountId]);
+
   const name = signupName(session?.user.user_metadata?.donely_signup_name);
   const confirmed = !!session?.user.email_confirmed_at;
   useEffect(() => {

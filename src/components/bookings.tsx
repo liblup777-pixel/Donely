@@ -5,7 +5,7 @@ import {
   type Appointment,
 } from "./booking-editor";
 import type { ListingRow } from "@/lib/supabase";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronDown, RefreshCw, Plus } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { signupName } from "@/lib/signup-name";
@@ -197,7 +197,11 @@ export function BookingMetrics({
   services?: ListingRow[];
 }) {
   const [editor, setEditor] = useState<Booking | "new" | null>(null);
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [cancelId, setCancelId] = useState<string | null>(null);
+  const scrollToList = useRef(false);
+  const listHeader = useRef<HTMLDivElement>(null);
   const [report, setReport] = useState<Report>();
   const [history, setHistory] = useState(false);
   const [page, setPage] = useState(0);
@@ -207,6 +211,11 @@ export function BookingMetrics({
   const [note, setNote] = useState("");
   const [version, refresh] = useState(0);
   const reload = () => refresh((v) => v + 1);
+  useEffect(() => {
+    if (!scrollToList.current || !report || !listHeader.current) return;
+    scrollToList.current = false;
+    listHeader.current.scrollIntoView?.({ block: "start" });
+  }, [report, expanded]);
   useEffect(() => {
     if (!supabase) return;
     const db = supabase;
@@ -227,6 +236,36 @@ export function BookingMetrics({
           setPage(0);
           return;
         }
+        // The saved appointment can be outside the first page of upcoming dates.
+        if (savedId && !history && page === 0) {
+          let saved = (data.items as Booking[]).find(
+            (item) => item.id === savedId,
+          );
+          if (!saved) {
+            const result = await db
+              .from("service_bookings")
+              .select(
+                "id,listing_id,client_id,client_name,performer_name,service_title,starts_at,duration_minutes,amount,currency,price_eur,price_unit,manual,status",
+              )
+              .eq("id", savedId)
+              .eq("status", "confirmed")
+              .gt("starts_at", new Date().toISOString())
+              .maybeSingle();
+            if (!active) return;
+            if (result.error) throw result.error;
+            if (result.data)
+              saved = { ...result.data, linked: !!result.data.client_id };
+          }
+          if (saved)
+            data.items = [
+              saved,
+              ...data.items.filter((item: Booking) => item.id !== savedId),
+            ];
+          else {
+            setSavedId(null);
+            setNote("");
+          }
+        }
         setReport(data);
         setFailed(false);
       } catch {
@@ -245,19 +284,14 @@ export function BookingMetrics({
       document.removeEventListener("visibilitychange", load);
       window.removeEventListener("focus", load);
     };
-  }, [performer, history, page, version]);
+  }, [performer, history, page, version, savedId]);
 
   async function change(
     row: Booking,
     status: "confirmed" | "cancelled" | "declined",
   ) {
     if (!supabase || busy) return;
-    if (
-      status !== "confirmed" &&
-      !window.confirm(
-        status === "declined" ? "Отклонить заявку?" : "Отменить запись?",
-      )
-    )
+    if (status === "declined" && !window.confirm(t("Отклонить заявку?")))
       return;
     setBusy(true);
     setNote("");
@@ -269,6 +303,12 @@ export function BookingMetrics({
       if (error?.code === "23505" || error?.message === "slot_taken")
         return setNote("На это время уже подтверждена другая запись.");
       if (error || data !== status) throw error;
+      setCancelId(null);
+      if (row.id === savedId) setSavedId(null);
+      if (status === "cancelled") {
+        setReport(undefined);
+        scrollToList.current = true;
+      }
       setNote(labels[status]);
     } catch {
       setNote("Не удалось изменить запись. Проверьте её статус.");
@@ -281,6 +321,8 @@ export function BookingMetrics({
   const total = report ? report.pending + report.confirmed : 0;
   const count = history ? (report?.archived ?? 0) : total;
   function navigate(archive: boolean, index: number) {
+    setSavedId(null);
+    setCancelId(null);
     setHistory(archive);
     setPage(index);
     setNote("");
@@ -313,6 +355,7 @@ export function BookingMetrics({
             " mt-3 flex min-h-11 w-full items-center justify-center gap-2 sm:w-auto"
           }
           onClick={() => {
+            setCancelId(null);
             setEditor("new");
             setNote("");
           }}
@@ -326,7 +369,11 @@ export function BookingMetrics({
           initial={editor === "new" ? undefined : editor}
           services={services}
           close={() => setEditor(null)}
-          saved={() => {
+          saved={(id) => {
+            scrollToList.current = true;
+            setSavedId(id);
+            setCancelId(null);
+            setReport(undefined);
             setNote(editor === "new" ? "Запись добавлена" : "Запись обновлена");
             setEditor(null);
             setHistory(false);
@@ -372,20 +419,28 @@ export function BookingMetrics({
           </div>
           {expanded && (
             <>
-              <div className="my-3 flex flex-wrap gap-2">
-                {[false, true].map((archive) => (
-                  <button
-                    key={String(archive)}
-                    disabled={busy}
-                    aria-pressed={history === archive}
-                    className={history === archive ? primary : button}
-                    onClick={() => {
-                      if (history !== archive) navigate(archive, 0);
-                    }}
-                  >
-                    {archive ? "История" : "Предстоящие"}
-                  </button>
-                ))}
+              <div
+                ref={listHeader}
+                className="my-4 flex scroll-mt-6 flex-wrap items-center justify-between gap-2"
+              >
+                <h3 className="font-bold">
+                  <span>Список записей</span> · {count}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {[false, true].map((archive) => (
+                    <button
+                      key={String(archive)}
+                      disabled={busy}
+                      aria-pressed={history === archive}
+                      className={history === archive ? primary : button}
+                      onClick={() => {
+                        if (history !== archive) navigate(archive, 0);
+                      }}
+                    >
+                      {archive ? "История" : "Предстоящие"}
+                    </button>
+                  ))}
+                </div>
               </div>
               {note && (
                 <p role="status" className="my-2 rounded-xl bg-stone-100 p-3">
@@ -405,9 +460,17 @@ export function BookingMetrics({
                   <span>Ваш часовой пояс</span> · {zone}
                 </p>
               )}
-              <ul className="divide-y">
+              <ul className="mt-3 space-y-3">
                 {report.items.map((row) => (
-                  <li key={row.id} className="space-y-2 py-3">
+                  <li
+                    key={row.id}
+                    className={
+                      "space-y-2 rounded-2xl border p-3 sm:p-4 " +
+                      (row.id === savedId
+                        ? "border-[#78a68c] bg-[#f3faf5]"
+                        : "border-stone-200 bg-white")
+                    }
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <time dateTime={row.starts_at} className="font-semibold">
                         {new Date(row.starts_at).toLocaleString(lang, {
@@ -467,7 +530,37 @@ export function BookingMetrics({
                         </span>
                       )}
                     </div>
-                    {!history && !editor && (
+                    {!history && !editor && cancelId === row.id && (
+                      <div className="space-y-2 rounded-xl bg-red-50 p-3 text-red-900">
+                        <p className="font-semibold">Отменить запись?</p>
+                        <p>
+                          {performer ? row.client_name : row.service_title} ·{" "}
+                          {new Date(row.starts_at).toLocaleString(lang, {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            disabled={busy}
+                            className={
+                              button + " border-red-700 bg-red-700 text-white"
+                            }
+                            onClick={() => change(row, "cancelled")}
+                          >
+                            Да, отменить
+                          </button>
+                          <button
+                            disabled={busy}
+                            className={button + " bg-white text-stone-800"}
+                            onClick={() => setCancelId(null)}
+                          >
+                            Оставить запись
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {!history && !editor && cancelId !== row.id && (
                       <div className="flex flex-wrap gap-2">
                         {performer && row.status === "confirmed" && (
                           <button
@@ -475,6 +568,7 @@ export function BookingMetrics({
                             className={button}
                             onClick={() => {
                               setNote("");
+                              setCancelId(null);
                               setEditor(row);
                             }}
                           >
@@ -501,8 +595,14 @@ export function BookingMetrics({
                         ) : (
                           <button
                             disabled={busy}
-                            className={button}
-                            onClick={() => change(row, "cancelled")}
+                            className={
+                              button +
+                              " border-red-200 bg-white text-red-700 hover:bg-red-50"
+                            }
+                            onClick={() => {
+                              setNote("");
+                              setCancelId(row.id);
+                            }}
                           >
                             Отменить запись
                           </button>

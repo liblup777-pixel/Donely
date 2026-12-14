@@ -120,7 +120,7 @@ export function BookingEditor({
   initial?: Appointment;
   services: Service[];
   close: () => void;
-  saved: () => void;
+  saved: (id: string) => void;
 }) {
   const { lang, t } = useLanguage();
   const form = useRef<HTMLFormElement>(null);
@@ -222,7 +222,7 @@ export function BookingEditor({
       if (error?.code === "23505" || error?.message === "slot_taken")
         return setError("Время занято. Выберите другое.");
       if (error || !data) throw error;
-      saved();
+      saved(data);
     } catch {
       setError(
         "Не удалось сохранить запись. Проверьте расписание и повторите.",

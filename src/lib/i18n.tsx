@@ -23,6 +23,30 @@ const dictionary = raw as Record<string, Entry>;
  * without context picks the wrong meaning (e.g. "Снять" → "Remove").
  */
 const overrides: Record<string, Entry> = {
+  "Похожие объявления": { en: "Similar listings", tr: "Benzer ilanlar" },
+  "Сравнение цен": {"en": "Price comparison", "tr": "Fiyat karşılaştırması"},
+  "Сравниваем цены…": {"en": "Comparing prices…", "tr": "Fiyatlar karşılaştırılıyor…"},
+  "Минимум": {"en": "Minimum", "tr": "En düşük"},
+  "Максимум": {"en": "Maximum", "tr": "En yüksek"},
+  "Средняя": {"en": "Average", "tr": "Ortalama"},
+  "На уровне средней": {"en": "About average", "tr": "Ortalama düzeyinde"},
+  "Для сравнения нужна цена в объявлении.": {"en": "Add a price to compare listings.", "tr": "Karşılaştırma için ilan fiyatı gerekli."},
+  "Пока мало похожих объявлений в этом городе.": {"en": "Too few similar listings in this city.", "tr": "Bu şehirde henüz yeterli benzer ilan yok."},
+  "Не удалось сравнить цены. Повторить": {"en": "Could not compare prices. Retry", "tr": "Fiyatlar karşılaştırılamadı. Tekrar dene"},
+  "Оставить отзыв": {"en": "Write a review", "tr": "Yorum yaz"},
+  "Опубликовать отзыв": {"en": "Post review", "tr": "Yorumu yayınla"},
+  "Изменить отзыв": {"en": "Edit review", "tr": "Yorumu düzenle"},
+  "Обновить отзыв": {"en": "Update review", "tr": "Yorumu güncelle"},
+  "Удалить отзыв": {"en": "Delete review", "tr": "Yorumu sil"},
+  "Читать отзывы": {"en": "Read reviews", "tr": "Yorumları oku"},
+  "Это ваше объявление. Оставить отзыв могут другие пользователи.": {"en": "This is your listing. Other users can review it.", "tr": "Bu sizin ilanınız. Diğer kullanıcılar yorum yazabilir."},
+  "Оцените общение с автором": {"en": "Rate your interaction with the advertiser", "tr": "İlan sahibiyle iletişiminizi değerlendirin"},
+  "Как прошло общение?": {"en": "How did it go?", "tr": "İletişim nasıldı?"},
+  "Текст отзыва": {"en": "Review text", "tr": "Yorum metni"},
+  "Выберите объявление": {"en": "Choose a listing", "tr": "İlan seçin"},
+  "Отзывы · пока нет оценок": {"en": "Reviews · no ratings yet", "tr": "Yorumlar · henüz puan yok"},
+  "Отзыв опубликован": {"en": "Review posted", "tr": "Yorum yayınlandı"},
+  "Отзыв удалён": {"en": "Review deleted", "tr": "Yorum silindi"},
   "Избранное": { en: "Favorites", tr: "Favoriler" },
   "Нажмите на сердце в объявлении, чтобы сохранить его.": { en: "Tap the heart on a listing to save it.", tr: "İlanı kaydetmek için kalbe dokunun." },
   "Не удалось загрузить избранное": { en: "Couldn't load favorites", tr: "Favoriler yüklenemedi" },
@@ -454,6 +478,14 @@ function patternTranslate(value: string, lang: Lang): string | null {
       ? `${n} ${n === "1" ? "provider" : "providers"}`
       : `${n} hizmet veren`;
   }
+
+  const priceDiff = core.match(/^(Ниже|Выше) средней на (\d+%)$/);
+  if (priceDiff) {
+    const below=priceDiff[1]==="Ниже";
+    return lang==="en" ? priceDiff[2]+(below?" below average":" above average") : "Ortalamanın %"+priceDiff[2].slice(0,-1)+(below?" altında":" üstünde");
+  }
+  const scores = core.match(/^★ ([\d.]+) · Отзывы \((\d+)\)$/);
+  if(scores) return "★ "+scores[1]+" · "+(lang==="en"?"Reviews":"Yorumlar")+" ("+scores[2]+")";
 
   const reviews = core.match(/^(\d[\d\s]*)\s+(отзыв|отзыва|отзывов)$/);
   if (reviews) {

@@ -20,6 +20,7 @@ import { usePhotoSwipe } from "@/components/ui/use-photo-swipe";
 import { ServiceMap } from "@/components/ui/service-map";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { ListingMessage } from "./listing-message";
+import { PriceComparison } from "./price-comparison";
 import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
 import { LanguageSelect } from "@/components/ui/language-select";
@@ -174,6 +175,11 @@ function GoodsDetail({
 
       <div className="mx-auto w-full max-w-xl px-4 pb-6 pt-5 md:max-w-3xl md:pt-6">
         {author && <p className="mb-3 break-words font-bold">{author} <Verified/></p>}
+        <div className="mt-5">
+          <ListingMessage id={item.id} owner={item.ownerId} title={item.title} onOpenChat={onOpenChat}/>
+        </div>
+        <ListingActions key={item.id} id={item.id} owner={item.ownerId}/>
+        <PriceComparison key={"price"+item.id} id={item.id} city={item.city} unit={item.unit}/>
         <section>
           <h2 className="text-[15px] font-bold tracking-tight">Описание</h2>
           <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[#4b4844]">
@@ -188,10 +194,6 @@ function GoodsDetail({
           </section>
         )}
 
-        <div className="mt-5">
-          <ListingMessage id={item.id} owner={item.ownerId} title={item.title} onOpenChat={onOpenChat}/>
-        </div>
-        <ListingActions id={item.id} owner={item.ownerId}/>
         <div className="mt-3 flex justify-center">
           <ReportButton listingId={item.id} />
         </div>

@@ -1,3 +1,4 @@
+import { reviewPath } from "./listing-actions";
 import { thumbnail } from "@/lib/thumbnail";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, BadgeCheck, Star, ImageIcon, CircleCheck } from "lucide-react";
@@ -108,6 +109,11 @@ export function ChatProfile({ person, close }: { person: Person; close: () => vo
                 {!!data.reviews.length && <span className="flex items-center gap-1 text-[#1f4d36]"><Star size={16} fill="currentColor" />
                   {(data.reviews.reduce((sum,r) => sum + r.rating, 0) / data.reviews.length).toFixed(1)} / 5</span>}
               </h2>
+              {data.listings.length>0 && <details className="mt-3">
+                <summary className="w-fit cursor-pointer rounded-xl bg-[#1f4d36] px-4 py-3 font-semibold text-white">Оставить отзыв</summary>
+                <p className="mt-3 text-xs text-stone-600">Выберите объявление</p>
+                {data.listings.map(l=><a className="mt-2 block break-words border-t py-2 font-semibold text-[#1f4d36]" key={l.id} href={reviewPath(l.id)}>{l.title} →</a>)}
+              </details>}
               {!data.reviews.length && <p className="mt-3 text-stone-500">Пока нет отзывов</p>}
               {data.reviews.map((r,i) => <article key={i} className="mt-4 border-t pt-4">
                 <p className="text-xs text-stone-500"><b className="text-[#1f4d36]">★ {r.rating}</b> · {r.title} · {month(r.date)}</p>

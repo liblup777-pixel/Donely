@@ -1,7 +1,7 @@
 import { findCity } from "@/lib/locations";
 
 /* Mock insights for real-estate and auto listings on Cyprus:
-   coordinates, area facts, market prices. */
+   coordinates and area facts. */
 
 export interface ListingLike {
   badge: string;
@@ -64,9 +64,7 @@ export function formatEuro(value: number) {
   return `€${Math.round(value).toLocaleString("ru-RU")}`;
 }
 
-/** Listing price relative to the area average, per card position. */
-const marketFactors = [1.14, 0.93, 1.08, 1.02];
-export function listingInsights(listing: ListingLike, isEstate: boolean, index: number) {
+export function listingInsights(listing: ListingLike, isEstate: boolean) {
   const [city, area] = listing.meta.split(" · ");
   const location = findCity(city);
   const cityCenter = Boolean(location && !places[listing.meta]);
@@ -78,10 +76,6 @@ export function listingInsights(listing: ListingLike, isEstate: boolean, index: 
 
   const isRent = listing.badge === "Аренда";
   const price = Number(listing.price.split("/")[0].replace(/\D/g, ""));
-  const factor = marketFactors[index % marketFactors.length];
-  const avg = Math.round((price * factor) / (price > 1000 ? 50 : 1)) * (price > 1000 ? 50 : 1);
-  const market = { min: Math.round(avg * 0.6), avg, max: Math.round(avg * 1.55) };
-
   const km = distanceKm(cyprusUserCoords, place.coords);
   const roadKm = Math.max(1, Math.round(km * 1.25));
   const minutes = Math.max(5, Math.round((roadKm / 55) * 60 / 5) * 5);
@@ -115,9 +109,7 @@ export function listingInsights(listing: ListingLike, isEstate: boolean, index: 
   return {
     coords: place.coords,
     price,
-    market,
     unit,
-    marketHint: isEstate ? "по похожим объектам в районе" : "по похожим авто",
     areaRows,
     cityCenter,
     mapLabel: cityCenter ? "Центр города" : `${roadKm.toLocaleString("ru-RU")} км · ~${formatDuration(minutes)} на машине`,

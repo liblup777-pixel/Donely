@@ -25,6 +25,7 @@ import {
 } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { Verified } from "./verification";
+import { reviewPath } from "./listing-actions";
 import { ChatDeal } from "./chat-deal";
 import { Avatar, ChatProfile, type Peer } from "./chat-profile";
 import type { ChatTarget } from "@/lib/chat";
@@ -45,6 +46,7 @@ interface Message {
 interface Chat {
   id: string;
   updated: string;
+  canReview: boolean;
   listingId: string | null;
   peerKey: string;
   name: string;
@@ -284,6 +286,7 @@ export function ChatsScreen({
           id: chat.id,
           updated: chat.updated_at,
           listingId: chat.listing_id,
+          canReview: isOwner,
           peerKey: counterpart + (isOwner ? "performer" : "client"),
           name: counterpart ? "Пользователь " + counterpart.slice(0, 5).toUpperCase() : "Пользователь Donely",
           service: chat.service,
@@ -667,6 +670,7 @@ export function ChatsScreen({
 
                 <div className="flex flex-wrap items-center gap-2.5 border-b border-[#efede8] px-4 pb-3.5">
                   <div className="flex flex-wrap gap-1">
+                    {activeChat.listingId && activeChat.canReview && <a className="rounded-full bg-[#1f4d36] px-3 py-2 text-xs font-bold text-white" href={reviewPath(activeChat.listingId)}>Оставить отзыв</a>}
                     {activeChat.tags.map((tag) => (
                       <span
                         key={tag}

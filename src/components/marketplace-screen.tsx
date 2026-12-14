@@ -21,6 +21,7 @@ import { LocationSelect } from "@/components/ui/location-select";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 import { LanguageSelect } from "@/components/ui/language-select";
 import { ListingMessage } from "./listing-message";
+import { PriceComparison } from "./price-comparison";
 import { ListingActions } from "./listing-actions";
 import { ReportButton } from "@/components/ui/report-button";
 import { SellCarForm } from "@/components/sell-car-form";
@@ -130,7 +131,7 @@ function ListingDetail({
     setPhotoIndex((photoIndex + step + photos.length) % photos.length);
   });
   const [lightbox, setLightbox] = useState(false);
-  const info = listingInsights(listing, isEstate, index);
+  const info = listingInsights(listing, isEstate);
   const theme = listingThemes[index % listingThemes.length];
   const author = useVerifiedAuthor(listing.id);
   const seller = {
@@ -239,6 +240,10 @@ function ListingDetail({
 
       <div className="mx-auto w-full max-w-xl px-4 pb-6 pt-5 md:max-w-3xl md:pt-6 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-8 xl:max-w-6xl">
         <div className="min-w-0">
+          {listing.id && <>
+            <ListingActions key={listing.id} id={listing.id} owner={listing.ownerId}/>
+            <PriceComparison key={"price"+listing.id} id={listing.id} city={city} unit={listing.badge === "Аренда" ? "за месяц" : "Продажа"}/>
+          </>}
           <DetailSection title="Описание">
             <p className="text-sm leading-relaxed text-foreground/80">{description}</p>
           </DetailSection>
@@ -304,7 +309,6 @@ function ListingDetail({
             </div>
           </DetailSection>
 
-          {listing.id && <ListingActions id={listing.id} owner={listing.ownerId}/>}
           <div className="mt-5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5" />

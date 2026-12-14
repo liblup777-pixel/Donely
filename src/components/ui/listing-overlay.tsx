@@ -10,6 +10,7 @@ export function useListingSelection<T>() {
       const url = new URL(location.href);
       if (url.searchParams.has("listing")) {
         url.searchParams.delete("listing");
+        url.searchParams.delete("review");
         history.replaceState(history.state, "", url);
       }
       setSelection(null);

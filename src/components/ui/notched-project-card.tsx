@@ -1,3 +1,4 @@
+import { FavoriteButton } from "../favorite-button";
 "use client";
 
 import * as React from "react";
@@ -44,6 +45,7 @@ export interface NotchedProjectCardProps {
   accent?: string;
   /** the arrow's colour on that fill */
   accentForeground?: string;
+  listingId?: string;
   ariaLabel?: string;
   className?: string;
 }
@@ -68,6 +70,7 @@ export function NotchedProjectCard({
   surface = "hsl(var(--background))",
   accent,
   accentForeground = "#ffffff",
+  listingId,
   ariaLabel,
   className,
 }: NotchedProjectCardProps) {
@@ -155,7 +158,7 @@ export function NotchedProjectCard({
             />
           )}
 
-          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 pr-14">
             {verifiedAuthor ? (
               <span aria-label={"Проверен · "+verifiedAuthor} className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-[#1f4d36]">
                 <svg
@@ -173,7 +176,7 @@ export function NotchedProjectCard({
                 <span className="truncate">{verifiedAuthor}</span>
               </span>
             ) : badge ? (
-              <span className="rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36]">
+              <span className="truncate rounded-full bg-white/90 px-2 py-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f4d36]">
                 {badge}
               </span>
             ) : (
@@ -296,6 +299,7 @@ export function NotchedProjectCard({
 
   if (onClick) {
     return (
+      <div className="relative min-w-0">
       <button
         type="button"
         {...hoverProps}
@@ -308,6 +312,8 @@ export function NotchedProjectCard({
       >
         {content}
       </button>
+      {listingId && <FavoriteButton key={listingId} id={listingId} />}
+      </div>
     );
   }
 

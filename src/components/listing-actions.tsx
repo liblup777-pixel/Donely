@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Heart, Share2, Star } from "lucide-react";
+import { Share2, Star } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { countActivity } from "@/lib/activity";
@@ -22,10 +22,8 @@ export function ListingActions({
   const [editing, setEditing] = useState(
     () => new URLSearchParams(location.search).get("review") === id,
   );
-  const [favoriteFailed, setFavoriteFailed] = useState(false);
   const [failed, setFailed] = useState(false);
   const [auth, setAuth] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");
@@ -39,31 +37,18 @@ export function ListingActions({
     let active = true;
     setReady(false);
     setFailed(false);
-    Promise.all([
-      supabase
+    supabase
         .from("reviews")
         .select("author_id,rating,body")
         .eq("listing_id", id)
-        .order("created_at", { ascending: false }),
-      user
-        ? supabase
-            .from("favorites")
-            .select("listing_id")
-            .eq("owner_id", user.id)
-            .eq("listing_id", id)
-            .maybeSingle()
-        : null,
-    ]).then(([result, favorite]) => {
+        .order("created_at", { ascending: false }).then((result) => {
       if (!active) return;
       if (result.error) return setFailed(true);
-      setFavoriteFailed(!!favorite?.error);
-      if (favorite?.error) setNote("Не удалось загрузить избранное");
       const rows = result.data ?? [];
       const own = rows.find((row) => row.author_id === user?.id);
       setReviews(rows);
       setRating(own?.rating ?? 0);
       setBody(own?.body ?? "");
-      setSaved(!!favorite?.data);
       setReady(true);
     });
     return () => {
@@ -76,40 +61,29 @@ export function ListingActions({
       form.current?.scrollIntoView?.({ block: "center" });
   }, [editing, ready, user?.id]);
 
-  async function change(action: "save" | "post" | "delete") {
+  async function change(action: "post" | "delete") {
     if (!user) return setAuth(true);
     if (!supabase || busy || !ready) return;
     setBusy(true);
     setNote("");
     try {
-      if (action === "save") {
-        const table = supabase.from("favorites");
-        const result = await (saved
-          ? table.delete().eq("listing_id", id).eq("owner_id", user.id)
-          : table.insert({ listing_id: id }));
-        if (result.error) throw result.error;
-        if (!saved) countActivity("favorite");
-        setSaved(!saved);
-        window.dispatchEvent(new Event("donely:favorites"));
-      } else {
-        const table = supabase.from("reviews");
-        const fields = { rating, body: body.trim() };
-        const query =
-          action === "delete"
-            ? table.delete().eq("listing_id", id).eq("author_id", user.id)
-            : mine
-              ? table
-                  .update(fields)
-                  .eq("listing_id", id)
-                  .eq("author_id", user.id)
-              : table.insert({ listing_id: id, ...fields });
-        const result = await query.select("rating").single();
-        if (result.error) throw result.error;
-        if (action === "post") countActivity("review");
-        setEditing(false);
-        setNote(action === "delete" ? "Отзыв удалён" : "Отзыв опубликован");
-        refresh((v) => v + 1);
-      }
+      const table = supabase.from("reviews");
+      const fields = { rating, body: body.trim() };
+      const query =
+        action === "delete"
+          ? table.delete().eq("listing_id", id).eq("author_id", user.id)
+          : mine
+            ? table
+                .update(fields)
+                .eq("listing_id", id)
+                .eq("author_id", user.id)
+            : table.insert({ listing_id: id, ...fields });
+      const result = await query.select("rating").single();
+      if (result.error) throw result.error;
+      if (action === "post") countActivity("review");
+      setEditing(false);
+      setNote(action === "delete" ? "Отзыв удалён" : "Отзыв опубликован");
+      refresh((v) => v + 1);
     } catch {
       setNote("Не удалось сохранить изменения. Попробуйте ещё раз.");
     } finally {
@@ -139,15 +113,6 @@ export function ListingActions({
   return (
     <section className="mt-4 rounded-2xl bg-white p-3 text-sm text-stone-800">
       <div className="flex flex-wrap gap-2">
-        <button
-          className={button}
-          disabled={!ready || busy || favoriteFailed}
-          aria-pressed={saved}
-          onClick={() => change("save")}
-        >
-          <Heart size={16} fill={saved ? "#1f4d36" : "none"} />
-          {saved ? "В избранном" : "В избранное"}
-        </button>
         <button className={button} onClick={share}>
           <Share2 size={16} />
           Поделиться

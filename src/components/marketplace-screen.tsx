@@ -1,3 +1,4 @@
+import { FavoriteButton } from "./favorite-button";
 "use client";
 
 import { ListingOverlay, useListingSelection } from "@/components/ui/listing-overlay";
@@ -77,7 +78,7 @@ function ListingCard({
   onOpen: (listing: Listing, photo: number) => void;
 }) {
   return (
-    <NotchedProjectCard
+    <NotchedProjectCard listingId={listing.id}
       onClick={photo => onOpen(listing, photo)}
       image={listing.image}
       photos={listing.photos}
@@ -199,10 +200,11 @@ function ListingDetail({
               {listing.meta}
             </div>
           </div>
-          <div className="absolute left-4 top-3 max-w-[65%] truncate rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold md:left-6 md:top-4 md:px-3.5 md:py-2 md:text-sm">
+          <div className="absolute left-4 top-3 max-w-[55%] truncate rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold md:left-6 md:top-4 md:px-3.5 md:py-2 md:text-sm">
             {listing.price}
           </div>
 
+          {listing.id && <FavoriteButton key={listing.id} id={listing.id} />}
           {photos.length > 1 && (
             <>
               <button
@@ -229,7 +231,7 @@ function ListingDetail({
               >
                 ›
               </button>
-              <span className="absolute right-3 top-3 rounded-full bg-black/35 px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md md:right-4 md:top-4">
+              <span className="absolute right-14 top-3 rounded-full bg-black/35 px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md md:right-16 md:top-4">
                 {photoIndex + 1} / {photos.length}
               </span>
             </>

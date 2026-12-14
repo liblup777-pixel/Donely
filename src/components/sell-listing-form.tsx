@@ -1,3 +1,4 @@
+import { DraftComparison } from "./price-comparison";
 import { usePlan } from "@/lib/plan";
 "use client";
 
@@ -377,6 +378,10 @@ export function SellListingForm({
           </div>
         </Field>
 
+        <div className="sm:col-span-2">
+          <DraftComparison price={price} city={listing && city === defaultCity ? listing.city : locationLabel(city)}
+            draft={{ id: listing?.id, rent: listing?.deal === "rent", kind: "estate", propertyType, rooms, area }} />
+        </div>
         <Field label="Количество собственников">
           <div className="relative">
             <Users className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8a877f]" />

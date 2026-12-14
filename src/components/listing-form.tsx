@@ -1,3 +1,4 @@
+import { DraftComparison } from "./price-comparison";
 import { usePlan } from "@/lib/plan";
 "use client";
 
@@ -589,6 +590,8 @@ export function ListingForm({
                   label="Возможен торг"
                 />
               </div>
+              <DraftComparison price={price} city={city}
+                draft={{ id: listing?.id, kind: kind === "service" ? "service" : "goods", title, category, unit }} />
             </Section>
 
             <Section

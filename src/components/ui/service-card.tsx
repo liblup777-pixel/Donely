@@ -3,6 +3,7 @@ import * as React from "react";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 
 interface ServiceCardProps extends React.HTMLAttributes<HTMLDivElement> {
+  listingId: string;
   imageUrl: string;
   photos?: string[];
   service: string;
@@ -20,6 +21,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
   (
     {
       className,
+      listingId,
       imageUrl,
       photos,
       service,
@@ -42,7 +44,7 @@ const ServiceCard = React.forwardRef<HTMLDivElement, ServiceCardProps>(
         className={className}
         {...props}
       >
-        <NotchedProjectCard
+        <NotchedProjectCard listingId={listingId}
           onClick={onOpen}
           image={imageUrl}
           photos={photos}

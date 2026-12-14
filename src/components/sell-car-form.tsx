@@ -1,3 +1,4 @@
+import { DraftComparison } from "./price-comparison";
 import { usePlan } from "@/lib/plan";
 "use client";
 
@@ -376,6 +377,10 @@ export function SellCarForm({
             </select>
           </div>
         </Field>
+        <div className="sm:col-span-2">
+          <DraftComparison price={price} city={listing && city === defaultCity ? listing.city : locationLabel(city)}
+            draft={{ id: listing?.id, rent: listing?.deal === "rent", kind: "auto", make, model, year }} />
+        </div>
         <Field label="Район или адрес осмотра">
           <input
             value={address}

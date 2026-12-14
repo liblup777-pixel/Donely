@@ -472,7 +472,7 @@ function ServiceSearch({
       {!filtered.length && (feed.busy || feed.error) ? null : filtered.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-y-4">
           {filtered.map((item) => (
-            <ServiceCard
+            <ServiceCard listingId={item.id}
               key={item.id}
               verifiedAuthor={item.verifiedAuthor}
               imageUrl={item.image}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { draftPrices, ready, type Draft } from "@/lib/draft-prices";
 import { ChartNoAxesColumn } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { findCity, locationLabel } from "@/lib/locations";
@@ -13,12 +14,21 @@ type Comparison = {
 const euros = (v: number) =>
   "€" + v.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
 
+export function DraftComparison({draft, city, price}: {draft: Draft; city: string; price: string}) {
+  const value = Number(price.replace(/\s/g, ""));
+  if (!(value > 0) || !Number.isFinite(value)) return null;
+  if (!city || !ready(draft)) return <p className="my-2 text-xs text-stone-600">Для сравнения цен укажите город и характеристики объявления.</p>;
+  const criteria = JSON.stringify(draft);
+  return <PriceComparison key={criteria + city} criteria={criteria} price={value} city={city}
+    unit={"unit" in draft ? draft.unit : draft.rent ? "за месяц" : "Продажа"} />;
+}
+
 export function PriceComparison({
-  id,
+  id, criteria, price,
   city,
   unit,
 }: {
-  id: string;
+  id?: string; criteria?: string; price?: number;
   city: string;
   unit?: string;
 }) {
@@ -30,6 +40,15 @@ export function PriceComparison({
     set(null);
     const c = findCity(city);
     const names = c ? [c.value, c.label, ...(c.aliases ?? [])] : [city];
+    if (criteria) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => {
+        draftPrices(JSON.parse(criteria), names, controller.signal)
+          .then(data => { if (active) set(data); })
+          .catch(() => { if (active) set("error"); });
+      }, 400);
+      return () => { active = false; clearTimeout(timer); controller.abort(); };
+    }
     supabase
       .rpc("listing_price_comparison", { item_id: id, city_names: names })
       .then(({ data, error }) => {
@@ -38,7 +57,7 @@ export function PriceComparison({
     return () => {
       active = false;
     };
-  }, [id, city, retry]);
+  }, [id, city, retry, criteria]);
   return (
     <section className="my-4 min-w-0 rounded-2xl border border-[#dbe7df] bg-white p-4 text-sm text-stone-900">
       <h2 className="flex items-center gap-2 font-bold">
@@ -51,22 +70,34 @@ export function PriceComparison({
       {!stats ? (
         <p role="status">Сравниваем цены…</p>
       ) : stats === "error" ? (
-        <button className="underline" onClick={() => refresh((n) => n + 1)}>
+        <button type="button" className="underline" onClick={() => refresh((n) => n + 1)}>
           Не удалось сравнить цены. Повторить
         </button>
-      ) : !stats.price ? (
+      ) : !(price ?? stats.price) ? (
         <p>Для сравнения нужна цена в объявлении.</p>
       ) : (
-        <Scale stats={stats} />
+        <Scale stats={{...stats, price: price ?? stats.price}} />
       )}
     </section>
   );
 }
 
-function Scale({ stats }: { stats: Comparison }) {
+function Scale({ stats, onSlide }: { stats: Comparison; onSlide?: (v: number) => void }) {
+  const [example, showExample] = useState(false);
+  const [sample, setSample] = useState(80);
   const { price, avg, min, max } = stats;
   if (!price) return null;
   const average = stats.count >= 3 && avg && avg > 0 ? avg : null;
+  if (!average && example) return (
+    <div className="rounded-xl bg-stone-50 p-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <b>Пример расчёта</b>
+        <button type="button" className="underline" onClick={() => showExample(false)}>Закрыть</button>
+      </div>
+      <p className="mb-2 text-xs">Подвигайте ползунок</p>
+      <Scale onSlide={setSample} stats={{ price: sample, count: 3, min: 70, avg: 100, max: 130 }} />
+    </div>
+  );
   const delta = average ? ((price - average) / average) * 100 : 0;
   const percent =
     Math.abs(delta) < 0.05 ? 0 : Number(Math.abs(delta).toFixed(1));
@@ -89,51 +120,38 @@ function Scale({ stats }: { stats: Comparison }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <span className="flex items-center gap-1.5 text-xs text-stone-600">
-            {average && (
-              <span
-                aria-hidden
-                className="size-3 rounded-full border-[3px] border-stone-800 bg-white"
-              />
-            )}
-            Цена объявления
-          </span>
-          <b className="block break-words text-xl">{euros(price)}</b>
-        </div>
-        {average && (
-          <span
-            className={
-              "rounded-xl px-3 py-1.5 text-sm font-bold " +
-              (!percent
-                ? "bg-amber-50 text-amber-900"
-                : delta < 0
-                  ? "bg-emerald-50 text-emerald-900"
-                  : "bg-orange-50 text-orange-900")
-            }
-          >
+      <div aria-live="polite" className="text-sm font-bold">
+        {average ? (
+          <span className={!percent ? "text-amber-900" : delta < 0 ? "text-emerald-800" : "text-orange-800"}>
             {verdict}
           </span>
-        )}
+        ) : <><span>Цена объявления</span> · {euros(price)}</>}
       </div>
-      <div aria-hidden className={average ? "mt-5" : "mt-5 opacity-60"}>
-        <div className="relative mx-2 h-3 rounded-full bg-gradient-to-r from-emerald-500 via-amber-300 to-orange-500">
+      <div className="mx-3 mt-4">
+        {average && (
+          <div className="relative mb-3 flex">
+            <span style={{ left: position + "%", transform: "translateX(-" + position + "%)" }}
+              className="relative max-w-full break-words rounded-xl bg-stone-900 px-3 py-1.5 text-sm font-bold text-white motion-safe:transition-all motion-safe:duration-300">
+              {euros(price)}
+            </span>
+          </div>
+        )}
+        <div className="relative h-3 focus-within:ring-2 focus-within:ring-offset-4 rounded-full bg-gradient-to-r from-emerald-500 via-amber-300 to-orange-500">
+          {onSlide && <input type="range" min={70} max={130} value={price} aria-label="Подвигайте ползунок"
+            className="absolute -top-4 z-10 h-11 w-full cursor-ew-resize opacity-0" onChange={e => onSlide(Number(e.target.value))} />}
+          <span className="absolute -top-1 left-1/2 h-5 w-0.5 -translate-x-1/2 bg-stone-700" />
           {average && (
-            <>
-              <span className="absolute -top-1.5 left-1/2 h-6 w-0.5 -translate-x-1/2 bg-stone-700" />
-              <span
-                style={{ left: position + "%" }}
-                className="absolute -top-1 size-5 -translate-x-1/2 rounded-full border-[4px] border-stone-800 bg-white shadow-sm"
-              />
-            </>
+            <span style={{ left: position + "%" }}
+              className="absolute -top-2 grid size-7 -translate-x-1/2 place-items-center rounded-full border-[3px] border-stone-900 bg-white shadow-md motion-safe:transition-[left] motion-safe:duration-300">
+              <span className="size-2.5 rounded-full bg-stone-900" />
+            </span>
           )}
         </div>
-        <div className="mt-2.5 grid grid-cols-3 text-xs font-semibold">
-          <span className="text-emerald-800">Ниже</span>
-          <span className="text-center">Рынок</span>
-          <span className="text-right text-orange-800">Выше</span>
-        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-3 gap-1 text-xs font-semibold">
+        <span className="text-emerald-800">Ниже рынка</span>
+        <span className="text-center">Средняя</span>
+        <span className="text-right text-orange-800">Выше рынка</span>
       </div>
       {!average ? (
         <div className="mt-3 border-t pt-3">
@@ -141,13 +159,16 @@ function Scale({ stats }: { stats: Comparison }) {
           <p className="mt-1 text-xs text-stone-500">
             <span>Похожие объявления</span> · {stats.count} / 3
           </p>
+          <button type="button" className="mt-3 rounded-xl bg-[#204c39] px-3 py-2 text-xs font-semibold text-white" onClick={() => showExample(true)}>
+            Посмотреть пример
+          </button>
         </div>
       ) : (
         <>
-          <p className="mt-4 border-t pt-3 text-xs text-stone-600">
+          {!onSlide && <p className="mt-4 border-t pt-3 text-xs text-stone-600">
             <span>Рынок — средняя цена похожих объявлений на Donely</span> (
             {stats.count})
-          </p>
+          </p>}
           <div className="mt-2 grid grid-cols-3 gap-1 text-xs">
             {(
               [

@@ -23,6 +23,12 @@ const dictionary = raw as Record<string, Entry>;
  * without context picks the wrong meaning (e.g. "Снять" → "Remove").
  */
 const overrides: Record<string, Entry> = {
+  "Ниже рынка": {en:"Below market",tr:"Piyasanın altında"},
+  "Выше рынка": {en:"Above market",tr:"Piyasanın üstünde"},
+  "Для сравнения цен укажите город и характеристики объявления.": {en:"Enter the city and listing details to compare prices.",tr:"Fiyatları karşılaştırmak için şehir ve ilan bilgilerini girin."},
+  "Пример расчёта": {en:"Sample calculation",tr:"Örnek hesaplama"},
+  "Посмотреть пример": {en:"View example",tr:"Örneği gör"},
+  "Подвигайте ползунок": {en:"Move the slider",tr:"Kaydırıcıyı hareket ettirin"},
   "Похожие объявления": { en: "Similar listings", tr: "Benzer ilanlar" },
   "Сравнение цен": {"en": "Price comparison", "tr": "Fiyat karşılaştırması"},
   "Сравниваем цены…": {"en": "Comparing prices…", "tr": "Fiyatlar karşılaştırılıyor…"},

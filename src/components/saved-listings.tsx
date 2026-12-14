@@ -1,3 +1,4 @@
+import { useCurrency, CurrencySelect } from "@/lib/currency";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronRight, Heart, ImageIcon } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -15,6 +16,7 @@ const isOpen = () =>
   new URLSearchParams(location.search).has("favorites");
 
 export function SavedListings() {
+  const fx = useCurrency();
   const { user } = useAuth();
   const [open, setOpen] = useState(isOpen);
   const [rows, setRows] = useState<Saved[] | null>(null);
@@ -109,7 +111,7 @@ export function SavedListings() {
         <ListingOverlay title="Избранное" onClose={close}>
           <div className="mx-auto max-w-5xl pb-[calc(24px+var(--edge-bottom))]">
             <header className="sticky top-0 z-10 bg-[#f2f2ef]">
-              <div className="flex items-center gap-3 p-4">
+              <div className="flex flex-wrap items-center gap-3 p-4">
                 <button
                   className="rounded-full bg-white p-3"
                   aria-label="Назад"
@@ -117,7 +119,7 @@ export function SavedListings() {
                 >
                   <ArrowLeft size={20} />
                 </button>
-                <h2 className="text-xl font-bold tracking-tight">Избранное</h2>
+                <h2 className="text-xl font-bold tracking-tight">Избранное</h2><CurrencySelect />
                 {count}
               </div>
               {removeError && (
@@ -181,7 +183,7 @@ export function SavedListings() {
                         <div className="p-3 text-sm">
                           {row.price != null && (
                             <p className="break-words font-bold text-[#1f4d36]">
-                              €{row.price.toLocaleString("ru-RU")}
+                              {fx.money(row.price)}
                               {row.deal === "rent" && " / мес"}
                             </p>
                           )}

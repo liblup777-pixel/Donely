@@ -1,3 +1,4 @@
+import { formatEUR, useAmount, CurrencySelect } from "@/lib/currency";
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -11,11 +12,11 @@ export interface SelectOption {
   label: string;
 }
 
-function describePrice(min: number | null, max: number | null) {
+export function describePrice(min: number | null, max: number | null) {
   if (min === null && max === null) return "Любая цена";
-  if (min !== null && max !== null) return `€${min}–${max}`;
-  if (min !== null) return `от €${min}`;
-  return `до €${max}`;
+  if (min !== null && max !== null) return `${formatEUR(min)}–${formatEUR(max)}`;
+  if (min !== null) return `от ${formatEUR(min)}`;
+  return `до ${formatEUR(max!)}`;
 }
 
 const overlayMotion = {
@@ -220,20 +221,20 @@ export function PriceSelect({
   className,
 }: PriceSelectProps) {
   const [open, setOpen] = useState(false);
-  const [from, setFrom] = useState(min !== null ? String(min) : "");
-  const [to, setTo] = useState(max !== null ? String(max) : "");
+  const low = useAmount(min);
+  const high = useAmount(max);
   const fromRef = useRef<HTMLInputElement>(null);
 
   const openModal = () => {
-    setFrom(min !== null ? String(min) : "");
-    setTo(max !== null ? String(max) : "");
+    low.reset(min);
+    high.reset(max);
     setOpen(true);
     setTimeout(() => fromRef.current?.focus(), 180);
   };
 
   const applyCustom = () => {
-    let nextMin = from.trim() ? Number(from) : null;
-    let nextMax = to.trim() ? Number(to) : null;
+    let nextMin = low.eur;
+    let nextMax = high.eur;
     if (nextMin !== null && Number.isNaN(nextMin)) nextMin = null;
     if (nextMax !== null && Number.isNaN(nextMax)) nextMax = null;
     if (nextMin !== null && nextMax !== null && nextMin > nextMax) {
@@ -260,15 +261,16 @@ export function PriceSelect({
 
       <ModalShell open={open} title="Цена" onClose={() => setOpen(false)}>
         <div className="px-4 pb-1">
+          <div className="mb-2"><CurrencySelect details /></div>
           <div className="flex items-center gap-2">
             <label className="flex h-10 flex-1 items-center gap-1.5 rounded-[12px] border border-[#e2dfd8] bg-white px-3 focus-within:border-[#1f4d36]">
               <span className="text-[12px] font-medium text-[#8a877f]">от</span>
               <input
                 ref={fromRef}
-                inputMode="numeric"
-                value={from}
+                inputMode="decimal"
+                value={low.value}
                 onChange={(event) =>
-                  setFrom(event.target.value.replace(/[^\d]/g, ""))
+                  low.change(event.target.value)
                 }
                 onKeyDown={(event) => {
                   if (event.key === "Enter") applyCustom();
@@ -276,16 +278,16 @@ export function PriceSelect({
                 placeholder="0"
                 className="w-full bg-transparent text-[14px] outline-none placeholder:text-[#b9b6af]"
               />
-              <span className="text-[13px] text-[#8a877f]">€</span>
+              <span className="text-[13px] text-[#8a877f]">{low.fx.sign}</span>
             </label>
             <span className="text-[#b9b6af]">—</span>
             <label className="flex h-10 flex-1 items-center gap-1.5 rounded-[12px] border border-[#e2dfd8] bg-white px-3 focus-within:border-[#1f4d36]">
               <span className="text-[12px] font-medium text-[#8a877f]">до</span>
               <input
-                inputMode="numeric"
-                value={to}
+                inputMode="decimal"
+                value={high.value}
                 onChange={(event) =>
-                  setTo(event.target.value.replace(/[^\d]/g, ""))
+                  high.change(event.target.value)
                 }
                 onKeyDown={(event) => {
                   if (event.key === "Enter") applyCustom();
@@ -293,7 +295,7 @@ export function PriceSelect({
                 placeholder="∞"
                 className="w-full bg-transparent text-[14px] outline-none placeholder:text-[#b9b6af]"
               />
-              <span className="text-[13px] text-[#8a877f]">€</span>
+              <span className="text-[13px] text-[#8a877f]">{low.fx.sign}</span>
             </label>
           </div>
           <motion.button
@@ -318,7 +320,7 @@ export function PriceSelect({
             return (
               <OptionRow
                 key={preset.value || "any"}
-                label={preset.label}
+                label={presetMin === null ? preset.label : describePrice(null,presetMin)}
                 active={active}
                 index={index}
                 onClick={() => {

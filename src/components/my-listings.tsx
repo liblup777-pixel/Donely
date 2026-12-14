@@ -1,3 +1,4 @@
+import { useCurrency } from "@/lib/currency";
 import { thumbnail } from "@/lib/thumbnail";
 import { invalidateFeed } from "@/lib/listing-feed";
 import { useState } from "react";
@@ -17,6 +18,7 @@ export function MyListings({ items, ownerId, refresh }: {
   ownerId: string;
   refresh: () => void;
 }) {
+  const fx = useCurrency();
   const [editing, setEditing] = useState<OwnedListing | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,7 +71,7 @@ export function MyListings({ items, ownerId, refresh }: {
                 <h3 className="break-words text-sm font-bold"><a className="hover:underline" href={"/?listing=" + encodeURIComponent(item.id)}>{item.title}</a></h3>
                 <div className="text-xs text-[#77746d]">{labels[item.kind]} · {locationLabel(item.city)}</div>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                  {item.price != null && <b>€{item.price.toLocaleString("ru-RU")}</b>}
+                  {item.price != null && <b>{fx.money(item.price)}</b>}
                   <span title="Просмотры"><Eye className="inline h-4 w-4" /> {item.views}</span>
                   <span title="Контакты"><MessageCircle className="inline h-4 w-4" /> {item.responses}</span>
                 </div>

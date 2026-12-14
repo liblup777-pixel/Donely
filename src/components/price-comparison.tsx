@@ -1,3 +1,4 @@
+import { useCurrency } from "@/lib/currency";
 import { useEffect, useState } from "react";
 import { draftPrices, ready, type Draft } from "@/lib/draft-prices";
 import { ChartNoAxesColumn } from "lucide-react";
@@ -11,8 +12,7 @@ type Comparison = {
   max: number | null;
   avg: number | null;
 };
-const euros = (v: number) =>
-  "€" + v.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+
 
 export function DraftComparison({draft, city, price}: {draft: Draft; city: string; price: string}) {
   const value = Number(price.replace(/\s/g, ""));
@@ -83,6 +83,7 @@ export function PriceComparison({
 }
 
 function Scale({ stats, onSlide }: { stats: Comparison; onSlide?: (v: number) => void }) {
+  const {money: euros} = useCurrency();
   const [example, showExample] = useState(false);
   const [sample, setSample] = useState(80);
   const { price, avg, min, max } = stats;

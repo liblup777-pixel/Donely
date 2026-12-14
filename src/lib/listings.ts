@@ -1,3 +1,4 @@
+import { formatEUR } from "@/lib/currency";
 import { findCity } from "@/lib/locations";
 
 /* Mock insights for real-estate and auto listings on Cyprus:
@@ -6,6 +7,7 @@ import { findCity } from "@/lib/locations";
 export interface ListingLike {
   badge: string;
   price: string;
+  priceEUR?: number | null;
   name: string;
   meta: string;
   tags: string[];
@@ -61,7 +63,7 @@ function formatDuration(minutes: number) {
 }
 
 export function formatEuro(value: number) {
-  return `€${Math.round(value).toLocaleString("ru-RU")}`;
+  return formatEUR(value);
 }
 
 export function listingInsights(listing: ListingLike, isEstate: boolean) {
@@ -75,13 +77,13 @@ export function listingInsights(listing: ListingLike, isEstate: boolean) {
   };
 
   const isRent = listing.badge === "Аренда";
-  const price = Number(listing.price.split("/")[0].replace(/\D/g, ""));
+  const price = listing.priceEUR ?? 0;
   const km = distanceKm(cyprusUserCoords, place.coords);
   const roadKm = Math.max(1, Math.round(km * 1.25));
   const minutes = Math.max(5, Math.round((roadKm / 55) * 60 / 5) * 5);
 
   const areaTag = listing.tags.find((tag) => tag.includes("м²"));
-  const sqm = areaTag ? Number(areaTag.replace(/\D/g, "")) : null;
+  const sqm = areaTag ? parseFloat(areaTag.replace(",", ".")) : null;
 
   const unit = isRent
     ? isEstate
@@ -97,7 +99,7 @@ export function listingInsights(listing: ListingLike, isEstate: boolean) {
         ["Город", city],
         ["До моря", place.sea],
         ["Рядом", place.near],
-        ...(sqm ? ([["Цена за м²", `${formatEuro(price / sqm)}${isRent ? " / мес" : ""}`]] as Array<[string, string]>) : []),
+        ...(sqm && price ? ([["Цена за м²", `${formatEuro(price / sqm)}${isRent ? " / мес" : ""}`]] as Array<[string, string]>) : []),
       ]
     : [
         [isRent ? "Место выдачи" : "Осмотр", listing.meta],

@@ -1,3 +1,4 @@
+import { useCurrency, CurrencySelect } from "@/lib/currency";
 import { reviewPath } from "./listing-actions";
 import { thumbnail } from "@/lib/thumbnail";
 import { useEffect, useRef, useState } from "react";
@@ -35,6 +36,7 @@ const categories: Record<string,string> = { service: "Услуги", estate: "Н
 const month = (value: string) => new Date(value.slice(0,7) + "-01T12:00Z").toLocaleDateString("ru-RU", {month:"long",year:"numeric"});
 
 export function ChatProfile({ person, close }: { person: Person; close: () => void }) {
+  const fx = useCurrency();
   const dialog = useRef<HTMLDialogElement>(null);
   const [data, setData] = useState<Details | "error" | null>(null);
   const [retry, setRetry] = useState(0);
@@ -61,9 +63,9 @@ export function ChatProfile({ person, close }: { person: Person; close: () => vo
     <dialog ref={dialog} aria-label="Профиль собеседника" onCancel={close}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-[#f3f3ef] p-0 text-sm text-[#20241f] [overflow-wrap:anywhere] backdrop:bg-white">
       <header className="sticky top-0 z-10 border-b bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
           <button onClick={close} aria-label="Закрыть профиль" className="flex items-center gap-2 rounded-full bg-[#edf4ef] px-4 py-3 font-semibold text-[#1f4d36]"><ArrowLeft size={17}/>К чатам</button>
-          <span className="font-bold">Профиль собеседника</span>
+          <span className="font-bold">Профиль собеседника</span><CurrencySelect />
         </div>
       </header>
       <div className="mx-auto max-w-5xl space-y-5 px-4 pb-24 pt-5">
@@ -98,7 +100,7 @@ export function ChatProfile({ person, close }: { person: Person; close: () => vo
                 <div className="space-y-1 p-3">
                   <p className="text-xs text-stone-500">{categories[l.kind]} · {locationLabel(l.city)}</p>
                   <h3 className="line-clamp-2 font-semibold">{l.title} ↗</h3>
-                  <p className="font-bold text-[#1f4d36]">{l.price == null ? "По договорённости" : "€" + l.price.toLocaleString("ru-RU")}</p>
+                  <p className="font-bold text-[#1f4d36]">{l.price == null ? "По договорённости" : fx.money(l.price)}</p>
                 </div>
               </a>)}
             </div>

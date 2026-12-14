@@ -1,3 +1,4 @@
+import { useAmount, CurrencySelect } from "@/lib/currency";
 import { DraftComparison } from "./price-comparison";
 import { usePlan } from "@/lib/plan";
 "use client";
@@ -186,7 +187,7 @@ export function ListingForm({
   const [category, setCategory] = useState(String(details?.category ?? ""));
   const [title, setTitle] = useState(String(listing?.title ?? ""));
   const [description, setDescription] = useState(String(listing?.description ?? ""));
-  const [price, setPrice] = useState(String(listing?.price ?? ""));
+  const {value:price, change:setPrice, eur, fx} = useAmount(listing?.price);
   const [unit, setUnit] = useState(String(details?.unit ?? (kind === "service" ? serviceUnits[0] : productUnits[0])));
   const [negotiable, setNegotiable] = useState(details?.negotiable === true);
   const [city, setCity] = useState(locationLabel(listing?.city ?? ""));
@@ -264,7 +265,7 @@ export function ListingForm({
       title: title.trim(),
       city: city,
       address: district.trim() || null,
-      price: Number(price.replace(/\s/g, "")) || null,
+      price: eur,
       description: description.trim(),
       photos,
       details: {
@@ -296,8 +297,7 @@ export function ListingForm({
   };
 
   const formatPreviewPrice = () => {
-    const value = Number(price) || 0;
-    const formatted = `€${value.toLocaleString("ru-RU")}`;
+    const formatted = fx.money(eur ?? 0);
     return negotiable ? `${formatted} · торг` : formatted;
   };
 
@@ -544,18 +544,19 @@ export function ListingForm({
             <Section
               step={3}
               title="Стоимость"
-              hint="Цена в евро и единица расчёта."
+              hint="Цена и единица расчёта."
             >
+              <div className="mb-2"><CurrencySelect details /></div>
               <div className="grid gap-3 sm:grid-cols-[1fr_1fr]">
                 <Field label="Цена" required error={errors.price}>
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-[#8a877f]">
-                      €
+                      {fx.sign}
                     </span>
                     <input
                       value={price}
                       onChange={(event) => {
-                        setPrice(event.target.value.replace(/[^\d.]/g, ""));
+                        setPrice(event.target.value);
                         setErrors((prev) => ({ ...prev, price: "" }));
                       }}
                       inputMode="decimal"
@@ -590,7 +591,7 @@ export function ListingForm({
                   label="Возможен торг"
                 />
               </div>
-              <DraftComparison price={price} city={city}
+              <DraftComparison price={String(eur ?? "")} city={city}
                 draft={{ id: listing?.id, kind: kind === "service" ? "service" : "goods", title, category, unit }} />
             </Section>
 

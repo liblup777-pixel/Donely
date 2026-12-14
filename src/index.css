@@ -146,7 +146,7 @@ main {
   .segments { width: 100%; }
   .segments button { padding-inline: 5px; }
 }
-@media (max-width: 559px) {
+@media (max-width: 699px) {
   .market-header { position: relative; padding-bottom: 46px; }
   .market-header .city-select { position: absolute; inset: auto 0 0; }
   .market-header .city-select select { width: 100%; max-width: none; }

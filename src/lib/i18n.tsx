@@ -29,6 +29,11 @@ const overrides: Record<string, Entry> = {
   "Пример расчёта": {en:"Sample calculation",tr:"Örnek hesaplama"},
   "Посмотреть пример": {en:"View example",tr:"Örneği gör"},
   "Подвигайте ползунок": {en:"Move the slider",tr:"Kaydırıcıyı hareket ettirin"},
+  "Цена и единица расчёта.": {en:"Price and unit.",tr:"Fiyat ve birim."},
+  "Сумма вне допустимого диапазона.": {en:"Amount outside the allowed range.",tr:"Tutar izin verilen aralığın dışında."},
+  "Базовые цены тарифов указаны в USD. Пересчёт в другие валюты ориентировочный.": {en:"Plan prices are based on USD. Converted amounts are estimates.",tr:"Plan fiyatları USD bazındadır. Diğer para birimlerindeki tutarlar yaklaşık değerlerdir."},
+  "Введите положительную сумму с точностью до двух знаков после запятой.": {en:"Enter a positive amount with up to two decimal places.",tr:"En fazla iki ondalık basamaklı pozitif bir tutar girin."},
+  "Сумма после округления": {en:"Rounded amount",tr:"Yuvarlanmış tutar"},
   "Похожие объявления": { en: "Similar listings", tr: "Benzer ilanlar" },
   "Сравнение цен": {"en": "Price comparison", "tr": "Fiyat karşılaştırması"},
   "Сравниваем цены…": {"en": "Comparing prices…", "tr": "Fiyatlar karşılaştırılıyor…"},
@@ -535,7 +540,7 @@ function patternTranslate(value: string, lang: Lang): string | null {
     return `${day} ${monthsTr[index]} ${year} tarihinden beri · Donely'de ${count} ay`;
   }
 
-  const fromEuro = core.match(/^от\s+(€[\d.,]+)$/);
+  const fromEuro = core.match(/^от\s+([€$£₺][\d.,\s]+)$/);
   if (fromEuro) {
     return lang === "en" ? `from ${fromEuro[1]}` : `${fromEuro[1]} itibaren`;
   }

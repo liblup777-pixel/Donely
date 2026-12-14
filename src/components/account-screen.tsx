@@ -1,3 +1,4 @@
+import { CurrencySelect, useCurrency } from "@/lib/currency";
 import { signupName } from "@/lib/signup-name";
 import { usePlan, planNames, planPrice, discountTerm } from "@/lib/plan";
 "use client";
@@ -434,6 +435,7 @@ function AccountScreen({
   onOpenNotifications,
   onOpenLegal,
 }: AccountScreenProps) {
+  useCurrency();
   const [linkExpired] = useState(() =>
     new URLSearchParams(window.location.hash.slice(1)).get("error_code") === "otp_expired"
   );
@@ -604,6 +606,7 @@ function AccountScreen({
         <header className="flex items-center justify-between gap-3">
           <BrandLogo />
           <div className="flex items-center gap-2">
+            <CurrencySelect />
             <LanguageSelect compact />
             <button
               type="button"

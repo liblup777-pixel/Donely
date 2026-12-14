@@ -1,3 +1,4 @@
+import { useAmount, useCurrency, formatEUR } from "@/lib/currency";
 import { useEffect, useState } from "react";
 import { Wallet } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -6,10 +7,11 @@ type Entries = Record<string, number>;
 const pad = (n: number) => String(n).padStart(2, "0");
 const monthKey = (date: Date) => date.getFullYear() + "-" + pad(date.getMonth()+1);
 const monthLabel = (date: Date) => date.toLocaleString("ru-RU", {month:"long"});
-const euro = new Intl.NumberFormat("ru-RU", {style:"currency",currency:"EUR",minimumFractionDigits:0});
-export const formatIncome = (cents: number) => euro.format(cents / 100);
+
+export const formatIncome = (cents: number) => formatEUR(cents / 100);
 
 export function useIncome(owner: string, enabled: boolean) {
+  useCurrency();
   const [entries, setEntries] = useState<Entries>({});
   const [status, setStatus] = useState<"loading"|"ready"|"error">("loading");
   const [retry, setRetry] = useState(0);
@@ -57,8 +59,8 @@ export function useIncome(owner: string, enabled: boolean) {
 export function IncomeEditor({ income }: { income: ReturnType<typeof useIncome> }) {
   const { entries, start, today, save } = income;
   const [day, setDay] = useState(today);
-  const display = (date: string) => entries[date] ? String(entries[date]/100).replace(".",",") : "";
-  const [value,setValue] = useState(display(today));
+  const display = (date: string) => entries[date] ? entries[date]/100 : null;
+  const {value, change:setValue, reset, eur, fx} = useAmount(display(today));
   const [busy,setBusy] = useState(false);
   const [note,setNote] = useState("");
   async function submit(remove: boolean) {
@@ -66,12 +68,14 @@ export function IncomeEditor({ income }: { income: ReturnType<typeof useIncome> 
     if (remove && !confirm("Удалить сумму за выбранный день?")) return;
     const raw = value.trim().replace(",",".");
     if (!remove && (!/^\d{1,9}(\.\d{1,2})?$/.test(raw) || Number(raw)<=0))
-      return setNote("Введите сумму больше нуля с точностью до цента.");
+      return setNote("Введите положительную сумму с точностью до двух знаков после запятой.");
     setBusy(true);
     setNote("");
     try {
-      await save(day, remove ? 0 : Math.round(Number(raw)*100));
-      if (remove) setValue("");
+      const cents = Math.round((eur ?? 0) * 100);
+      if (!remove && (cents < 1 || cents > 99999999999)) return setNote("Сумма вне допустимого диапазона.");
+      await save(day, remove ? 0 : cents);
+      reset(remove ? null : cents / 100);
       setNote(remove ? "Запись удалена" : "Сумма сохранена");
     } catch { setNote("Не удалось сохранить. Проверьте соединение и повторите."); }
     finally { setBusy(false); }
@@ -83,15 +87,17 @@ export function IncomeEditor({ income }: { income: ReturnType<typeof useIncome> 
       <label className="text-xs">Дата
         <input required disabled={busy} type="date" min={start} max={today} value={day}
           className="mt-1 block h-11 w-full min-w-0 rounded-xl border px-2 text-sm"
-          onChange={e=>{setDay(e.target.value); setValue(display(e.target.value)); setNote("");}}/>
+          onChange={e=>{setDay(e.target.value); reset(display(e.target.value)); setNote("");}}/>
       </label>
-      <label className="text-xs">Сумма, €
+      <label className="text-xs">Сумма, {fx.sign}
         <input required disabled={busy} inputMode="decimal" placeholder="0,00" value={value}
           className="mt-1 block h-11 w-full min-w-0 rounded-xl border px-2 text-base"
           onChange={e=>{setValue(e.target.value);setNote("");}}/>
       </label>
     </div>
-    <div className="flex items-center gap-3">
+    {eur != null && fx.code !== "EUR" && fx.money(Math.round(eur * 100) / 100) !== fx.money(eur) &&
+      <p className="mb-2 text-xs text-stone-600"><span>Сумма после округления</span> · {fx.money(Math.round(eur * 100) / 100)}</p>}
+    <div className="flex flex-wrap items-center gap-3">
       <button disabled={busy} className="rounded-xl bg-[#1f4d36] px-4 py-2 font-semibold text-white">
         {busy ? "Сохраняем…" : entries[day] ? "Обновить сумму" : "Сохранить доход"}
       </button>

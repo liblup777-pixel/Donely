@@ -1,3 +1,4 @@
+import { CurrencySelect, useCurrency } from "@/lib/currency";
 import { FavoriteButton } from "./favorite-button";
 "use client";
 
@@ -61,6 +62,7 @@ interface Listing {
   id?: string;
   badge: string;
   price: string;
+  priceEUR?: number | null;
   name: string;
   meta: string;
   tags: string[];
@@ -132,6 +134,7 @@ function ListingDetail({
     setPhotoIndex((photoIndex + step + photos.length) % photos.length);
   });
   const [lightbox, setLightbox] = useState(false);
+  const fx = useCurrency();
   const info = listingInsights(listing, isEstate);
   const theme = listingThemes[index % listingThemes.length];
   const author = useVerifiedAuthor(listing.id);
@@ -168,6 +171,7 @@ function ListingDetail({
           <div className="min-w-0 flex-1 truncate text-[15px] font-semibold md:text-base">
             {listing.name}
           </div>
+          <CurrencySelect />
         </div>
       </header>
 
@@ -201,7 +205,7 @@ function ListingDetail({
             </div>
           </div>
           <div className="absolute left-4 top-3 max-w-[55%] truncate rounded-full bg-[#1f4d36] px-3 py-1.5 text-[13px] font-bold md:left-6 md:top-4 md:px-3.5 md:py-2 md:text-sm">
-            {listing.price}
+            {listing.priceEUR ? fx.money(listing.priceEUR) + (listing.badge === "Аренда" ? " / мес" : "") : listing.price}
           </div>
 
           {listing.id && <FavoriteButton key={listing.id} id={listing.id} />}
@@ -355,6 +359,7 @@ export function MarketplaceScreen({
   const [location, setLocation] = useState("all");
   const [estateTab, setEstateTab] = useState<"rent" | "buy" | "sell">(linked && linked.deal !== "rent" ? "buy" : "rent");
   const [autoTab, setAutoTab] = useState<"rent" | "buy" | "sell">(linked && linked.deal !== "rent" ? "buy" : "rent");
+  const fx = useCurrency();
   const { selected, initialPhoto, openListing, closeListing } = useListingSelection<Listing>();
 
   const [authOpen, setAuthOpen] = useState(false);
@@ -405,7 +410,7 @@ export function MarketplaceScreen({
         ].filter(Boolean) as string[];
     const photos = (row.photos ?? []).filter(Boolean);
     const price = row.price
-      ? `€${row.price.toLocaleString("ru-RU")}${
+      ? `${fx.money(row.price)}${
           row.deal === "rent" ? " / мес" : ""
         }`
       : "Цена по запросу";
@@ -415,7 +420,7 @@ export function MarketplaceScreen({
       ownerId: row.owner_id,
       description: row.description,
       badge: row.deal === "rent" ? "Аренда" : "Продажа",
-      price,
+      price, priceEUR:row.price,
       name: row.title,
       meta: [locationLabel(row.city), row.address].filter(Boolean).join(" · "),
       tags: tags.slice(0, 3),
@@ -446,6 +451,7 @@ export function MarketplaceScreen({
         <header className="market-header flex items-center justify-between gap-2">
           <BrandLogo />
           <div className="flex items-center gap-1.5">
+            <CurrencySelect />
             <LanguageSelect compact />
             <LocationSelect
               value={location}

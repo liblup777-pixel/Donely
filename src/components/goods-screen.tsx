@@ -1,3 +1,4 @@
+import { CurrencySelect, useCurrency, formatEUR } from "@/lib/currency";
 import { FavoriteButton } from "./favorite-button";
 "use client";
 
@@ -56,7 +57,7 @@ const themes = ["210 40% 26%", "150 42% 26%", "260 34% 30%", "28 46% 30%"];
 
 function priceLabel(row: ListingRow) {
   if (!row.price) return "Цена по договорённости";
-  return `€${row.price.toLocaleString("ru-RU")}`;
+  return formatEUR(row.price);
 }
 
 function GoodsDetail({
@@ -102,6 +103,7 @@ function GoodsDetail({
           <div className="min-w-0 flex-1 truncate text-[15px] font-semibold md:text-base">
             {item.title}
           </div>
+          <CurrencySelect />
         </div>
       </header>
 
@@ -249,7 +251,8 @@ function GoodsScreen({
         unit: details.unit ?? "",
       } satisfies GoodsItem;
   };
-  const items = useMemo(() => feed.rows.map(mapRow), [feed.rows]);
+  const fx = useCurrency();
+  const items = useMemo(() => feed.rows.map(mapRow), [feed.rows,fx]);
   const filtered = items;
   const selected = items.find(item=>item.id===selectedId) ??
     (linked && linked.id===selectedId ? mapRow(linked) : undefined);
@@ -259,7 +262,8 @@ function GoodsScreen({
       <header className="flex items-center justify-between gap-2">
         <BrandLogo />
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <LanguageSelect compact />
+          <CurrencySelect />
+            <LanguageSelect compact />
           <button
             type="button"
             onClick={onOpenNotifications}

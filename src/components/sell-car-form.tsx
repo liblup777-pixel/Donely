@@ -1,3 +1,4 @@
+import { useAmount, CurrencySelect } from "@/lib/currency";
 import { DraftComparison } from "./price-comparison";
 import { usePlan } from "@/lib/plan";
 "use client";
@@ -97,7 +98,7 @@ export function SellCarForm({
   const [gearbox, setGearbox] = useState(String(details?.gearbox ?? gearboxes[0]));
   const [fuel, setFuel] = useState(String(details?.fuel ?? fuels[0]));
   const [mileage, setMileage] = useState(String(details?.mileage ?? ""));
-  const [price, setPrice] = useState(String(listing?.price ?? ""));
+  const {value:price, change:setPrice, eur, fx} = useAmount(listing?.price);
   const [city, setCity] = useState(defaultCity);
   const [address, setAddress] = useState(String(listing?.address ?? ""));
   const [owners, setOwners] = useState(String(details?.owners ?? "1"));
@@ -165,7 +166,7 @@ export function SellCarForm({
         title: `${make.trim()} ${model.trim()}`.trim(),
         city: listing && city === defaultCity ? listing.city : locationLabel(city),
         address: address.trim(),
-        price: Number(price.replace(/\s/g, "")) || null,
+        price: eur,
         description: description.trim(),
         photos,
         details: {
@@ -339,14 +340,15 @@ export function SellCarForm({
             ))}
           </select>
         </Field>
-        <Field label="Цена, €">
+        <div className="sm:col-span-2"><CurrencySelect details /></div>
+        <Field label={"Цена, " + fx.sign}>
           <div className="relative">
             <Wallet className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8a877f]" />
             <input
-              inputMode="numeric"
+              inputMode="decimal"
               value={price}
               onChange={(event) =>
-                setPrice(event.target.value.replace(/[^\d\s]/g, ""))
+                setPrice(event.target.value)
               }
               placeholder="Например, 18500"
               className={cn(inputClass, "pl-8")}
@@ -378,7 +380,7 @@ export function SellCarForm({
           </div>
         </Field>
         <div className="sm:col-span-2">
-          <DraftComparison price={price} city={listing && city === defaultCity ? listing.city : locationLabel(city)}
+          <DraftComparison price={String(eur ?? "")} city={listing && city === defaultCity ? listing.city : locationLabel(city)}
             draft={{ id: listing?.id, rent: listing?.deal === "rent", kind: "auto", make, model, year }} />
         </div>
         <Field label="Район или адрес осмотра">

@@ -1,3 +1,5 @@
+import { describePrice } from "./filter-select";
+import { useCurrency } from "@/lib/currency";
 "use client";
 
 import type { ReactNode } from "react";
@@ -129,6 +131,7 @@ export function ServiceFilters({
   onReset,
   onClose,
 }: ServiceFiltersProps) {
+  useCurrency();
   if (!open) return null;
 
   return (
@@ -163,7 +166,7 @@ export function ServiceFilters({
                   onChange({ minPrice: range.min, maxPrice: range.max })
                 }
               >
-                {range.label}
+                {describePrice(range.min,range.max)}
               </Chip>
             ))}
           </Group>

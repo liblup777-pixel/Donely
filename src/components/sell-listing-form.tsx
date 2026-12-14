@@ -1,3 +1,4 @@
+import { useAmount, CurrencySelect } from "@/lib/currency";
 import { DraftComparison } from "./price-comparison";
 import { usePlan } from "@/lib/plan";
 "use client";
@@ -96,7 +97,7 @@ export function SellListingForm({
   const [landArea, setLandArea] = useState(String(details?.landArea ?? ""));
   const [city, setCity] = useState(defaultCity);
   const [address, setAddress] = useState(String(listing?.address ?? ""));
-  const [price, setPrice] = useState(String(listing?.price ?? ""));
+  const {value:price, change:setPrice, eur, fx} = useAmount(listing?.price);
   const [owners, setOwners] = useState(String(details?.owners ?? "1"));
   const [description, setDescription] = useState(String(listing?.description ?? ""));
   const [photos, setPhotos] = useState<string[]>(listing?.photos ?? []);
@@ -170,7 +171,7 @@ export function SellListingForm({
         title,
         city: listing && city === defaultCity ? listing.city : locationLabel(city),
         address: address.trim(),
-        price: Number(price.replace(/\s/g, "")) || null,
+        price: eur,
         description: description.trim(),
         photos,
         details: {
@@ -365,13 +366,14 @@ export function SellListingForm({
           />
         </Field>
 
-        <Field label="Цена, €">
+        <div className="sm:col-span-2"><CurrencySelect details /></div>
+        <Field label={"Цена, " + fx.sign}>
           <div className="relative">
             <Wallet className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8a877f]" />
             <input
-              inputMode="numeric"
+              inputMode="decimal"
               value={price}
-              onChange={(event) => setPrice(event.target.value.replace(/[^\d\s]/g, ""))}
+              onChange={(event) => setPrice(event.target.value)}
               placeholder="Например, 245000"
               className={cn(inputClass, "pl-8")}
             />
@@ -379,7 +381,7 @@ export function SellListingForm({
         </Field>
 
         <div className="sm:col-span-2">
-          <DraftComparison price={price} city={listing && city === defaultCity ? listing.city : locationLabel(city)}
+          <DraftComparison price={String(eur ?? "")} city={listing && city === defaultCity ? listing.city : locationLabel(city)}
             draft={{ id: listing?.id, rent: listing?.deal === "rent", kind: "estate", propertyType, rooms, area }} />
         </div>
         <Field label="Количество собственников">

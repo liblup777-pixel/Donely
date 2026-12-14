@@ -1,3 +1,4 @@
+import { CurrencySelect, useCurrency } from "@/lib/currency";
 "use client";
 
 import { ListingOverlay, useListingSelection } from "@/components/ui/listing-overlay";
@@ -313,6 +314,7 @@ function ServiceSearch({
   const [tariffOpen, setTariffOpen] = useState(false);
   const feed = useListingFeed({kinds:["service"],location:filters.district,query,
     minimum:filters.minPrice,maximum:filters.maxPrice,feature:filters.tag});
+  const fx = useCurrency();
   const filtered = useMemo(() => feed.rows.map(row => {
       const details = (row.details ?? {}) as Record<string, unknown>;
       const photos = (row.photos ?? []).filter(Boolean);
@@ -325,7 +327,7 @@ function ServiceSearch({
         ownerId: row.owner_id,
         title: row.title,
         price: row.price
-          ? `€${row.price.toLocaleString("ru-RU")}`
+          ? fx.money(row.price)
           : "Цена по договорённости",
         priceValue: row.price,
         city: locationLabel(row.city),
@@ -336,7 +338,7 @@ function ServiceSearch({
         unit: (details.unit as string) ?? "",
         features,
       } satisfies ServiceListing;
-  }), [feed.rows]);
+  }), [feed.rows,fx]);
 
   const updateFilters = (patch: Partial<ServiceFilterState>) =>
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -360,7 +362,8 @@ function ServiceSearch({
       <header className="market-header flex items-center justify-between gap-2">
         <BrandLogo />
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <LanguageSelect compact />
+          <CurrencySelect />
+            <LanguageSelect compact />
           <LocationSelect value={filters.district} onChange={changeLocation} />
           <button
             type="button"
@@ -407,7 +410,7 @@ function ServiceSearch({
 
       <div className="mt-5 md:max-w-2xl">
         <ActionSearchBar
-          actions={services}
+          actions={services.map(a => ({...a, short:a.short?.replace(/€(\d+)/, (_, n) => fx.money(Number(n)))}))}
           query={query}
           onQueryChange={setQuery}
           label="Поиск услуги"

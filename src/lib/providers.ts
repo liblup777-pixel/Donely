@@ -1,3 +1,4 @@
+import { formatEUR } from "@/lib/currency";
 import { cities } from "@/lib/locations";
 
 export interface ProviderReview {
@@ -55,7 +56,7 @@ export function districtLabel(value: string) {
 }
 
 export function formatMoney(value: number) {
-  return `€${value.toLocaleString("ru-RU")}`;
+  return formatEUR(value);
 }
 
 /** Текущее местоположение заказчика (Лимассол, Гермасойя). */

@@ -1,3 +1,4 @@
+import { CurrencySelect, useCurrency, formatUSD } from "@/lib/currency";
 import { usePlan, planNames, planPrice, discountTerm } from "@/lib/plan";
 "use client";
 
@@ -61,12 +62,13 @@ const plans = [
 ];
 
 const boosts = [
-  { days: "3 дня", price: "$4,99" },
-  { days: "7 дней", price: "$7,99" },
-  { days: "14 дней", price: "$14,99" },
+  { days: "3 дня", price: 4.99 },
+  { days: "7 дней", price: 7.99 },
+  { days: "14 дней", price: 14.99 },
 ];
 
 function TariffScreen({ open, onClose }: TariffScreenProps) {
+  useCurrency();
   const access = usePlan();
   if (!open) return null;
 
@@ -76,7 +78,8 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
         <header className="flex items-center justify-between gap-3">
           <BrandLogo />
           <div className="flex items-center gap-2">
-          <LanguageSelect compact />
+          <CurrencySelect />
+            <LanguageSelect compact />
           <button
             type="button"
             onClick={onClose}
@@ -139,7 +142,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
                     <span className="absolute left-0 top-0 text-[#b9b6af]">
                       ✓
                     </span>
-                    {feature}
+                    {feature.replace("$1,99", () => formatUSD(1.99))}
                   </li>
                 ))}
               </ul>
@@ -184,7 +187,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
                     className="flex h-[44px] cursor-not-allowed flex-col items-center justify-center rounded-[9px] border border-[#e6e4df] bg-[#f4f3ef] text-[10.5px] font-semibold text-[#a3a099]"
                   >
                     {item.days}
-                    <b className="text-[11.5px] text-[#8a877f]">{item.price}</b>
+                    <b className="text-[11.5px] text-[#8a877f]">{formatUSD(item.price)}</b>
                   </span>
                 ))}
               </div>
@@ -203,7 +206,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
               <div className="mt-2.5">
                 <span className="inline-flex h-[34px] cursor-not-allowed items-center gap-1.5 rounded-[9px] border border-[#e6e4df] bg-[#f4f3ef] px-2.5 text-[11.5px] font-semibold text-[#a3a099]">
                   Неделя
-                  <b className="text-[#8a877f]">$5,99</b>
+                  <b className="text-[#8a877f]">{formatUSD(5.99)}</b>
                 </span>
               </div>
             </article>
@@ -211,8 +214,7 @@ function TariffScreen({ open, onClose }: TariffScreenProps) {
         </section>
 
         <p className="mt-5 text-[11px] leading-relaxed text-[#a3a099]">
-          Цены указаны в долларах США. Когда подключим оплату, тарифы и
-          продвижение можно будет активировать прямо здесь.
+          Базовые цены тарифов указаны в USD. Пересчёт в другие валюты ориентировочный.
         </p>
 
         <div className="mt-5 flex items-center gap-2 text-xs text-[#8a877f]">

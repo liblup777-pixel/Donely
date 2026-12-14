@@ -1,3 +1,4 @@
+import { CurrencySelect, useCurrency, formatUSD } from "@/lib/currency";
 import { GiftPlans } from "./gift-plans";
 import { VerificationQueue } from "./verification-queue";
 import { useEffect, useState } from "react";
@@ -20,7 +21,7 @@ type Report = {
   messages: number; reviews: number; reports: number; deals: number;
   activePaid: number; buyers: number; payments: number; cents: number; receipts: Receipt[];
 };
-const money = (cents: number) => (cents / 100).toLocaleString("ru-RU", { style: "currency", currency: "USD" });
+const money = (cents: number) => formatUSD(cents / 100);
 const date = (value: string) => new Date(value).toLocaleDateString("ru-RU", { timeZone: "UTC" });
 const panel = "rounded-3xl border border-[#e6e5df] bg-white p-4 sm:p-6";
 const toggle = "rounded-full px-3 py-2 text-xs font-semibold aria-pressed:bg-[#204c39] aria-pressed:text-white";
@@ -113,6 +114,7 @@ function Chart({ series }: { series: Day[] }) {
 type Health = { online: number; connections: number; capacity: number; active: number; errors: number };
 
 function Dashboard() {
+  useCurrency();
   const [section,setSection]=useState(window.location.hash);
   useEffect(()=>{
     const sync=()=>setSection(window.location.hash);
@@ -157,6 +159,7 @@ function Dashboard() {
     <button className={toggle} aria-pressed={section!=="#verification" && section!=="#gifts"} onClick={()=>switchSection("")}>Статистика</button>
     <button className={toggle} aria-pressed={section==="#verification"} onClick={()=>switchSection("#verification")}>Верификация{pending? " · "+pending : ""}</button>
     <button className={toggle} aria-pressed={section==="#gifts"} onClick={()=>switchSection("#gifts")}>Подарить тариф</button>
+    <CurrencySelect />
   </nav>;
   if(section==="#gifts")return <>{tabs}<GiftPlans/></>;
   if(section==="#verification")return <>{tabs}<VerificationQueue onCount={setPending}/></>;

@@ -1,3 +1,4 @@
+import { formatUSD } from "@/lib/currency";
 import {
   createContext,
   useContext,
@@ -20,7 +21,7 @@ export const planCents: Record<Tier, number> = {
 };
 export function planPrice(plan: Tier, percent = 0) {
   const cents = Math.round((planCents[plan] * (100 - percent)) / 100);
-  return "$" + (cents / 100).toFixed(2).replace(".", ",");
+  return formatUSD(cents / 100);
 }
 export type Discount = {
   plan: Tier;

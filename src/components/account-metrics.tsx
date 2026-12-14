@@ -1,3 +1,4 @@
+import { CurrencySelect } from "@/lib/currency";
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
@@ -237,13 +238,13 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
   return (
     <MetricCard title={data.title} icon={data.icon} dark className="md:col-span-2 md:row-span-2" onOpen={onOpen}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
-        <div className="flex flex-wrap gap-4">
+        <div className="flex min-w-0 flex-wrap gap-4">
           <div>
             <div className="flex items-center gap-1.5 text-[12px] text-white/60">
               <i className="h-2 w-2 rounded-full bg-white" />
               {hover === null ? data.currentLabel : data.pointLabel(hover)}
             </div>
-            <div className="mt-1 text-[22px] font-semibold tabular-nums tracking-tight sm:text-[26px]">
+            <div className="mt-1 [overflow-wrap:anywhere] text-[22px] font-semibold tabular-nums tracking-tight sm:text-[26px]">
               {data.format(cur)}
             </div>
           </div>
@@ -252,7 +253,7 @@ function ComparisonChart({ data, onOpen, expanded }: { data: Comparison; onOpen?
               <i className="h-2 w-2 rounded-full bg-white/35" />
               {data.previousLabel}
             </div>
-            <div className="mt-1 text-[22px] font-semibold tabular-nums tracking-tight text-white/70 sm:text-[26px]">
+            <div className="mt-1 [overflow-wrap:anywhere] text-[22px] font-semibold tabular-nums tracking-tight text-white/70 sm:text-[26px]">
               {data.format(prev)}
             </div>
           </div>
@@ -332,13 +333,13 @@ function FillChart({ data, onOpen }: { data: Fill; onOpen?: () => void }) {
       <div className="flex items-start gap-4 px-4 pt-4">
         <div className="min-w-0 flex-1">
           <div className="text-[12px] text-[#8a877f]">{data.usedLabel}</div>
-          <div className="mt-1 text-[22px] font-semibold tabular-nums tracking-tight">
+          <div className="mt-1 [overflow-wrap:anywhere] text-[22px] font-semibold tabular-nums tracking-tight">
             {data.format(data.used)}
           </div>
         </div>
         <div className="min-w-0 flex-1 border-l border-[#eae8e3] pl-4">
           <div className="text-[12px] text-[#8a877f]">{data.totalLabel}</div>
-          <div className="mt-1 text-[22px] font-semibold tabular-nums tracking-tight">
+          <div className="mt-1 [overflow-wrap:anywhere] text-[22px] font-semibold tabular-nums tracking-tight">
             {data.format(data.total)}
           </div>
         </div>
@@ -670,6 +671,7 @@ function MetricDetail({
         </div>
 
         {metricKey === "comparison" && <>
+          <div className="mb-2 flex justify-end"><CurrencySelect details /></div>
           <ComparisonChart data={m.comparison} expanded />
           <IncomeEditor income={income}/>
         </>}

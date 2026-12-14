@@ -214,7 +214,7 @@ export function NotchedProjectCard({
           )}
 
           {price && (
-            <span className="absolute bottom-3 left-3 rounded-lg border border-white/25 bg-white/95 px-2 py-1 text-[11px] font-bold text-[#1f4d36] shadow-sm">
+            <span className="absolute bottom-3 left-3 max-w-[calc(100%-var(--notch-block)-14px)] break-words rounded-lg border border-white/25 bg-white/95 px-2 py-1 text-[11px] font-bold text-[#1f4d36] shadow-sm">
               {price}
             </span>
           )}

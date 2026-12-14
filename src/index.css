@@ -155,7 +155,7 @@ main {
 .market-header > div:last-child > * { flex-shrink: 0; }
 @container market (max-width: 644px) {
   .market-header > div:last-child { display: contents; }
-  .market-header > div:first-child { margin-right: auto; }
+  .market-header > div:first-child { margin-inline-end: auto; }
   .market-header .city-select { order: 1; flex: 1 0 calc(100% - 120px); }
   .market-header .city-select select { width: 100%; max-width: none; }
   .market-header .market-plan { order: 2; }
@@ -181,3 +181,11 @@ main {
     overscroll-behavior: contain;
   }
 }
+
+/* Persian layout. Keep numeric controls and physical map axes left-to-right. */
+html[dir="rtl"] body { letter-spacing: normal; }
+html[dir="rtl"] .text-left { text-align: start; }
+html[dir="rtl"] .text-right { text-align: end; }
+html[dir="rtl"] :is(.city-select, input[type="tel"], input[type="email"], input[type="number"]) { direction: ltr; }
+html[dir="rtl"] .city-select select { text-align: right; }
+html[dir="rtl"] .app-tabs button { letter-spacing: normal; }

@@ -12,7 +12,11 @@ import type { ReactNode } from "react";
 
 import raw from "@/lib/translations.json";
 
-export type Lang = "ru" | "en" | "tr";
+import additional from "./additional-translations.json";
+import persian from "./fa.json";
+
+export const languages = ["ru", "en", "tr", "fa"] as const;
+export type Lang = typeof languages[number];
 
 type Entry = { en: string; tr: string };
 
@@ -498,10 +502,12 @@ const overrides: Record<string, Entry> = {
 const titles: Record<Lang, string> = {
   ru: "Donely — услуги, товары, недвижимость и авто",
   en: "Donely — services, goods, real estate and cars",
+  fa: "Donely — خدمات، کالاها، املاک و خودرو",
   tr: "Donely — hizmetler, ürünler, emlak ve araçlar",
 };
 
-const combined: Record<string, Entry> = { ...dictionary, ...overrides };
+const combined: Record<string, Entry> = { ...dictionary, ...additional, ...overrides };
+const fa: Record<string, string> = persian;
 
 const cyrillic = /[А-Яа-яЁё]/;
 
@@ -512,6 +518,7 @@ function normalize(value: string) {
 function lookup(value: string, lang: Lang): string | null {
   if (lang === "ru") return null;
   const core = normalize(value);
+  if (lang === "fa") return fa[core] ?? null;
   const entry = combined[core];
   return entry ? entry[lang] : null;
 }
@@ -538,6 +545,7 @@ function patternTranslate(value: string, lang: Lang): string | null {
   if (date) {
     const day = date[1];
     const index = monthIndex[date[2]];
+    if (lang === "fa") return day + " " + fa[date[2]];
     return lang === "en"
       ? `${day} ${monthsEn[index]}`
       : `${day} ${monthsTr[index]}`;
@@ -546,6 +554,7 @@ function patternTranslate(value: string, lang: Lang): string | null {
   const counted = core.match(/^(\d[\d\s]*)\s+(объявление|объявления|объявлений)$/);
   if (counted) {
     const n = counted[1].trim();
+    if (lang === "fa") return n + " آگهی";
     return lang === "en"
       ? `${n} ${n === "1" ? "listing" : "listings"}`
       : `${n} ilan`;
@@ -554,6 +563,7 @@ function patternTranslate(value: string, lang: Lang): string | null {
   const providers = core.match(/^(\d[\d\s]*)\s+(исполнитель|исполнителя|исполнителей)$/);
   if (providers) {
     const n = providers[1].trim();
+    if (lang === "fa") return n + " ارائه‌دهنده";
     return lang === "en"
       ? `${n} ${n === "1" ? "provider" : "providers"}`
       : `${n} hizmet veren`;
@@ -562,16 +572,18 @@ function patternTranslate(value: string, lang: Lang): string | null {
   const priceDiff = core.match(/^(Ниже|Выше) рынка на (\d+(?:,\d+)?)%$/);
   if (priceDiff) {
     const below = priceDiff[1] === "Ниже";
+    if (lang === "fa") return priceDiff[2].replace(",", "٫") + (below ? "٪ پایین‌تر از بازار" : "٪ بالاتر از بازار");
     return lang === "en"
       ? priceDiff[2].replace(",", ".") + (below ? "% below market" : "% above market")
       : "Piyasanın %" + priceDiff[2] + (below ? " altında" : " üstünde");
   }
   const scores = core.match(/^★ ([\d.]+) · Отзывы \((\d+)\)$/);
-  if(scores) return "★ "+scores[1]+" · "+(lang==="en"?"Reviews":"Yorumlar")+" ("+scores[2]+")";
+  if(scores) return "★ "+scores[1]+" · "+lookup("Отзывы", lang)+" ("+scores[2]+")";
 
   const reviews = core.match(/^(\d[\d\s]*)\s+(отзыв|отзыва|отзывов)$/);
   if (reviews) {
     const n = reviews[1].trim();
+    if (lang === "fa") return n + " نظر";
     return lang === "en"
       ? `${n} ${n === "1" ? "review" : "reviews"}`
       : `${n} yorum`;
@@ -580,15 +592,18 @@ function patternTranslate(value: string, lang: Lang): string | null {
   const photos = core.match(/^(\d[\d\s]*)\s+фото$/);
   if (photos) {
     const n = photos[1].trim();
+    if (lang === "fa") return n + " عکس";
     return lang === "en" ? `${n} photos` : `${n} fotoğraf`;
   }
 
   const km = core.match(/^(\d[\d\s,.]*)\s+км$/);
+  if (km && lang === "fa") return km[1] + " کیلومتر";
   if (km) return `${km[1]} km`;
 
   const nearbyProviders = core.match(/^(\d[\d\s]*)\s+(исполнитель|исполнителя|исполнителей)\s+рядом$/);
   if (nearbyProviders) {
     const n = nearbyProviders[1].trim();
+    if (lang === "fa") return n + " ارائه‌دهنده در نزدیکی شما";
     return lang === "en"
       ? `${n} ${n === "1" ? "provider" : "providers"} nearby`
       : `yakında ${n} hizmet veren`;
@@ -598,6 +613,7 @@ function patternTranslate(value: string, lang: Lang): string | null {
   if (onDonely) {
     const [, day, month, year, count] = onDonely;
     const index = monthIndex[month];
+    if (lang === "fa") return "از " + day + " " + fa[month] + " " + year + " · " + count + " ماه در Donely";
     if (lang === "en") {
       return `since ${day} ${monthsEn[index]} ${year} · ${count} ${count === "1" ? "month" : "months"} on Donely`;
     }
@@ -606,9 +622,30 @@ function patternTranslate(value: string, lang: Lang): string | null {
 
   const fromEuro = core.match(/^от\s+([€$£₺][\d.,\s]+)$/);
   if (fromEuro) {
+    if (lang === "fa") return "از " + fromEuro[1];
     return lang === "en" ? `from ${fromEuro[1]}` : `${fromEuro[1]} itibaren`;
   }
 
+  const limit = core.match(/^[Дд]о ([€$£₺][\d.,\s]+)$/);
+  if (limit) return { en: "Up to ", tr: "En fazla ", fa: "تا " }[lang] + limit[1];
+
+  const amount = core.match(/^(Цена,|Сумма,) (EUR|USD|GBP|TRY|[€$£₺])$/);
+  if (amount) return lookup(amount[1], lang) + " " + amount[2];
+
+  const elapsed = core.match(/^(\d+) (мин|ч|д)\.? назад$/);
+  if (elapsed) {
+    const n = elapsed[1];
+    const unit = ["мин", "ч", "д"].indexOf(elapsed[2]);
+    return {
+      en: n + " " + ["min", "hr", "d"][unit] + " ago",
+      tr: n + " " + ["dk", "sa", "gün"][unit] + " önce",
+      fa: n + " " + ["دقیقه", "ساعت", "روز"][unit] + " پیش",
+    }[lang];
+  }
+  if (core.includes(" · ")) {
+    const parts = core.split(" · ").map(part => lookup(part, lang) ?? patternTranslate(part, lang) ?? part);
+    return parts.join(" · ");
+  }
   return null;
 }
 
@@ -625,10 +662,19 @@ const LanguageContext = createContext<LanguageContextValue>({
 });
 
 const storageKey = "donely:lang";
-const trackedText = new WeakMap<Text, string>();
-const trackedAttrs = new WeakMap<Element, Record<string, string>>();
-const allText = new Set<Text>();
-const allElements = new Set<Element>();
+// Keep the source only while the DOM still contains our last translation.
+// React can reuse the same node for a different status or a new count.
+type Translation = { source: string; rendered: string };
+const trackedText = new WeakMap<Text, Translation>();
+const trackedAttrs = new WeakMap<Element, Record<string, Translation>>();
+
+function resolveTranslation(current: string, previous: Translation | undefined, lang: Lang) {
+  const source = previous?.rendered === current ? previous.source : current;
+  if (!cyrillic.test(source)) return;
+  const translated = lookup(source, lang) ?? patternTranslate(source, lang);
+  const rendered = translated ? source.replace(source.trim(), () => translated) : source;
+  return { source, rendered };
+}
 
 function shouldSkip(node: Node): boolean {
   const element =
@@ -641,46 +687,40 @@ function shouldSkip(node: Node): boolean {
   return (
     tag === "SCRIPT" ||
     tag === "STYLE" ||
-    tag === "TEXTAREA" ||
+    (tag === "TEXTAREA" && node.nodeType === Node.TEXT_NODE) ||
     tag === "NOSCRIPT"
   );
 }
 
-const translatableAttrs = ["placeholder", "aria-label", "title", "alt"];
+const translatableAttrs = ["placeholder", "aria-label", "title", "alt", "label"];
 
 function translateTextNode(node: Text, lang: Lang) {
   if (shouldSkip(node)) return;
-  const data = node.data;
-  if (!cyrillic.test(data)) return;
-
-  if (!trackedText.has(node)) {
-    trackedText.set(node, data);
-    allText.add(node);
+  const result = resolveTranslation(node.data, trackedText.get(node), lang);
+  if (!result) {
+    trackedText.delete(node);
+    return;
   }
-  const original = trackedText.get(node) ?? data;
-  const translated = lookup(original, lang) ?? patternTranslate(original, lang);
-  if (!translated) return;
-
-  const lead = original.match(/^\s*/)?.[0] ?? "";
-  const tail = original.match(/\s*$/)?.[0] ?? "";
-  const next = `${lead}${translated}${tail}`;
-  if (node.data !== next) node.data = next;
+  trackedText.set(node, result);
+  if (node.data !== result.rendered) node.data = result.rendered;
 }
 
 function translateElementAttrs(element: Element, lang: Lang) {
   if (shouldSkip(element)) return;
-  let originals = trackedAttrs.get(element);
+  let previous = trackedAttrs.get(element);
   for (const attr of translatableAttrs) {
     const current = element.getAttribute(attr);
-    if (!current || !cyrillic.test(current)) continue;
-    if (!originals) {
-      originals = {};
-      trackedAttrs.set(element, originals);
-      allElements.add(element);
+    const result = current && resolveTranslation(current, previous?.[attr], lang);
+    if (!result) {
+      if (previous) delete previous[attr];
+      continue;
     }
-    if (!(attr in originals)) originals[attr] = current;
-    const value = lookup(originals[attr], lang);
-    if (value) element.setAttribute(attr, value);
+    if (!previous) {
+      previous = {};
+      trackedAttrs.set(element, previous);
+    }
+    previous[attr] = result;
+    if (current !== result.rendered) element.setAttribute(attr, result.rendered);
   }
 }
 
@@ -714,34 +754,11 @@ function walk(root: Node, lang: Lang) {
   }
 }
 
-function restoreAll(lang: Lang) {
-  for (const node of allText) {
-    const original = trackedText.get(node);
-    if (original === undefined) continue;
-    const next =
-      lang === "ru"
-        ? original
-        : lookup(original, lang) ?? patternTranslate(original, lang) ?? original;
-    if (node.data !== next) node.data = next;
-  }
-  for (const element of allElements) {
-    const originals = trackedAttrs.get(element);
-    if (!originals) continue;
-    for (const [attr, original] of Object.entries(originals)) {
-      const next =
-        lang === "ru" ? original : lookup(original, lang) ?? original;
-      if (element.getAttribute(attr) !== next) {
-        element.setAttribute(attr, next);
-      }
-    }
-  }
-}
-
 function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     try {
       const stored = localStorage.getItem(storageKey) as Lang | null;
-      if (stored === "ru" || stored === "en" || stored === "tr") return stored;
+      if (stored && languages.includes(stored)) return stored;
     } catch {
       // ignore
     }
@@ -762,7 +779,7 @@ function LanguageProvider({ children }: { children: ReactNode }) {
     langRef.current = lang;
     document.documentElement.lang = lang;
     document.title = titles[lang];
-    restoreAll(lang);
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
     walk(document.body, lang);
 
     const observer = new MutationObserver((mutations) => {
@@ -795,8 +812,7 @@ function LanguageProvider({ children }: { children: ReactNode }) {
       setLang,
       t: (ru: string) => {
         if (lang === "ru") return ru;
-        const entry = combined[normalize(ru)];
-        return entry?.[lang] ?? ru;
+        return lookup(ru, lang) ?? patternTranslate(ru, lang) ?? ru;
       },
     }),
     [lang]

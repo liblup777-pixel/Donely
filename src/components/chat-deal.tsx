@@ -1,9 +1,11 @@
+import { useLanguage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 type Deal = { requested_by: string; completed_at: string | null };
 
 export function ChatDeal({ room, user, updated }: { room: string; user: string; updated: string }) {
+  const { t } = useLanguage();
   const [deal, setDeal] = useState<Deal | null>();
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -24,7 +26,7 @@ export function ChatDeal({ room, user, updated }: { room: string; user: string; 
   const mine = deal?.requested_by === user;
   async function submit() {
     if (!supabase || busy) return;
-    if (!mine && !window.confirm("Сделка состоялась? После подтверждения обеими сторонами её категория и месяц появятся в обоих профилях. Отменить завершённую сделку нельзя.")) return;
+    if (!mine && !window.confirm(t("Сделка состоялась? После подтверждения обеими сторонами её категория и месяц появятся в обоих профилях. Отменить завершённую сделку нельзя."))) return;
     setBusy(true);
     const { error } = await supabase.rpc("confirm_chat_deal", {room, withdraw: mine});
     if (error) { setFailed(true); setBusy(false); }

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/i18n";
 import { useEffect, useState, useRef } from "react";
 import { Share2, Star } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -17,6 +18,7 @@ export function ListingActions({
   id: string;
   owner?: string | null;
 }) {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const form = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState(
@@ -106,7 +108,7 @@ export function ListingActions({
       countActivity("share");
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError"))
-        window.prompt("Скопируйте ссылку", url);
+        window.prompt(t("Скопируйте ссылку"), url);
     }
   }
 
@@ -217,7 +219,7 @@ export function ListingActions({
                     className="text-red-700"
                     disabled={busy}
                     onClick={() =>
-                      confirm("Удалить отзыв?") && change("delete")
+                      confirm(t("Удалить отзыв?")) && change("delete")
                     }
                   >
                     Удалить отзыв

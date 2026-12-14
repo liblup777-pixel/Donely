@@ -1,0 +1,1530 @@
+{
+  "Ошибка загрузки объявления": {
+    "en": "Could not load listing",
+    "tr": "İlan yüklenemedi"
+  },
+  "Объявление больше недоступно": {
+    "en": "Listing no longer available",
+    "tr": "İlan artık mevcut değil"
+  },
+  "Загрузка…": {
+    "en": "Loading…",
+    "tr": "Yükleniyor…"
+  },
+  "Просмотры объявлений": {
+    "en": "Listing views",
+    "tr": "İlan görüntülemeleri"
+  },
+  "Лимит объявлений": {
+    "en": "Listing limit",
+    "tr": "İlan sınırı"
+  },
+  "Опубликовано": {
+    "en": "Published",
+    "tr": "Yayınlanan"
+  },
+  "Всего мест": {
+    "en": "Total slots",
+    "tr": "Toplam kontenjan"
+  },
+  "просмотров за всё время": {
+    "en": "all-time views",
+    "tr": "toplam görüntüleme"
+  },
+  "Рейтинг объявлений": {
+    "en": "Listing rating",
+    "tr": "İlan puanı"
+  },
+  "оценок": {
+    "en": "ratings",
+    "tr": "puan"
+  },
+  "Суммы за день можно менять ниже": {
+    "en": "Edit daily totals below",
+    "tr": "Günlük tutarları aşağıda düzenleyebilirsiniz"
+  },
+  "+ Внести доход": {
+    "en": "+ Add income",
+    "tr": "+ Gelir ekle"
+  },
+  "Пока нет просмотров": {
+    "en": "No views yet",
+    "tr": "Henüz görüntüleme yok"
+  },
+  "Здесь появятся часы активности": {
+    "en": "Active hours will appear here",
+    "tr": "Etkin saatler burada görünecek"
+  },
+  "Среднее за день": {
+    "en": "Daily average",
+    "tr": "Günlük ortalama"
+  },
+  "Загрузка доходов…": {
+    "en": "Loading income…",
+    "tr": "Gelir yükleniyor…"
+  },
+  "Не удалось загрузить доходы. Повторить": {
+    "en": "Could not load income. Retry",
+    "tr": "Gelir yüklenemedi. Tekrar dene"
+  },
+  "Скидка": {
+    "en": "Discount",
+    "tr": "İndirim"
+  },
+  "На первый месяц ·": {
+    "en": "First month ·",
+    "tr": "İlk ay ·"
+  },
+  "Подарок ·": {
+    "en": "Gift ·",
+    "tr": "Hediye ·"
+  },
+  ". Без списаний.": {
+    "en": ". No charges.",
+    "tr": ". Ücret alınmaz."
+  },
+  "Действует более высокий тариф": {
+    "en": "A higher plan is active",
+    "tr": "Üst paket etkin"
+  },
+  "Кабинет разработчика": {
+    "en": "Developer dashboard",
+    "tr": "Geliştirici paneli"
+  },
+  "Метрика": {
+    "en": "Analytics",
+    "tr": "İstatistikler"
+  },
+  "Не удалось загрузить метрику. Повторить": {
+    "en": "Could not load analytics. Retry",
+    "tr": "İstatistikler yüklenemedi. Tekrar dene"
+  },
+  "Если вход не перенёсся, войдите в браузере и добавьте Donely на главный экран заново.": {
+    "en": "If sign-in did not transfer, sign in through your browser and add Donely to your home screen again.",
+    "tr": "Oturum aktarılmadıysa tarayıcıdan giriş yapıp Donely’yi ana ekrana tekrar ekleyin."
+  },
+  "Не удалось сохранить профиль:": {
+    "en": "Could not save profile:",
+    "tr": "Profil kaydedilemedi:"
+  },
+  "Без лимита на число объявлений и фотографий": {
+    "en": "Unlimited listings and photos",
+    "tr": "Sınırsız ilan ve fotoğraf"
+  },
+  "Приоритет в поиске, бейдж «Проверен» — после проверки профиля": {
+    "en": "Search priority and a Verified badge after profile review",
+    "tr": "Aramada öncelik ve profil onayından sonra Doğrulandı rozeti"
+  },
+  "Premium · без лимита объявлений и фото": {
+    "en": "Premium · unlimited listings and photos",
+    "tr": "Premium · sınırsız ilan ve fotoğraf"
+  },
+  "Бейдж «Проверен» получают только профили, которые мы проверили вручную. Если вы измените имя, телефон или добавите второй профиль, понадобится повторная проверка.": {
+    "en": "Only manually reviewed profiles receive a Verified badge. Changing your name or phone or adding a second profile requires another review.",
+    "tr": "Doğrulandı rozetini yalnızca elle kontrol ettiğimiz profiller alır. Adınızı veya telefonunuzu değiştirirseniz ya da ikinci bir profil eklerseniz tekrar kontrol gerekir."
+  },
+  "Войдите, чтобы запросить проверку.": {
+    "en": "Sign in to request verification.",
+    "tr": "Doğrulama istemek için giriş yapın."
+  },
+  "Аккаунт, профиль, объявления, чаты и статистика будут удалены навсегда. Продолжить?": {
+    "en": "Your account, profile, listings, chats and stats will be deleted permanently. Continue?",
+    "tr": "Hesabınız, profiliniz, ilanlarınız, sohbetleriniz ve istatistikleriniz kalıcı olarak silinecek. Devam edilsin mi?"
+  },
+  "Электронная почта": {
+    "en": "Email",
+    "tr": "E-posta"
+  },
+  "Не удалось начать вход. Попробуйте ещё раз.": {
+    "en": "Could not start sign-in. Try again.",
+    "tr": "Giriş başlatılamadı. Tekrar deneyin."
+  },
+  "Войти через": {
+    "en": "Sign in with",
+    "tr": "Giriş yöntemi"
+  },
+  "Исполнитель": {
+    "en": "Provider",
+    "tr": "Hizmet veren"
+  },
+  "Далее": {
+    "en": "Next",
+    "tr": "İleri"
+  },
+  "Сделка состоялась? После подтверждения обеими сторонами её категория и месяц появятся в обоих профилях. Отменить завершённую сделку нельзя.": {
+    "en": "Did the deal go through? Once both parties confirm, its category and month appear on both profiles. Completed deals cannot be undone.",
+    "tr": "İşlem gerçekleşti mi? İki taraf da onaylayınca kategori ve ay iki profilde de görünür. Tamamlanan işlem geri alınamaz."
+  },
+  "Не удалось обновить статус сделки. Проверить снова": {
+    "en": "Could not update deal status. Check again",
+    "tr": "İşlem durumu güncellenemedi. Tekrar kontrol et"
+  },
+  "Проверяем статус сделки…": {
+    "en": "Checking deal status…",
+    "tr": "İşlem durumu kontrol ediliyor…"
+  },
+  "✓ Сделка завершена": {
+    "en": "✓ Deal completed",
+    "tr": "✓ İşlem tamamlandı"
+  },
+  "Ждём подтверждения собеседника": {
+    "en": "Waiting for the other person",
+    "tr": "Karşı tarafın onayı bekleniyor"
+  },
+  "Собеседник подтвердил сделку": {
+    "en": "The other person confirmed",
+    "tr": "Karşı taraf onayladı"
+  },
+  "Сделка состоялась?": {
+    "en": "Deal completed?",
+    "tr": "İşlem gerçekleşti mi?"
+  },
+  "Отозвать": {
+    "en": "Revoke",
+    "tr": "Geri al"
+  },
+  "Подтвердить сделку": {
+    "en": "Confirm deal",
+    "tr": "İşlemi onayla"
+  },
+  "Профиль собеседника": {
+    "en": "Contact profile",
+    "tr": "Karşı tarafın profili"
+  },
+  "Закрыть профиль": {
+    "en": "Close profile",
+    "tr": "Profili kapat"
+  },
+  "К чатам": {
+    "en": "Back to chats",
+    "tr": "Sohbetlere dön"
+  },
+  "Профиль подтверждён": {
+    "en": "Profile verified",
+    "tr": "Profil doğrulandı"
+  },
+  "На Donely с": {
+    "en": "On Donely since",
+    "tr": "Donely üyelik tarihi"
+  },
+  "Отзывы": {
+    "en": "Reviews",
+    "tr": "Yorumlar"
+  },
+  "Сделки": {
+    "en": "Deals",
+    "tr": "İşlemler"
+  },
+  "Профиль недоступен": {
+    "en": "Profile unavailable",
+    "tr": "Profil mevcut değil"
+  },
+  "Загружаем профиль…": {
+    "en": "Loading profile…",
+    "tr": "Profil yükleniyor…"
+  },
+  "Не удалось загрузить профиль. Повторить": {
+    "en": "Could not load profile. Retry",
+    "tr": "Profil yüklenemedi. Tekrar dene"
+  },
+  "Объявления ·": {
+    "en": "Listings ·",
+    "tr": "İlanlar ·"
+  },
+  "По договорённости": {
+    "en": "Negotiable",
+    "tr": "Pazarlıkla"
+  },
+  "Отзывы ·": {
+    "en": "Reviews ·",
+    "tr": "Yorumlar ·"
+  },
+  "Пока нет отзывов": {
+    "en": "No reviews yet",
+    "tr": "Henüz yorum yok"
+  },
+  "Завершённые сделки ·": {
+    "en": "Completed deals ·",
+    "tr": "Tamamlanan işlemler ·"
+  },
+  "Подтверждены обоими участниками": {
+    "en": "Confirmed by both parties",
+    "tr": "İki taraf da onayladı"
+  },
+  "Пока нет подтверждённых сделок": {
+    "en": "No confirmed deals yet",
+    "tr": "Henüz onaylı işlem yok"
+  },
+  "Сделка": {
+    "en": "Deal",
+    "tr": "İşlem"
+  },
+  "Отправлено": {
+    "en": "Sent",
+    "tr": "Gönderildi"
+  },
+  "Пользователь": {
+    "en": "User",
+    "tr": "Kullanıcı"
+  },
+  "Вложение": {
+    "en": "Attachment",
+    "tr": "Ek"
+  },
+  "Не удалось подтвердить отправку. Проверьте чат и соединение.": {
+    "en": "Could not confirm sending. Check the chat and connection.",
+    "tr": "Gönderim doğrulanamadı. Sohbeti ve bağlantıyı kontrol edin."
+  },
+  "Не удалось скачать вложение": {
+    "en": "Could not download attachment",
+    "tr": "Ek indirilemedi"
+  },
+  "Чаты по объявлению · Показать все ×": {
+    "en": "Listing chats · Show all ×",
+    "tr": "İlan sohbetleri · Tümünü göster ×"
+  },
+  "Не удалось обновить чаты. Повторить": {
+    "en": "Could not refresh chats. Retry",
+    "tr": "Sohbetler yenilenemedi. Tekrar dene"
+  },
+  "По этому объявлению пока нет подходящих диалогов.": {
+    "en": "No matching chats for this listing yet.",
+    "tr": "Bu ilan için henüz uygun sohbet yok."
+  },
+  "Профиль:": {
+    "en": "Profile:",
+    "tr": "Profil:"
+  },
+  "Открыть профиль →": {
+    "en": "Open profile →",
+    "tr": "Profili aç →"
+  },
+  "← Предыдущие сообщения": {
+    "en": "← Earlier messages",
+    "tr": "← Önceki mesajlar"
+  },
+  "Скачать ·": {
+    "en": "Download ·",
+    "tr": "İndir ·"
+  },
+  "Вы ·": {
+    "en": "You ·",
+    "tr": "Siz ·"
+  },
+  "Следующие сообщения →": {
+    "en": "Next messages →",
+    "tr": "Sonraki mesajlar →"
+  },
+  "К последним ↓": {
+    "en": "Latest ↓",
+    "tr": "En yeni ↓"
+  },
+  "Выберите JPG, PNG, WebP, PDF или TXT до 10 МБ": {
+    "en": "Choose JPG, PNG, WebP, PDF or TXT up to 10 MB",
+    "tr": "En fazla 10 MB JPG, PNG, WebP, PDF veya TXT seçin"
+  },
+  "Отправка…": {
+    "en": "Sending…",
+    "tr": "Gönderiliyor…"
+  },
+  "Регистрации": {
+    "en": "Sign-ups",
+    "tr": "Kayıtlar"
+  },
+  "Посещения": {
+    "en": "Visits",
+    "tr": "Ziyaretler"
+  },
+  "Покупатели": {
+    "en": "Buyers",
+    "tr": "Alıcılar"
+  },
+  "Выручка": {
+    "en": "Revenue",
+    "tr": "Ciro"
+  },
+  "Платежи": {
+    "en": "Payments",
+    "tr": "Ödemeler"
+  },
+  "Новые объявления": {
+    "en": "New listings",
+    "tr": "Yeni ilanlar"
+  },
+  "Сообщения": {
+    "en": "Messages",
+    "tr": "Mesajlar"
+  },
+  "Жалобы": {
+    "en": "Reports",
+    "tr": "Şikâyetler"
+  },
+  "Сегодня": {
+    "en": "Today",
+    "tr": "Bugün"
+  },
+  "Вчера": {
+    "en": "Yesterday",
+    "tr": "Dün"
+  },
+  "За день": {
+    "en": "Daily",
+    "tr": "Günlük"
+  },
+  "Дата сводки": {
+    "en": "Summary date",
+    "tr": "Özet tarihi"
+  },
+  "Сегодняшние данные обновляются каждую минуту. Прошлые дни показаны целиком, с 00:00 до 00:00 UTC.": {
+    "en": "Today’s data refreshes every minute. Past days span midnight to midnight UTC.",
+    "tr": "Bugünün verileri her dakika yenilenir. Geçmiş günler UTC’ye göre gece yarısından gece yarısına gösterilir."
+  },
+  "Таблица по дням за": {
+    "en": "Daily table for",
+    "tr": "Günlük tablo ·"
+  },
+  "дней": {
+    "en": "days",
+    "tr": "gün"
+  },
+  "День на графике": {
+    "en": "Chart day",
+    "tr": "Grafik günü"
+  },
+  "Посещения учитывают открытия опубликованной версии с разрешённой аналитикой. Повторные открытия считаются отдельно.": {
+    "en": "Visits count opens of the published app with analytics enabled. Repeat visits count separately.",
+    "tr": "Ziyaretlere analiz izniyle açılan yayındaki uygulama dahildir. Tekrarlar ayrı sayılır."
+  },
+  "Доступ к статистике есть только у разработчика.": {
+    "en": "Only the developer can access statistics.",
+    "tr": "İstatistiklere yalnızca geliştirici erişebilir."
+  },
+  "Не удалось загрузить данные. Повторить": {
+    "en": "Could not load data. Retry",
+    "tr": "Veriler yüklenemedi. Tekrar dene"
+  },
+  "Загружаем статистику…": {
+    "en": "Loading statistics…",
+    "tr": "İstatistikler yükleniyor…"
+  },
+  "Разделы разработчика": {
+    "en": "Developer sections",
+    "tr": "Geliştirici bölümleri"
+  },
+  "Верификация": {
+    "en": "Verification",
+    "tr": "Doğrulama"
+  },
+  "Подарить тариф": {
+    "en": "Gift a plan",
+    "tr": "Paket hediye et"
+  },
+  "Обзор Donely": {
+    "en": "Donely overview",
+    "tr": "Donely özeti"
+  },
+  "Обновлено в": {
+    "en": "Updated at",
+    "tr": "Güncelleme saati"
+  },
+  "UTC · Дни считаются по UTC": {
+    "en": "UTC · Days use UTC",
+    "tr": "UTC · Günler UTC’ye göre"
+  },
+  "Сейчас на платформе": {
+    "en": "On the platform now",
+    "tr": "Şu anda platformda"
+  },
+  "Аккаунты": {
+    "en": "Accounts",
+    "tr": "Hesaplar"
+  },
+  "Почта подтверждена": {
+    "en": "Verified emails",
+    "tr": "Doğrulanmış e-postalar"
+  },
+  "Авторы объявлений": {
+    "en": "Listing authors",
+    "tr": "İlan sahipleri"
+  },
+  "Нагрузка сейчас": {
+    "en": "Current load",
+    "tr": "Anlık yük"
+  },
+  "Аккаунты онлайн": {
+    "en": "Online accounts",
+    "tr": "Çevrimiçi hesaplar"
+  },
+  "Соединения с БД": {
+    "en": "DB connections",
+    "tr": "VT bağlantıları"
+  },
+  "Активные запросы БД": {
+    "en": "Active DB queries",
+    "tr": "Etkin VT sorguları"
+  },
+  "Ошибки за час": {
+    "en": "Errors in the past hour",
+    "tr": "Son saatteki hatalar"
+  },
+  "Онлайн — уникальные аккаунты с видимой вкладкой за последние 2 минуты, без гостей и Do Not Track. Соединения включают служебные подключения. Ошибки учитываются по отчётам приложения.": {
+    "en": "Online counts unique accounts with a visible tab in the past two minutes, excluding guests and Do Not Track. Connections include internal services. Errors come from app reports.",
+    "tr": "Çevrimiçi sayısı son iki dakikada sekmesi görünür olan benzersiz hesapları kapsar. Misafirler ve Do Not Track hariçtir. Sistem bağlantıları dahildir. Hatalar uygulama raporlarından alınır."
+  },
+  "Нет данных о нагрузке": {
+    "en": "No load data",
+    "tr": "Yük verisi yok"
+  },
+  "Аудитория за": {
+    "en": "Audience for",
+    "tr": "Kitle ·"
+  },
+  "Новые аккаунты": {
+    "en": "New accounts",
+    "tr": "Yeni hesaplar"
+  },
+  "Входили в аккаунт": {
+    "en": "Signed in",
+    "tr": "Giriş yapanlar"
+  },
+  "Подписки и платежи": {
+    "en": "Subscriptions and payments",
+    "tr": "Abonelikler ve ödemeler"
+  },
+  "Платят сейчас": {
+    "en": "Paying now",
+    "tr": "Ödeme yapanlar"
+  },
+  "Покупатели за период": {
+    "en": "Buyers in period",
+    "tr": "Dönemdeki alıcılar"
+  },
+  "Платежи за период": {
+    "en": "Payments in period",
+    "tr": "Dönemdeki ödemeler"
+  },
+  "Выручка за период": {
+    "en": "Revenue in period",
+    "tr": "Dönem cirosu"
+  },
+  "За период нет подтверждённых платежей. Приём оплаты пока не подключён. Бесплатный доступ к Business в продажи не входит.": {
+    "en": "No confirmed payments in this period. Payments are not enabled yet. Free Business access is excluded from sales.",
+    "tr": "Bu dönemde onaylı ödeme yok. Ödemeler henüz açılmadı. Ücretsiz Business erişimi satışlara dahil değil."
+  },
+  "Покупатели и продления": {
+    "en": "Buyers and renewals",
+    "tr": "Alıcılar ve yenilemeler"
+  },
+  "← Назад": {
+    "en": "← Back",
+    "tr": "← Geri"
+  },
+  "Дальше →": {
+    "en": "Next →",
+    "tr": "İleri →"
+  },
+  "Действия за": {
+    "en": "Activity for",
+    "tr": "Etkinlik ·"
+  },
+  "Завершённые сделки": {
+    "en": "Completed deals",
+    "tr": "Tamamlanan işlemler"
+  },
+  "Разработчик": {
+    "en": "Developer",
+    "tr": "Geliştirici"
+  },
+  "Проверяем доступ…": {
+    "en": "Checking access…",
+    "tr": "Erişim kontrol ediliyor…"
+  },
+  "Войти в аккаунт Donely": {
+    "en": "Sign in to Donely",
+    "tr": "Donely’ye giriş yap"
+  },
+  "Не удалось проверить настройки push.": {
+    "en": "Could not check push settings.",
+    "tr": "Bildirim ayarları kontrol edilemedi."
+  },
+  "Donely на устройстве": {
+    "en": "Donely on your device",
+    "tr": "Cihazınızda Donely"
+  },
+  "Подготавливаем вход…": {
+    "en": "Preparing sign-in…",
+    "tr": "Giriş hazırlanıyor…"
+  },
+  "Не удалось подготовить вход. Проверьте соединение и повторите.": {
+    "en": "Could not prepare sign-in. Check your connection and retry.",
+    "tr": "Giriş hazırlanamadı. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "На iPhone в Safari выберите «Поделиться» → «На экран Домой». На Android откройте меню Chrome → «Установить приложение».": {
+    "en": "On iPhone, choose Share → Add to Home Screen in Safari. On Android, open Chrome’s menu → Install app.",
+    "tr": "iPhone’da Safari’de Paylaş → Ana Ekrana Ekle’yi seçin. Android’de Chrome menüsünden Uygulamayı yükle’yi seçin."
+  },
+  "Откройте значок в течение 15 минут.": {
+    "en": "Open the icon within 15 minutes.",
+    "tr": "15 dakika içinde simgeye dokunun."
+  },
+  "Для переноса аккаунта сначала войдите в Donely.": {
+    "en": "Sign in to Donely first to transfer your account.",
+    "tr": "Hesabınızı aktarmak için önce Donely’ye giriş yapın."
+  },
+  "Установить Donely": {
+    "en": "Install Donely",
+    "tr": "Donely’yi yükle"
+  },
+  "Откройте ссылку в браузере с поддержкой push. На iPhone запустите Donely с экрана «Домой».": {
+    "en": "Open the link in a push-enabled browser. On iPhone, open Donely from the home screen.",
+    "tr": "Bağlantıyı bildirim destekleyen bir tarayıcıda açın. iPhone’da Donely’yi ana ekrandan açın."
+  },
+  "Не удалось изменить подписку. Проверьте разрешение на уведомления в браузере.": {
+    "en": "Could not update subscription. Check browser notification permissions.",
+    "tr": "Abonelik değiştirilemedi. Tarayıcı bildirim iznini kontrol edin."
+  },
+  "Проверяем push…": {
+    "en": "Checking push…",
+    "tr": "Bildirimler kontrol ediliyor…"
+  },
+  "Отключить push": {
+    "en": "Disable push",
+    "tr": "Bildirimleri kapat"
+  },
+  "Включить push": {
+    "en": "Enable push",
+    "tr": "Bildirimleri aç"
+  },
+  "Не удалось изменить вид уведомлений. Попробуйте ещё раз.": {
+    "en": "Could not update notification style. Try again.",
+    "tr": "Bildirim türü değiştirilemedi. Tekrar deneyin."
+  },
+  "Показывать имя и текст в push": {
+    "en": "Show name and text in push notifications",
+    "tr": "Bildirimlerde ad ve metni göster"
+  },
+  "Первые строки могут быть видны на заблокированном экране этого устройства.": {
+    "en": "The first lines may appear on this device’s lock screen.",
+    "tr": "İlk satırlar bu cihazın kilit ekranında görünebilir."
+  },
+  "В избранном": {
+    "en": "In favorites",
+    "tr": "Favorilerde"
+  },
+  "В избранное": {
+    "en": "Add to favorites",
+    "tr": "Favorilere ekle"
+  },
+  "Бесплатный доступ": {
+    "en": "Free access",
+    "tr": "Ücretsiz erişim"
+  },
+  "Скидка на покупку": {
+    "en": "Purchase discount",
+    "tr": "Satın alma indirimi"
+  },
+  "Подарить скидку": {
+    "en": "Gift a discount",
+    "tr": "İndirim hediye et"
+  },
+  "% на первый месяц": {
+    "en": "% off the first month",
+    "tr": "% ilk ay indirimi"
+  },
+  "Выдать": {
+    "en": "Grant",
+    "tr": "Ver"
+  },
+  "на": {
+    "en": "for",
+    "tr": "için"
+  },
+  "дн. для": {
+    "en": "days for",
+    "tr": "gün ·"
+  },
+  "? Предыдущая скидка на этот тариф будет заменена.": {
+    "en": "? This replaces the previous discount for this plan.",
+    "tr": "? Bu paketin önceki indirimi değiştirilecek."
+  },
+  "? Текущий подарок этого аккаунта будет заменён.": {
+    "en": "? This replaces the current gift for this account.",
+    "tr": "? Bu hesabın mevcut hediyesi değiştirilecek."
+  },
+  "Отозвать скидку на": {
+    "en": "Revoke discount for",
+    "tr": "İndirimi geri al ·"
+  },
+  "у": {
+    "en": "from",
+    "tr": "hesap"
+  },
+  "Нет активного аккаунта с подтверждённой почтой. Проверьте адрес.": {
+    "en": "No active account with a verified email. Check the address.",
+    "tr": "Doğrulanmış e-postalı etkin hesap yok. Adresi kontrol edin."
+  },
+  "Не удалось выполнить запрос. Обновите список и повторите.": {
+    "en": "Request failed. Refresh the list and retry.",
+    "tr": "İstek başarısız. Listeyi yenileyip tekrar deneyin."
+  },
+  "Скидка назначена": {
+    "en": "Discount granted",
+    "tr": "İndirim verildi"
+  },
+  "Бесплатный доступ выдан": {
+    "en": "Free access granted",
+    "tr": "Ücretsiz erişim verildi"
+  },
+  "Скидка отозвана": {
+    "en": "Discount revoked",
+    "tr": "İndirim geri alındı"
+  },
+  "Подарок отозван": {
+    "en": "Gift revoked",
+    "tr": "Hediye geri alındı"
+  },
+  "Скидка действует один раз на первый месяц выбранного тарифа. Срок начнётся с запуска оплаты. Бесплатный доступ сохранится.": {
+    "en": "The one-time discount covers the first month of the selected plan. Its validity starts when payments launch. Free access remains.",
+    "tr": "Tek kullanımlık indirim seçilen paketin ilk ayı içindir. Süre ödemeler açılınca başlar. Ücretsiz erişim devam eder."
+  },
+  "Сейчас у всех бесплатно действует Business. Базовый и Business сохраняются на выбранный срок. Базовый не снижает текущие возможности. Premium снимает лимиты на количество объявлений и фото. Командный доступ, бустинг и срочные бейджи пока недоступны.": {
+    "en": "Business is currently free for everyone. Basic and Business remain for the selected term. Basic does not reduce your current features. Premium removes listing and photo limits. Team access, boosts and urgent badges are unavailable for now.",
+    "tr": "Business şu anda herkese ücretsiz. Temel ve Business seçilen süre boyunca korunur. Temel mevcut özellikleri azaltmaz. Premium ilan ve fotoğraf sınırlarını kaldırır. Ekip erişimi, öne çıkarma ve acil rozetleri henüz yok."
+  },
+  "Почта аккаунта": {
+    "en": "Account email",
+    "tr": "Hesap e-postası"
+  },
+  "Срок в днях": {
+    "en": "Duration in days",
+    "tr": "Gün sayısı"
+  },
+  "Скидка, %": {
+    "en": "Discount, %",
+    "tr": "İndirim, %"
+  },
+  "Первый месяц": {
+    "en": "First month",
+    "tr": "İlk ay"
+  },
+  "Выдать бесплатно": {
+    "en": "Grant for free",
+    "tr": "Ücretsiz ver"
+  },
+  "Назначенные скидки": {
+    "en": "Granted discounts",
+    "tr": "Verilen indirimler"
+  },
+  "Активные подарки": {
+    "en": "Active gifts",
+    "tr": "Etkin hediyeler"
+  },
+  "На карте ·": {
+    "en": "On map ·",
+    "tr": "Haritada ·"
+  },
+  "Доход исполнителя": {
+    "en": "Provider income",
+    "tr": "Hizmet veren geliri"
+  },
+  "Удалить сумму за выбранный день?": {
+    "en": "Delete the amount for this day?",
+    "tr": "Seçilen günün tutarı silinsin mi?"
+  },
+  "Запись удалена": {
+    "en": "Entry deleted",
+    "tr": "Kayıt silindi"
+  },
+  "Сумма сохранена": {
+    "en": "Amount saved",
+    "tr": "Tutar kaydedildi"
+  },
+  "Не удалось сохранить. Проверьте соединение и повторите.": {
+    "en": "Could not save. Check your connection and retry.",
+    "tr": "Kaydedilemedi. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "Доход за день": {
+    "en": "Daily income",
+    "tr": "Günlük gelir"
+  },
+  "Укажите общую сумму за выбранную дату. Она видна только вам.": {
+    "en": "Enter the total for this date. Only you can see it.",
+    "tr": "Bu tarihin toplamını girin. Yalnızca siz görebilirsiniz."
+  },
+  "Сумма,": {
+    "en": "Amount,",
+    "tr": "Tutar,"
+  },
+  "Обновить сумму": {
+    "en": "Update amount",
+    "tr": "Tutarı güncelle"
+  },
+  "Сохранить доход": {
+    "en": "Save income",
+    "tr": "Geliri kaydet"
+  },
+  "13 декабря 2026": {
+    "en": "13 December 2026",
+    "tr": "13 Aralık 2026"
+  },
+  "Что такое Donely": {
+    "en": "What is Donely?",
+    "tr": "Donely nedir?"
+  },
+  "Donely — площадка, где люди публикуют объявления об услугах, товарах, недвижимости и автомобилях в Турции, Северном и Южном Кипре. Мы не оказываем услуги и не продаём товары сами: сделка всегда происходит между пользователями.": {
+    "en": "Donely lets people list services, goods, property and vehicles in Türkiye and northern and southern Cyprus. We do not provide services or sell goods ourselves. Users deal directly with one another.",
+    "tr": "Donely Türkiye ile Kuzey ve Güney Kıbrıs’ta hizmet, ürün, emlak ve araç ilanlarının yayımlandığı bir platformdur. Kendimiz hizmet sunmuyor veya ürün satmıyoruz. İşlemler kullanıcılar arasındadır."
+  },
+  "Мы не проверяем каждое объявление вручную и не гарантируем его точность. Перед оплатой или передачей денег проверяйте продавца, документы на объект или автомобиль и условия сделки.": {
+    "en": "We do not manually check every listing or guarantee its accuracy. Before paying, verify the seller, property or vehicle documents and terms.",
+    "tr": "Her ilanı elle kontrol etmiyor ve doğruluğunu garanti etmiyoruz. Ödeme yapmadan önce satıcıyı, emlak veya araç belgelerini ve işlem koşullarını kontrol edin."
+  },
+  "Правила размещения": {
+    "en": "Listing rules",
+    "tr": "İlan kuralları"
+  },
+  "Запрещены: мошенничество, продажа запрещённых товаров, оскорбления, спам, копирование чужих объявлений и фотографий, накрутка просмотров и откликов.": {
+    "en": "Fraud, illegal sales, insults, spam, copying others’ listings or photos and inflating views or responses are prohibited.",
+    "tr": "Dolandırıcılık, yasak ürün satışı, hakaret, spam, başkalarının ilan veya fotoğraflarını kopyalamak ve görüntüleme veya yanıt sayılarını şişirmek yasaktır."
+  },
+  "Публикуя объявление, вы подтверждаете, что у вас есть право продавать или сдавать указанное имущество и что фотографии ваши.": {
+    "en": "By posting, you confirm that you may sell or rent the property and own the photos.",
+    "tr": "İlan vererek satış veya kiralama yetkiniz olduğunu ve fotoğrafların size ait olduğunu onaylarsınız."
+  },
+  "Мы можем скрыть или удалить объявление, которое нарушает правила, и ограничить доступ к аккаунту.": {
+    "en": "We may hide or remove listings that violate the rules and restrict account access.",
+    "tr": "Kuralları ihlal eden ilanları gizleyebilir veya silebilir ve hesap erişimini kısıtlayabiliriz."
+  },
+  "Тарифы и оплата": {
+    "en": "Plans and payments",
+    "tr": "Paketler ve ödemeler"
+  },
+  "Сейчас все возможности платного тарифа Business доступны бесплатно, потому что оплата ещё не подключена. Когда оплата появится, цены и условия будут показаны до покупки.": {
+    "en": "Business features are free until payments launch. Prices and terms will be shown before purchase.",
+    "tr": "Ödemeler açılana kadar Business özellikleri ücretsizdir. Satın almadan önce fiyat ve koşullar gösterilecektir."
+  },
+  "Платёжные данные карты будут обрабатываться платёжным провайдером, а не храниться на серверах Donely.": {
+    "en": "The payment provider will process card details. Donely servers will not store them.",
+    "tr": "Kart bilgilerini ödeme sağlayıcısı işleyecek. Donely sunucularında saklanmayacaktır."
+  },
+  "Ответственность": {
+    "en": "Liability",
+    "tr": "Sorumluluk"
+  },
+  "Donely не отвечает за убытки, возникшие из сделок между пользователями. Площадка предоставляется «как есть».": {
+    "en": "Donely is not liable for losses from user transactions. The platform is provided as is.",
+    "tr": "Donely kullanıcılar arasındaki işlemlerden doğan zararlardan sorumlu değildir. Platform olduğu gibi sunulur."
+  },
+  "Сообщить о нарушении можно через кнопку «Пожаловаться» в объявлении.": {
+    "en": "Use Report in a listing to report a violation.",
+    "tr": "İhlalleri ilandaki Şikâyet et düğmesiyle bildirebilirsiniz."
+  },
+  "Политика конфиденциальности": {
+    "en": "Privacy policy",
+    "tr": "Gizlilik politikası"
+  },
+  "Какие данные мы храним": {
+    "en": "Data we store",
+    "tr": "Sakladığımız veriler"
+  },
+  "E-mail, который вы указываете при входе, и данные профиля: имя, город, описание, телефон, фотографии. Эти данные видны другим пользователям, если вы указали их в профиле или объявлении.": {
+    "en": "Your sign-in email and profile details including name, city, description, phone and photos. Others see information you include in your profile or listings.",
+    "tr": "Giriş e-postanız ve profil bilgileriniz (ad, şehir, açıklama, telefon ve fotoğraflar). Profil veya ilanda belirttiğiniz bilgiler diğer kullanıcılara görünür."
+  },
+  "Если вы ведёте учёт дохода, суммы по датам хранятся в вашем аккаунте и не видны другим пользователям.": {
+    "en": "If you track income, daily totals are stored in your account and hidden from others.",
+    "tr": "Gelir takibi yapıyorsanız günlük tutarlar hesabınızda saklanır ve başkalarına görünmez."
+  },
+  "Отзывы и оценки публичны. Избранное доступно владельцу аккаунта. Сообщения и вложения видят участники переписки.": {
+    "en": "Reviews and ratings are public. Favorites are private to the account owner. Chat participants see messages and attachments.",
+    "tr": "Yorum ve puanlar herkese açıktır. Favorileri hesap sahibi, mesaj ve ekleri sohbet katılımcıları görür."
+  },
+  "Если вы включили push, сохраняются адрес и ключи подписки устройства. При включённом предпросмотре зашифрованное уведомление содержит имя отправителя и начало сообщения. Они могут быть видны на экране блокировки. Предпросмотр и push можно отключить в кабинете.": {
+    "en": "If push is enabled, we store the device subscription address and keys. Encrypted previews include the sender’s name and start of the message, which may appear on the lock screen. Disable previews and push in your account.",
+    "tr": "Bildirimler açıkken cihaz abonelik adresini ve anahtarlarını saklarız. Şifreli önizleme gönderenin adını ve mesajın başını içerir. Bunlar kilit ekranında görünebilir. Önizlemeyi ve bildirimleri hesabınızdan kapatabilirsiniz."
+  },
+  "Для подсчёта пользователей онлайн мы храним время последнего сигнала от открытой вкладки для каждого аккаунта. При включённом Do Not Track сигнал не отправляется.": {
+    "en": "To count online users we store the last signal time from an open tab per account. Do Not Track disables this signal.",
+    "tr": "Çevrimiçi kullanıcıları saymak için her hesabın açık sekmesinden gelen son sinyalin zamanını saklarız. Do Not Track açıksa sinyal gönderilmez."
+  },
+  "Счётчики посещений разделов и действий за день не содержат идентификаторов пользователей.": {
+    "en": "Daily section visit and action counters contain no user identifiers.",
+    "tr": "Günlük bölüm ziyareti ve işlem sayaçları kullanıcı kimliği içermez."
+  },
+  "Технические данные: время входа, просмотры и нажатия «Написать» по вашим объявлениям. Статистика видна только вам.": {
+    "en": "Technical data includes sign-in times, listing views and Message clicks on your listings. Only you can see your statistics.",
+    "tr": "Teknik veriler giriş zamanı, ilan görüntülemeleri ve Mesaj yaz tıklamalarıdır. İstatistiklerinizi yalnızca siz görürsünüz."
+  },
+  "Зачем": {
+    "en": "Why",
+    "tr": "Neden"
+  },
+  "Чтобы вы могли войти, размещать объявления, получать сообщения и видеть статистику. Мы не продаём ваши данные третьим лицам и не используем их для рекламы.": {
+    "en": "To let you sign in, post listings, receive messages and see stats. We do not sell your data to third parties or use it for ads.",
+    "tr": "Giriş yapmanız, ilan vermeniz, mesaj almanız ve istatistikleri görmeniz için. Verilerinizi üçüncü taraflara satmıyor veya reklam için kullanmıyoruz."
+  },
+  "Где хранятся данные": {
+    "en": "Where we store data",
+    "tr": "Verilerin saklandığı yer"
+  },
+  "Данные и фотографии хранятся в Supabase (облачная база данных и файловое хранилище) с шифрованием при передаче. Доступ к личным записям ограничен правилами доступа на уровне строк.": {
+    "en": "Supabase stores data and photos in its cloud database and file storage with encryption in transit. Row-level policies restrict access to personal records.",
+    "tr": "Veri ve fotoğraflar aktarım sırasında şifrelenerek Supabase bulut veritabanı ve dosya deposunda saklanır. Satır düzeyindeki kurallar kişisel kayıtlara erişimi sınırlar."
+  },
+  "Фотографии объявлений доступны публично по ссылке, как и любое объявление на площадке.": {
+    "en": "Listing photos are publicly accessible by link, as are listings.",
+    "tr": "İlanlar gibi fotoğraflar da bağlantı üzerinden herkese açıktır."
+  },
+  "Ваши права": {
+    "en": "Your rights",
+    "tr": "Haklarınız"
+  },
+  "Вы можете изменить профиль или удалить аккаунт в кабинете.": {
+    "en": "Edit your profile or delete your account in account settings.",
+    "tr": "Hesabınızdan profilinizi düzenleyebilir veya hesabınızı silebilirsiniz."
+  },
+  "Копии записей в базе хранятся до семи дней. Прикреплённые файлы хранятся отдельно.": {
+    "en": "Database backups are kept for up to seven days. Attachments are stored separately.",
+    "tr": "Veritabanı yedekleri en fazla yedi gün saklanır. Ekler ayrı tutulur."
+  },
+  "Cookie и локальное хранилище": {
+    "en": "Cookies and local storage",
+    "tr": "Çerezler ve yerel depolama"
+  },
+  "Что мы сохраняем": {
+    "en": "What we save",
+    "tr": "Kaydettiklerimiz"
+  },
+  "Только необходимое: токен входа в Supabase, выбранный язык интерфейса и отметку о том, что вы приняли это уведомление. Эти данные не используются для рекламы и не передаются третьим лицам.": {
+    "en": "Only essentials including the Supabase session token, language and acceptance of this notice. We do not use these data for ads or share them with third parties.",
+    "tr": "Yalnızca gerekli Supabase oturum belirteci, dil ve bu bildirimi kabul ettiğiniz bilgisi saklanır. Reklam için kullanılmaz veya üçüncü taraflarla paylaşılmaz."
+  },
+  "Для переноса входа при установке на главный экран используется одноразовый cookie сроком до 15 минут.": {
+    "en": "A single-use cookie valid for up to 15 minutes transfers your session during home screen installation.",
+    "tr": "Ana ekrana yüklerken oturumunuzu aktarmak için en fazla 15 dakika geçerli tek kullanımlık çerez kullanılır."
+  },
+  "Аналитических и рекламных cookie на Donely нет.": {
+    "en": "Donely has no analytics or advertising cookies.",
+    "tr": "Donely analiz veya reklam çerezi kullanmaz."
+  },
+  "Как отказаться": {
+    "en": "How to opt out",
+    "tr": "Nasıl vazgeçilir"
+  },
+  "Можно очистить данные сайта в настройках браузера. После этого потребуется войти заново и выбрать язык.": {
+    "en": "Clear site data in your browser settings. You will need to sign in and choose a language again.",
+    "tr": "Tarayıcı ayarlarında site verilerini temizleyebilirsiniz. Tekrar giriş yapıp dil seçmeniz gerekir."
+  },
+  "Документы Donely": {
+    "en": "Donely documents",
+    "tr": "Donely belgeleri"
+  },
+  "Обновлено": {
+    "en": "Updated",
+    "tr": "Güncellendi"
+  },
+  "Мы используем только необходимые cookie — для входа и выбранного языка. Без рекламы. Считаем посещения разделов и действия без идентификаторов.": {
+    "en": "We use only essential cookies for sign-in and language. No ads. We count visits and actions without identifiers.",
+    "tr": "Yalnızca giriş ve dil için gerekli çerezleri kullanıyoruz. Reklam yok. Ziyaretleri ve işlemleri kimlik bilgisi olmadan sayıyoruz."
+  },
+  "Не удалось сохранить изменения. Попробуйте ещё раз.": {
+    "en": "Could not save changes. Try again.",
+    "tr": "Değişiklikler kaydedilemedi. Tekrar deneyin."
+  },
+  "Ссылка скопирована": {
+    "en": "Link copied",
+    "tr": "Bağlantı kopyalandı"
+  },
+  "Скопируйте ссылку": {
+    "en": "Copy the link",
+    "tr": "Bağlantıyı kopyala"
+  },
+  "Поделиться": {
+    "en": "Share",
+    "tr": "Paylaş"
+  },
+  "Не удалось загрузить отзывы. Повторить": {
+    "en": "Could not load reviews. Retry",
+    "tr": "Yorumlar yüklenemedi. Tekrar dene"
+  },
+  "· Отзывы (": {
+    "en": "· Reviews (",
+    "tr": "· Yorumlar ("
+  },
+  "Войти и оставить отзыв": {
+    "en": "Sign in to review",
+    "tr": "Yorum için giriş yap"
+  },
+  "из 5": {
+    "en": "out of 5",
+    "tr": " / 5"
+  },
+  "Удалить отзыв?": {
+    "en": "Delete review?",
+    "tr": "Yorum silinsin mi?"
+  },
+  "· Вы": {
+    "en": "· You",
+    "tr": "· Siz"
+  },
+  "Не все фотографии загрузились. Проверьте соединение и добавьте недостающие фото ещё раз.": {
+    "en": "Some photos did not upload. Check your connection and add the missing photos again.",
+    "tr": "Bazı fotoğraflar yüklenemedi. Bağlantıyı kontrol edip eksik fotoğrafları tekrar ekleyin."
+  },
+  "Можно добавить до 30 фото. Проверьте текущий тариф.": {
+    "en": "Up to 30 photos allowed. Check your plan.",
+    "tr": "En fazla 30 fotoğraf eklenebilir. Paketinizi kontrol edin."
+  },
+  "Достигнут лимит — 20 объявлений. Удалите лишние, чтобы добавить новое.": {
+    "en": "20-listing limit reached. Delete a listing to add another.",
+    "tr": "20 ilan sınırına ulaştınız. Yeni ilan için birini silin."
+  },
+  "Слишком много новых объявлений за час. Попробуйте позже.": {
+    "en": "Too many new listings this hour. Try later.",
+    "tr": "Bu saat içinde çok fazla ilan verildi. Daha sonra deneyin."
+  },
+  "Первое фото станет обложкой.": {
+    "en": "The first photo will be the cover.",
+    "tr": "İlk fotoğraf kapak olacak."
+  },
+  "Загружаем фото…": {
+    "en": "Uploading photos…",
+    "tr": "Fotoğraflar yükleniyor…"
+  },
+  "Ваше объявление": {
+    "en": "Your listing",
+    "tr": "İlanınız"
+  },
+  "Не удалось отправить сообщение.": {
+    "en": "Could not send message.",
+    "tr": "Mesaj gönderilemedi."
+  },
+  "Автор недоступен": {
+    "en": "Author unavailable",
+    "tr": "İlan sahibine ulaşılamıyor"
+  },
+  "Сообщение автору": {
+    "en": "Message to author",
+    "tr": "İlan sahibine mesaj"
+  },
+  "Напишите автору объявления…": {
+    "en": "Write to the listing author…",
+    "tr": "İlan sahibine yazın…"
+  },
+  "АО": {
+    "en": "LA",
+    "tr": "İS"
+  },
+  "Отклик": {
+    "en": "Response",
+    "tr": "Yanıt"
+  },
+  "Система": {
+    "en": "System",
+    "tr": "Sistem"
+  },
+  "по вашему объявлению": {
+    "en": "about your listing",
+    "tr": "ilanınız hakkında"
+  },
+  "сообщение": {
+    "en": "message",
+    "tr": "mesaj"
+  },
+  "система": {
+    "en": "system",
+    "tr": "sistem"
+  },
+  "Войдите в аккаунт — здесь появятся сообщения и отклики по вашим объявлениям.": {
+    "en": "Sign in to see messages and responses to your listings.",
+    "tr": "Mesaj ve ilan yanıtlarını görmek için giriş yapın."
+  },
+  "Здесь появятся сообщения, отклики по объявлениям и системные новости.": {
+    "en": "Messages, listing responses and system updates will appear here.",
+    "tr": "Mesajlar, ilan yanıtları ve sistem haberleri burada görünecek."
+  },
+  "Открыть переписку →": {
+    "en": "Open chat →",
+    "tr": "Sohbeti aç →"
+  },
+  "Чаты по объявлению →": {
+    "en": "Listing chats →",
+    "tr": "İlan sohbetleri →"
+  },
+  "Ниже рынка на": {
+    "en": "Below market by",
+    "tr": "Piyasanın altında ·"
+  },
+  "Выше рынка на": {
+    "en": "Above market by",
+    "tr": "Piyasanın üstünde ·"
+  },
+  "Повторить": {
+    "en": "Retry",
+    "tr": "Tekrar dene"
+  },
+  "Цена,": {
+    "en": "Price,",
+    "tr": "Fiyat,"
+  },
+  "Как только исполнители зарегистрируются, они появятся здесь. Выложите услугу в кабинете — и вас найдут.": {
+    "en": "Providers will appear here when they sign up. Post a service from your account to be found.",
+    "tr": "Hizmet verenler kaydolunca burada görünecek. Bulunmak için hesabınızdan hizmet ilanı verin."
+  },
+  "Бейдж «Проверен» после проверки профиля": {
+    "en": "Verified badge after profile review",
+    "tr": "Profil onayından sonra Doğrulandı rozeti"
+  },
+  "В планах · 3 бесплатных бустинга в месяц на 1 неделю": {
+    "en": "Planned · 3 free one-week boosts per month",
+    "tr": "Planlanan · ayda 3 ücretsiz bir haftalık öne çıkarma"
+  },
+  "В планах · доступ для 5 пользователей в одной учётной записи": {
+    "en": "Planned · 5 users per account",
+    "tr": "Planlanan · hesap başına 5 kullanıcı"
+  },
+  "В планах · бейдж «Срочный выезд» или «Срочная продажа»": {
+    "en": "Planned · Urgent callout or Urgent sale badge",
+    "tr": "Planlanan · Acil servis veya Acil satılık rozeti"
+  },
+  "Сейчас действует": {
+    "en": "Currently active",
+    "tr": "Şu anda etkin"
+  },
+  ". Business доступен бесплатно до запуска оплаты.": {
+    "en": ". Business is free until payments launch.",
+    "tr": ". Ödemeler açılana kadar Business ücretsiz."
+  },
+  "за первый месяц": {
+    "en": "for the first month",
+    "tr": "ilk ay için"
+  },
+  "В планах · бейдж «Срочный выезд»": {
+    "en": "Planned · Urgent callout badge",
+    "tr": "Planlanan · Acil servis rozeti"
+  },
+  "Запросить дополнительные данные": {
+    "en": "Request more information",
+    "tr": "Ek bilgi iste"
+  },
+  "Дата неизвестна": {
+    "en": "Unknown date",
+    "tr": "Tarih bilinmiyor"
+  },
+  "Заявка изменилась. Вернитесь к списку и откройте её заново.": {
+    "en": "Request changed. Return to the list and reopen it.",
+    "tr": "Başvuru değişti. Listeye dönüp tekrar açın."
+  },
+  "Решение не подтверждено. Обновите список и проверьте статус.": {
+    "en": "Decision unconfirmed. Refresh the list and check the status.",
+    "tr": "Karar doğrulanamadı. Listeyi yenileyip durumu kontrol edin."
+  },
+  "Все заявки": {
+    "en": "All requests",
+    "tr": "Tüm başvurular"
+  },
+  "Заявка недоступна. Обновите список.": {
+    "en": "Request unavailable. Refresh the list.",
+    "tr": "Başvuru mevcut değil. Listeyi yenileyin."
+  },
+  "Без имени": {
+    "en": "Unnamed",
+    "tr": "Adsız"
+  },
+  "Фото профиля": {
+    "en": "Profile photo",
+    "tr": "Profil fotoğrafı"
+  },
+  "Заказчик": {
+    "en": "Customer",
+    "tr": "Müşteri"
+  },
+  "Имя не указано": {
+    "en": "Name missing",
+    "tr": "Ad belirtilmedi"
+  },
+  "Телефон не указан": {
+    "en": "Phone missing",
+    "tr": "Telefon belirtilmedi"
+  },
+  "Комментарий администратора ·": {
+    "en": "Admin comment ·",
+    "tr": "Yönetici yorumu ·"
+  },
+  "Ответ заявителя ·": {
+    "en": "Applicant reply ·",
+    "tr": "Başvuranın yanıtı ·"
+  },
+  "Решение по аккаунту": {
+    "en": "Account decision",
+    "tr": "Hesap kararı"
+  },
+  "Подтвердить все показанные профили и добавить галочку в объявления и чаты?": {
+    "en": "Verify all displayed profiles and add a checkmark to listings and chats?",
+    "tr": "Gösterilen tüm profiller doğrulanıp ilan ve sohbetlere onay işareti eklensin mi?"
+  },
+  "Причина отказа": {
+    "en": "Reason for rejection",
+    "tr": "Ret nedeni"
+  },
+  "Что нужно уточнить?": {
+    "en": "What needs clarification?",
+    "tr": "Ne açıklanmalı?"
+  },
+  "Пользователь получит уведомление в Donely.": {
+    "en": "The user will receive a Donely notification.",
+    "tr": "Kullanıcı Donely’de bildirim alacak."
+  },
+  "Сохранить и уведомить": {
+    "en": "Save and notify",
+    "tr": "Kaydet ve bildir"
+  },
+  ". Уведомление отправлено в Donely.": {
+    "en": ". Notification sent in Donely.",
+    "tr": ". Donely’de bildirim gönderildi."
+  },
+  "Обновить заявки": {
+    "en": "Refresh requests",
+    "tr": "Başvuruları yenile"
+  },
+  "Загружаем заявки…": {
+    "en": "Loading requests…",
+    "tr": "Başvurular yükleniyor…"
+  },
+  "Не удалось загрузить заявки. Обновите список.": {
+    "en": "Could not load requests. Refresh the list.",
+    "tr": "Başvurular yüklenemedi. Listeyi yenileyin."
+  },
+  "В этом разделе пока нет заявок.": {
+    "en": "No requests in this section yet.",
+    "tr": "Bu bölümde henüz başvuru yok."
+  },
+  "На проверке": {
+    "en": "Under review",
+    "tr": "İnceleniyor"
+  },
+  "Нужны данные": {
+    "en": "More info needed",
+    "tr": "Bilgi gerekli"
+  },
+  "Отклонено": {
+    "en": "Rejected",
+    "tr": "Reddedildi"
+  },
+  "Профиль проверен": {
+    "en": "Profile verified",
+    "tr": "Profil doğrulandı"
+  },
+  "Укажите имя и сохраните профиль.": {
+    "en": "Enter your name and save your profile.",
+    "tr": "Adınızı girip profili kaydedin."
+  },
+  "Не удалось отправить заявку. Попробуйте ещё раз.": {
+    "en": "Could not submit request. Try again.",
+    "tr": "Başvuru gönderilemedi. Tekrar deneyin."
+  },
+  "Проверяем статус…": {
+    "en": "Checking status…",
+    "tr": "Durum kontrol ediliyor…"
+  },
+  "Не удалось загрузить статус. Повторить": {
+    "en": "Could not load status. Retry",
+    "tr": "Durum yüklenemedi. Tekrar dene"
+  },
+  "Заявка на проверке. Ответ появится здесь и в уведомлениях Donely.": {
+    "en": "Request under review. The reply will appear here and in Donely notifications.",
+    "tr": "Başvuru inceleniyor. Yanıt burada ve Donely bildirimlerinde görünecek."
+  },
+  "Для проверки администратор увидит ваши профили, фотографии, телефон, почту, объявления и отзывы. После подтверждения имя и галочка будут видны в объявлениях.": {
+    "en": "The reviewer will see your profiles, photos, phone, email, listings and reviews. After approval, your name and checkmark will appear in listings.",
+    "tr": "Yönetici profillerinizi, fotoğraflarınızı, telefonunuzu, e-postanızı, ilanlarınızı ve yorumlarınızı görecek. Onaydan sonra adınız ve onay işareti ilanlarda görünecek."
+  },
+  "Ответ администратору": {
+    "en": "Reply to admin",
+    "tr": "Yöneticiye yanıt"
+  },
+  "Что вы уточнили или исправили?": {
+    "en": "What did you clarify or correct?",
+    "tr": "Neyi açıkladınız veya düzelttiniz?"
+  },
+  "Не отправляйте пароли, коды и данные документов.": {
+    "en": "Do not send passwords, codes or document details.",
+    "tr": "Parola, kod veya belge bilgisi göndermeyin."
+  },
+  "Отправить повторно": {
+    "en": "Resubmit",
+    "tr": "Yeniden gönder"
+  },
+  "Нет подключения к Donely.": {
+    "en": "No connection to Donely.",
+    "tr": "Donely bağlantısı yok."
+  },
+  "Войдите в аккаунт заново.": {
+    "en": "Sign in again.",
+    "tr": "Tekrar giriş yapın."
+  },
+  "Объявление больше недоступно.": {
+    "en": "Listing no longer available.",
+    "tr": "İlan artık mevcut değil."
+  },
+  "Это ваше объявление.": {
+    "en": "This is your listing.",
+    "tr": "Bu sizin ilanınız."
+  },
+  "Не удалось подтвердить отправку. Проверьте чаты и соединение.": {
+    "en": "Could not confirm sending. Check chats and connection.",
+    "tr": "Gönderim doğrulanamadı. Sohbetleri ve bağlantıyı kontrol edin."
+  },
+  "Валюта / Currency / Para birimi": {
+    "en": "Currency",
+    "tr": "Para birimi"
+  },
+  "Не удалось загрузить. Повторить": {
+    "en": "Could not load. Retry",
+    "tr": "Yüklenemedi. Tekrar dene"
+  },
+  "Показать ещё": {
+    "en": "Show more",
+    "tr": "Daha fazla göster"
+  },
+  "Лимассол, центр": {
+    "en": "Central Limassol",
+    "tr": "Limasol merkez"
+  },
+  "Лимассол · Гермасойя": {
+    "en": "Limassol · Germasogeia",
+    "tr": "Limasol · Germasogeia"
+  },
+  "600 м": {
+    "en": "600 m",
+    "tr": "600 m"
+  },
+  "школы, супермаркет, набережная": {
+    "en": "schools, supermarket, waterfront",
+    "tr": "okullar, süpermarket, sahil"
+  },
+  "Пафос · Хлорака": {
+    "en": "Paphos · Chloraka",
+    "tr": "Baf · Kloraka"
+  },
+  "1,2 км": {
+    "en": "1.2 km",
+    "tr": "1,2 km"
+  },
+  "гавань Пафоса, рестораны": {
+    "en": "Paphos harbor, restaurants",
+    "tr": "Baf limanı, restoranlar"
+  },
+  "Никосия · центр": {
+    "en": "Nicosia · center",
+    "tr": "Lefkoşa · merkez"
+  },
+  "45 км": {
+    "en": "45 km",
+    "tr": "45 km"
+  },
+  "университет, офисы, кафе": {
+    "en": "university, offices, cafés",
+    "tr": "üniversite, ofisler, kafeler"
+  },
+  "Ларнака · Финикудес": {
+    "en": "Larnaca · Finikoudes",
+    "tr": "Larnaka · Finikudes"
+  },
+  "200 м": {
+    "en": "200 m",
+    "tr": "200 m"
+  },
+  "пляж Финикудес, променад": {
+    "en": "Finikoudes beach, promenade",
+    "tr": "Finikudes plajı, sahil yolu"
+  },
+  "Никосия · Энгоми": {
+    "en": "Nicosia · Engomi",
+    "tr": "Lefkoşa · Engomi"
+  },
+  "школы, парк, торговый центр": {
+    "en": "schools, park, mall",
+    "tr": "okullar, park, AVM"
+  },
+  "Ларнака · центр": {
+    "en": "Larnaca · center",
+    "tr": "Larnaka · merkez"
+  },
+  "500 м": {
+    "en": "500 m",
+    "tr": "500 m"
+  },
+  "церковь Св. Лазаря, рынок": {
+    "en": "St Lazarus Church, market",
+    "tr": "Aziz Lazarus Kilisesi, pazar"
+  },
+  "Лимассол · аэропорт": {
+    "en": "Limassol · airport",
+    "tr": "Limasol · havalimanı"
+  },
+  "300 м": {
+    "en": "300 m",
+    "tr": "300 m"
+  },
+  "трансфер в аэропорт Ларнаки": {
+    "en": "transfer to Larnaca airport",
+    "tr": "Larnaka havalimanına transfer"
+  },
+  "Пафос · центр": {
+    "en": "Paphos · center",
+    "tr": "Baf · merkez"
+  },
+  "800 м": {
+    "en": "800 m",
+    "tr": "800 m"
+  },
+  "старый город, гавань": {
+    "en": "old town, harbor",
+    "tr": "eski şehir, liman"
+  },
+  "Айя-Напа": {
+    "en": "Ayia Napa",
+    "tr": "Aya Napa"
+  },
+  "400 м": {
+    "en": "400 m",
+    "tr": "400 m"
+  },
+  "пляж Нисси, центр": {
+    "en": "Nissi beach, center",
+    "tr": "Nissi plajı, merkez"
+  },
+  "Протарас": {
+    "en": "Protaras",
+    "tr": "Protaras"
+  },
+  "Фиг-Три-Бэй, набережная": {
+    "en": "Fig Tree Bay, waterfront",
+    "tr": "Fig Tree Koyu, sahil"
+  },
+  "центр города": {
+    "en": "city center",
+    "tr": "şehir merkezi"
+  },
+  "в месяц, коммунальные отдельно": {
+    "en": "monthly, utilities extra",
+    "tr": "aylık, faturalar hariç"
+  },
+  "за день, страховка включена": {
+    "en": "per day, insurance included",
+    "tr": "günlük, sigorta dahil"
+  },
+  "цена продажи, без комиссии": {
+    "en": "sale price, no commission",
+    "tr": "satış fiyatı, komisyonsuz"
+  },
+  "цена продажи, торг возможен": {
+    "en": "sale price, negotiable",
+    "tr": "satış fiyatı, pazarlık yapılır"
+  },
+  "До моря": {
+    "en": "To the sea",
+    "tr": "Denize mesafe"
+  },
+  "Рядом": {
+    "en": "Nearby",
+    "tr": "Yakında"
+  },
+  "Цена за м²": {
+    "en": "Price per m²",
+    "tr": "m² fiyatı"
+  },
+  "Место выдачи": {
+    "en": "Pickup location",
+    "tr": "Teslim noktası"
+  },
+  "Осмотр": {
+    "en": "Viewing",
+    "tr": "İnceleme"
+  },
+  "До аэропорта": {
+    "en": "To the airport",
+    "tr": "Havalimanına mesafe"
+  },
+  "Тест-драйв": {
+    "en": "Test drive",
+    "tr": "Test sürüşü"
+  },
+  "бесплатно по городу": {
+    "en": "free in town",
+    "tr": "şehir içinde ücretsiz"
+  },
+  "по записи": {
+    "en": "by appointment",
+    "tr": "randevuyla"
+  },
+  "Алания": {
+    "en": "Alanya",
+    "tr": "Alanya"
+  },
+  "Гирне": {
+    "en": "Kyrenia",
+    "tr": "Girne"
+  },
+  "дн. с запуска оплаты": {
+    "en": "days from payment launch",
+    "tr": "ödemeler açıldıktan itibaren gün"
+  },
+  "До €25": {
+    "en": "Up to €25",
+    "tr": "En fazla €25"
+  },
+  "До €50": {
+    "en": "Up to €50",
+    "tr": "En fazla €50"
+  },
+  "До €100": {
+    "en": "Up to €100",
+    "tr": "En fazla €100"
+  },
+  "До €200": {
+    "en": "Up to €200",
+    "tr": "En fazla €200"
+  },
+  "Войдите в аккаунт.": {
+    "en": "Sign in.",
+    "tr": "Giriş yapın."
+  },
+  "Language / Язык / Dil": {
+    "en": "Language",
+    "tr": "Dil"
+  },
+  "Проверен ·": {
+    "en": "Verified ·",
+    "tr": "Doğrulandı ·"
+  },
+  "Просмотр фотографий": {
+    "en": "Photo viewer",
+    "tr": "Fotoğraf görüntüleyici"
+  },
+  "— фото": {
+    "en": "— photo",
+    "tr": "— fotoğraf"
+  },
+  "Закрыть фото": {
+    "en": "Close photo",
+    "tr": "Fotoğrafı kapat"
+  },
+  "Не удалось отправить жалобу. Попробуйте ещё раз.": {
+    "en": "Could not send report. Try again.",
+    "tr": "Şikâyet gönderilemedi. Tekrar deneyin."
+  },
+  "Вы здесь ·": {
+    "en": "You are here ·",
+    "tr": "Buradasınız ·"
+  },
+  "Исполнитель:": {
+    "en": "Provider:",
+    "tr": "Hizmet veren:"
+  },
+  "Показать": {
+    "en": "Show",
+    "tr": "Göster"
+  }
+}

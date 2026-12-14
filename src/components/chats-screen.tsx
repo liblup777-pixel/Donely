@@ -16,6 +16,8 @@ import {
 
 import { useAuth } from "@/lib/auth";
 import { useProfileAvatar } from "@/lib/use-profile-avatar";
+import { languages, type Lang } from "@/lib/i18n";
+import persian from "@/lib/fa.json";
 import { LanguageSelect } from "@/components/ui/language-select";
 import {
   isSupabaseConfigured,
@@ -31,7 +33,7 @@ import { Avatar, ChatProfile, type Peer } from "./chat-profile";
 import type { ChatTarget } from "@/lib/chat";
 
 type ChatStatus = "open" | "pending" | "closed";
-type Lang = "ru" | "en" | "tr";
+
 
 interface Message {
   id: string;
@@ -72,58 +74,72 @@ const statusMeta: Record<ChatStatus, { label: string; className: string }> = {
 
 const translations: Record<string, Record<Exclude<Lang, "ru">, string>> = {
   "Здравствуйте! Нужно поменять смеситель на кухне, старый подтекает.": {
+    fa: persian["Здравствуйте! Нужно поменять смеситель на кухне, старый подтекает."],
     en: "Hello! I need to replace the kitchen faucet; the old one is leaking.",
     tr: "Merhaba! Mutfaktaki musluğu değiştirmem gerekiyor, eskisi akıtıyor.",
   },
   "Добрый день! Могу завтра в 10:00. Смеситель у вас есть?": {
+    fa: persian["Добрый день! Могу завтра в 10:00. Смеситель у вас есть?"],
     en: "Good afternoon! I can come tomorrow at 10:00. Do you have the faucet?",
     tr: "İyi günler! Yarın saat 10:00'da gelebilirim. Musluğunuz var mı?",
   },
   "Да, купил. Вот фото модели.": {
+    fa: persian["Да, купил. Вот фото модели."],
     en: "Yes, I bought it. Here is a photo of the model.",
     tr: "Evet, aldım. İşte modelin fotoğrafı.",
   },
   "Буду в 10:00, подтверждаю. Инструмент свой.": {
+    fa: persian["Буду в 10:00, подтверждаю. Инструмент свой."],
     en: "I will be there at 10:00, confirmed. I bring my own tools.",
     tr: "10:00'da orada olacağım, onaylıyorum. Aletlerim yanımda.",
   },
   "Здравствуйте! Хочу записаться на маникюр с покрытием.": {
+    fa: persian["Здравствуйте! Хочу записаться на маникюр с покрытием."],
     en: "Hello! I would like to book a manicure with gel polish.",
     tr: "Merhaba! Kalıcı oje ile manikür randevusu almak istiyorum.",
   },
   "Добрый вечер! Есть окно в четверг после 18:00.": {
+    fa: persian["Добрый вечер! Есть окно в четверг после 18:00."],
     en: "Good evening! I have an opening on Thursday after 18:00.",
     tr: "İyi akşamlar! Perşembe 18:00'den sonra boşluğum var.",
   },
   "Отлично, давайте в 18:30.": {
+    fa: persian["Отлично, давайте в 18:30."],
     en: "Great, let us do 18:30.",
     tr: "Harika, 18:30 olsun.",
   },
   "Могу приехать на 15 минут раньше.": {
+    fa: persian["Могу приехать на 15 минут раньше."],
     en: "I can come 15 minutes earlier.",
     tr: "15 dakika erken gelebilirim.",
   },
   "Нужна генеральная уборка после ремонта, 2-комнатная.": {
+    fa: persian["Нужна генеральная уборка после ремонта, 2-комнатная."],
     en: "I need a deep clean after renovation in a two-room flat.",
     tr: "Tadilat sonrası iki odalı dairede derin temizlik gerekiyor.",
   },
   "Поняла. Приеду со своей техникой, ориентировочно 4 часа.": {
+    fa: persian["Поняла. Приеду со своей техникой, ориентировочно 4 часа."],
     en: "Got it. I will bring my own equipment, about 4 hours.",
     tr: "Anladım. Kendi ekipmanımla geleceğim, yaklaşık 4 saat.",
   },
   "Фотоотчёт после уборки пришлю сюда.": {
+    fa: persian["Фотоотчёт после уборки пришлю сюда."],
     en: "I will send the photo report here after cleaning.",
     tr: "Temizlikten sonra fotoğraf raporunu buraya göndereceğim.",
   },
   "Здравствуйте! Нужна подготовка к ЕГЭ по математике.": {
+    fa: persian["Здравствуйте! Нужна подготовка к ЕГЭ по математике."],
     en: "Hello! I need preparation for the maths state exam.",
     tr: "Merhaba! Matematik devlet sınavına hazırlık gerekiyor.",
   },
   "Здравствуйте! Первое занятие можем провести в субботу.": {
+    fa: persian["Здравствуйте! Первое занятие можем провести в субботу."],
     en: "Hello! We can have the first lesson on Saturday.",
     tr: "Merhaba! İlk dersi cumartesi yapabiliriz.",
   },
   "Домашнее задание отправила на почту.": {
+    fa: persian["Домашнее задание отправила на почту."],
     en: "I have sent the homework by email.",
     tr: "Ödevi e-posta ile gönderdim.",
   },
@@ -692,9 +708,11 @@ export function ChatsScreen({
                       ИИ-перевод
                     </span>
                     <div className="inline-flex gap-0.5 rounded-lg bg-[#f4f2ec] p-0.5">
-                      {(["ru", "en", "tr"] as Lang[]).map((code) => (
+                      {languages.map((code) => (
                         <button
                           key={code}
+                          aria-pressed={lang === code}
+                          title={code === "fa" ? "فارسی" : code.toUpperCase()}
                           type="button"
                           onClick={() => setLang(code)}
                           className={cn(
@@ -720,7 +738,7 @@ export function ChatsScreen({
                   }}>← Предыдущие сообщения</button>}
                   {activeChat.messages.map((message) => {
                     const isTranslated =
-                      lang !== "ru" && Boolean(translations[message.text]);
+                      lang !== "ru" && Object.prototype.hasOwnProperty.call(translations, message.text);
                     return (
                       <div
                         key={message.id}
@@ -737,7 +755,7 @@ export function ChatsScreen({
                           <Avatar person={activeChat} small />
                           {activeChat.name} {activeChat.peer?.verified && <Verified/>}
                         </button>}
-                        <span>{translate(message.text)}</span>
+                        <span data-no-i18n dir="auto">{translate(message.text)}</span>
                         {message.attachment && <button className="block break-all underline" onClick={() => void download(message.attachment!)}>
                           Скачать · {message.attachment.name}
                         </button>}

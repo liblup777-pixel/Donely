@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -34,6 +35,7 @@ export function GiftPlans() {
   );
 }
 function GiftForm({ discount }: { discount: boolean }) {
+  const { t } = useLanguage();
   const [percent, setPercent] = useState("25");
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<Tier>("premium");
@@ -47,25 +49,25 @@ function GiftForm({ discount }: { discount: boolean }) {
       action === "give" &&
       !confirm(
         (discount
-          ? "Подарить скидку " + percent + "% на первый месяц "
-          : "Выдать ") +
-          planNames[plan] +
-          " на " +
+          ? t("Подарить скидку") + " " + percent + t("% на первый месяц") + " "
+          : t("Выдать") + " ") +
+          t(planNames[plan]) +
+          " " + t("на") + " " +
           days +
-          " дн. для " +
+          " " + t("дн. для") + " " +
           email.trim() +
           (discount
-            ? "? Предыдущая скидка на этот тариф будет заменена."
-            : "? Текущий подарок этого аккаунта будет заменён."),
+            ? t("? Предыдущая скидка на этот тариф будет заменена.")
+            : t("? Текущий подарок этого аккаунта будет заменён.")),
       )
     )
       return;
     if (
       gift &&
       !confirm(
-        (discount ? "Отозвать скидку на " : "Отозвать ") +
-          planNames[gift.plan] +
-          " у " +
+        (discount ? t("Отозвать скидку на") + " " : t("Отозвать") + " ") +
+          t(planNames[gift.plan]) +
+          " " + t("у") + " " +
           gift.email +
           "?",
       )

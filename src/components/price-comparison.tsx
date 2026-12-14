@@ -128,7 +128,7 @@ function Scale({ stats, onSlide }: { stats: Comparison; onSlide?: (v: number) =>
           </span>
         ) : <><span>Цена объявления</span> · {euros(price)}</>}
       </div>
-      <div className="mx-3 mt-4">
+      <div dir="ltr" className="mx-3 mt-4">
         {average && (
           <div className="relative mb-3 flex">
             <span style={{ left: position + "%", transform: "translateX(-" + position + "%)" }}
@@ -149,7 +149,7 @@ function Scale({ stats, onSlide }: { stats: Comparison; onSlide?: (v: number) =>
           )}
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-1 text-xs font-semibold">
+      <div dir="ltr" className="mt-4 grid grid-cols-3 gap-1 text-xs font-semibold">
         <span className="text-emerald-800">Ниже рынка</span>
         <span className="text-center">Средняя</span>
         <span className="text-right text-orange-800">Выше рынка</span>
@@ -170,7 +170,7 @@ function Scale({ stats, onSlide }: { stats: Comparison; onSlide?: (v: number) =>
             <span>Рынок — средняя цена похожих объявлений на Donely</span> (
             {stats.count})
           </p>}
-          <div className="mt-2 grid grid-cols-3 gap-1 text-xs">
+          <div dir="ltr" className="mt-2 grid grid-cols-3 gap-1 text-xs">
             {(
               [
                 ["Минимум", min],

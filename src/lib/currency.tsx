@@ -80,7 +80,8 @@ export function useAmount(initial?: number | null) {
   const [entry, setEntry] = useState({eur: initial ?? null, raw: "", rate: 0});
   const value = entry.rate === fx.rate ? entry.raw : entry.eur == null ? "" : fx.input(entry.eur);
   const change = (text: string) => {
-    const raw = text.replace(/\s/g,"").replace(",", ".");
+    const raw = text.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15))
+      .replace(/[\s٬]/g, "").replace(/[,٫]/, ".");
     if (!/^\d{0,14}\.?\d{0,2}$/.test(raw)) return;
     setEntry({raw, rate: fx.rate, eur: raw && raw !== "." ? Number(raw) / fx.rate : null});
   };
@@ -92,7 +93,7 @@ export function CurrencySelect({details=false}: {details?:boolean}) {
   const {code, date} = useCurrency();
   return <span className="inline-flex shrink-0 items-center gap-2">
     {details && <small className="text-[11px] text-stone-500">Frankfurter · {date.split("-").reverse().join(".")}</small>}
-    <select aria-label="Валюта / Currency / Para birimi" value={code}
+    <select dir="ltr" aria-label="Валюта / Currency / Para birimi" value={code}
       title={"Frankfurter · " + date} onChange={e => chooseCurrency(e.target.value as Code)}
       className="h-8 w-[58px] cursor-pointer rounded-full border border-[#cfe0d5] bg-[#e6efe9] pl-1.5 text-[11px] font-bold text-[#204c39]">
       {codes.map(c => <option key={c} value={c}>{c}</option>)}

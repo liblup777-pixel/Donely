@@ -1,3 +1,4 @@
+import { useLanguage } from "@/lib/i18n";
 import { useAmount, useCurrency, formatEUR } from "@/lib/currency";
 import { useEffect, useState } from "react";
 import { Wallet } from "lucide-react";
@@ -57,6 +58,7 @@ export function useIncome(owner: string, enabled: boolean) {
 }
 
 export function IncomeEditor({ income }: { income: ReturnType<typeof useIncome> }) {
+  const { t } = useLanguage();
   const { entries, start, today, save } = income;
   const [day, setDay] = useState(today);
   const display = (date: string) => entries[date] ? entries[date]/100 : null;
@@ -65,7 +67,7 @@ export function IncomeEditor({ income }: { income: ReturnType<typeof useIncome> 
   const [note,setNote] = useState("");
   async function submit(remove: boolean) {
     if (busy) return;
-    if (remove && !confirm("Удалить сумму за выбранный день?")) return;
+    if (remove && !confirm(t("Удалить сумму за выбранный день?"))) return;
     const raw = value.trim().replace(",",".");
     if (!remove && (!/^\d{1,9}(\.\d{1,2})?$/.test(raw) || Number(raw)<=0))
       return setNote("Введите положительную сумму с точностью до двух знаков после запятой.");
